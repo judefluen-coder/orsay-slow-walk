@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "18547c1d9b14087b325c113db655f202e2bf50c9c1ad05fafaf5dac5efa3aa66",
+  "sourceSha256": "40f3c330708805488d9d45e0f21a5d22c172db728e5e9a801b632617a4ebb507",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -37,11 +37,11 @@
     "orsay-seine-notes.js?v=50d0093d9680f263",
     "orsay-pavilion-notes.js?v=7203f2bc863da2b3",
     "orsay-tower-notes.js?v=f46742481f72d8b6",
-    "orsay-collection-ground.js?v=2a126424efcf4177",
+    "orsay-collection-ground.js?v=6dc1c41710d10869",
     "orsay-collection-upper.js?v=fe7de9672cad11b6",
-    "orsay-collection-middle.js?v=0f7bda2a32dc0c23",
+    "orsay-collection-middle.js?v=c7e452a43356913b",
     "orsay-review-additions.js?v=133bbc9a2237ece9",
-    "orsay-completion-additions.js?v=6684f00e1543442f",
+    "orsay-completion-additions.js?v=fba21b8447d8e0dd",
     "orsay-atlas.js?v=177e4cf7216335f7",
     "orsay-evidence.js?v=82c210f9855f8682",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
@@ -49,11 +49,11 @@
     "orsay-scene-type.js?v=fb50cbbab5209f5c",
     "orsay-people.js?v=ec8012719cefbeb6",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
-    "orsay-gallery-layout.js?v=bab6879f1b7c6c10",
-    "orsay-gallery-display.js?v=f12cb2ddb8818be1",
-    "orsay-architecture-refinement.js?v=868de06fbaf08251",
+    "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
+    "orsay-gallery-display.js?v=2cf97c7d53f59fbe",
+    "orsay-architecture-refinement.js?v=ee5041e2f2edf9d5",
     "orsay-furniture-refinement.js?v=9772afa1ce2d5b44",
-    "orsay-continuous-rooms.js?v=3ddac90b7563099c",
+    "orsay-continuous-rooms.js?v=8b3eedc34cb437a3",
     "orsay-viewport.js?v=01b2af80005ec03c"
   ],
   "images": [
@@ -760,7 +760,7 @@
     "orsay-collection.css",
     "orsay-viewport.css"
   ],
-  "bytes": 88926881,
+  "bytes": 88949548,
   "runtimeFiles": 752,
   "release": {
     "kind": "public",
@@ -822,8 +822,8 @@
       "orsay-viewport.js",
       "orsay-room28-clock.svg"
     ],
-    "sha256": "dcb16d627366631b6080fd2be9c7b2230ce532db24f2d754d645e71490b6583e",
+    "sha256": "d1672cb65078cf1802407bea8334029ee0217937f2b34fb1c2dd43410764c915",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "dcb16d627366631b"
+    "cacheKey": "d1672cb65078cf18"
   }
 }

@@ -6,6 +6,18 @@
   const key=work=>collection.sourceKey(work);
   const baseline=new Map((window.ORSAY_EXISTING_DISPLAY_LAYOUT||[]).map(item=>[item.zone,item]));
   const cache=new Map();
+  // Curated digital placements use spare rear-wall space without another row
+  // in the cutaway or any assertion about the original hang.
+  const studyPlacements={
+    '0-14':{
+      'completion-709':{x:550,y:375,facing:'up',drawX:512,drawY:212,w:76,h:127,wall:'back',radius:32},
+      'completion-9990':{x:78,y:370,facing:'up',drawX:44,drawY:222,w:68,h:105,wall:'back',radius:34}
+    },
+    '2-71':{
+      'collection-174109':{x:366,y:375,facing:'up',drawX:328,drawY:221,w:76,h:107,wall:'back',radius:34,captionWidth:108},
+      'collection-174096':{x:650,y:375,facing:'up',drawX:614,drawY:222,w:72,h:105,wall:'back',radius:34,captionWidth:92,captionTitle:'白衣逆光'}
+    }
+  };
   const relocated=new Set(['hortaAubecqEnsemble1904','damptKnightFireplace1906','gervex1885jury','fritelPoetry1900','fritelApollo1900']);
   const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sourceId=work=>String(work.source||'').match(/\/(?:oeuvres|artworks)\/[^/?#]+-(\d+)/)?.[1];
@@ -94,12 +106,18 @@
     const candidates=collection.sceneCandidates?collection.sceneCandidates(zone):(collection.byZone.get(zone)||[]);
     const missing=candidates.filter(work=>(work.imageUrl||work.file)&&!drawn.has(key(work)));
     const newWorks=missing.filter(work=>!existingPoints.has(key(work))||relocated.has(existingPoints.get(key(work))?.id));
-    const available=slots(zone,newWorks.length);
+    const selectedPlacements=studyPlacements[zone];
+    const placed=new Map();
+    if(selectedPlacements)for(const work of newWorks){
+      const place=selectedPlacements[work.id];
+      if(place&&work.status==='official-room-record'&&work.locationScope==='room'&&standable(zone,place.x,place.y))placed.set(key(work),place);
+    }
+    const remaining=newWorks.filter(work=>!placed.has(key(work)));
+    const available=slots(zone,remaining.length);
     // These large fragments / exceptionally narrow source images need a full-height
     // display. Keep their complete images in the folio until such space exists.
     const tallWorks=new Set(['10737','25651','8018','70032']);
-    const ordered=[...newWorks].sort((a,b)=>Number(relocated.has(existingPoints.get(key(b))?.id))-Number(relocated.has(existingPoints.get(key(a))?.id)));
-    const placed=new Map();
+    const ordered=remaining.sort((a,b)=>Number(relocated.has(existingPoints.get(key(b))?.id))-Number(relocated.has(existingPoints.get(key(a))?.id)));
     for(const place of available){
       const index=ordered.findIndex(work=>!tallWorks.has(sourceId(work))||place.h>=150);
       if(index<0)continue;
@@ -112,6 +130,14 @@
       const place=point?{...point,drawX:point.x-(sculpture?76:82),drawY:sculpture?240:190,w:sculpture?152:164,h:sculpture?170:156,wall:'back'}:placed.get(key(work));
       if(!place)return null;
       if(sculpture&&!point&&place.wall==='back'){place.drawY=zone==='2-terrace-1880'?228:215;place.h=175;place.w=158;place.drawX=place.x-79;}
+      if(zone==='0-sculpture'&&canonical.id==='completion-8594'&&place.wall==='back'){
+        // Keep the archive image, its digital plinth and its reading position
+        // beside the stair rather than letting the label read as a stair sign.
+        const right=GROUND_CAFE_PORTAL_X-90;
+        place.w=Math.min(place.w,110);
+        place.drawX=Math.min(place.drawX,right-place.w);
+        place.x=place.drawX+place.w/2;
+      }
       return {work:canonical,place,sculpture,added:true};
     }).filter(Boolean);
     // Some older wall images had no E point at all (notably the Seine gallery).
@@ -141,7 +167,9 @@
       rect(edge,y-14,7,h+53,'#596563');rect(edge+2,y-14,2,h+53,'#a4aaa1');
     }
     const {image}=framedArtwork(work,x,y,w,h);
-    captionPlate(work.title,x-6,y+h+11,w+12,image.failed?'暂缺':'');
+    const plateWidth=p.captionWidth??w+12,plateX=x+(w-plateWidth)/2;
+    if(p.captionTitle)originalCaption(p.captionTitle,plateX,y+h+11,plateWidth,image.failed?'图像暂不可用 · 可按 E 阅读':[work.artist,work.year].filter(Boolean).join(' · '));
+    else captionPlate(work.title,plateX,y+h+11,plateWidth,image.failed?'暂缺':'');
   }
   function sculpture(work,x,y,w,h,foreground=false){
     // Source photographs remain intact: no generated substitute for the real object.
@@ -212,7 +240,7 @@
     for(const entry of entriesFor()){
       const p=entry.place;if(facingOnly&&p.facing!==player.facing)continue;
       const d=Math.hypot(player.x-p.x,(player.y-p.y)*1.5);
-      const limit=p.wall==='left'||p.wall==='right'?30:p.wall==='front'?Math.min(44,p.w*.45):65;
+      const limit=p.radius??(p.wall==='left'||p.wall==='right'?30:p.wall==='front'?Math.min(44,p.w*.45):65);
       if(d<limit&&d<distance){best=entry;distance=d;}
     }
     return best;
@@ -224,6 +252,7 @@
   nearWork=function(){return nearby()?.work||originalNearWork()};
   const originalRoomUI=setRoomUI;
   const direction={up:'上',down:'下',left:'左',right:'右'};
+  const touchControls=window.matchMedia?.('(max-width:620px) and (pointer:coarse)');
   function cleanHint(html){
     return html.replace(/(?:；|，|、| · )?(?:原作)?(?:真实|实际|准确|当季|当日)?(?:门位|墙位|展位|站位|跨度|位置|尺度|距离|运行|隔墙|分配|走向)(?:与[^<；，。]*?)?(?:仍|尚)?(?:待核|未核|未配准|未知|示意)/g,'')
       .replace(/（[^）]*(?:待核|示意|推定)[^）]*）/g,'')
@@ -248,6 +277,9 @@
     if(entry&&!stairWalk&&!liftRide&&!cachinBendWalk){
       const facing=entry.place.facing===player.facing;
       hint.innerHTML=`<small>${escape(entry.work.artist)} · ${escape(entry.work.year)}</small><strong>${facing?'按 E 观赏':'向'+direction[entry.place.facing]+'转身，观赏'}《${escape(entry.work.title)}》</strong>`;
+    }
+    if(touchControls?.matches&&hint?.innerHTML.includes('按 E')){
+      hint.innerHTML=hint.innerHTML.replace(/按 E\s*观赏/g,'点「观赏」').replace(/按 E\s*/g,'点「观赏」');
     }
     // Curatorial provenance remains in work details / the collection's evidence
     // disclosure. Main walking UI only carries visitor-facing viewing guidance.

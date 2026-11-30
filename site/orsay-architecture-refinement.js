@@ -15,12 +15,14 @@
   }
   quietWoodFloor=function(x,width,dark=true){
     const tones=dark?['#6c5d50','#706154','#756658','#6e6054']:['#a08d73','#a49176','#9e8b72','#a6947a'];
+    const phase=window.ORSAY_CONTINUOUS_ROOMS?.offset()||0;
     ctx.save();ctx.beginPath();ctx.rect(x,415,width,205);ctx.clip();
     rect(x,415,width,205,tones[0]);
     let row=0,y=416;
     while(y<620){
       const height=15+Math.floor((y-415)/26),length=168+row*8,offset=[0,.36,.69,.18][row%4]*length;
-      for(let col=-1,left=Math.floor(x/length)*length-offset;left<x+width;left+=length,col++){
+      const first=Math.floor((x+phase)/length);
+      for(let col=first-1,left=first*length-offset-phase;left<x+width;left+=length,col++){
         const color=tones[((row*3+col*7)%4+4)%4];
         rect(left,y,length-1,height-1,color);
         rect(left,y,length,1,dark?'#39352f50':'#796b563d');

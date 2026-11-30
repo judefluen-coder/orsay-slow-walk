@@ -1,14 +1,17 @@
-// Join only the existing horizontal fifth-floor chain. Room coordinates, doors,
-// interactions and visit records remain owned by the ordinary walking code.
+// Join existing horizontal groups. Room coordinates, doors, interactions and
+// visit records remain owned by the ordinary walking code.
 (() => {
   const order=['core5','west28','west29','west30','west31','west32','west33','west','main'];
   const defaults={core5:900,west28:680,west29:600,west30:670,west31:600,west32:1080,west33:470,west:670,main:3150};
-  function createLayout(widths=defaults){
+  // The guide shows two separate ground-floor belts. Each numbered boundary
+  // is a display division; neither belt adds an opening to a neighboring wing.
+  const groundOrders=[['room3','room2','room1'],['room6','room5','room4']];
+  function createLayout(widths=defaults,chain=order){
     let offset=0;
-    return order.map((zone,index)=>{
+    return chain.map((zone,index)=>{
       const width=Number(widths[zone]);
       if(!Number.isFinite(width)||width<=110)throw new Error('Invalid continuous room width: '+zone);
-      const item={zone,width,offset,left:index?54:0,right:index===order.length-1?width:width-56};
+      const item={zone,width,offset,left:index?54:0,right:index===chain.length-1?width:width-56};
       offset+=width-110;
       return item;
     });
@@ -28,18 +31,27 @@
     if(item.right<item.width&&left<item.right&&left+width>item.right)return {left,top,width,height,clipLeft:item.right-left,clipRight:0};
     return null;
   }
-  const api={createLayout,project,seamPlayerFragment,capturing:false,active:()=>false,preparePosition:()=>null,beforeDraw(){},afterDraw(){},drawPlayerFragment(){}};
+  const api={createLayout,project,seamPlayerFragment,capturing:false,active:()=>false,offset:()=>0,seam:()=>false,preparePosition:()=>null,beforeDraw(){},afterDraw(){},drawPlayerFragment(){}};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(typeof window==='undefined')return;
   window.ORSAY_CONTINUOUS_ROOMS=api;
   if(typeof document==='undefined'||typeof document.createElement!=='function'||typeof player==='undefined')return;
   const stage=document.getElementById('scene'),world=document.getElementById('world'),images=document.getElementById('sceneImages');
   if(!stage||!world||!images||typeof world.cloneNode!=='function')return;
-  const layout=createLayout({...westWidths,core5:SIDE_W,main:W}),byZone=new Map(layout.map(item=>[item.zone,item]));
+  const layout=createLayout({...westWidths,core5:SIDE_W,main:W});
+  const groundWidths=Object.fromEntries(groundOrders.flat().map(zone=>[zone,SIDE_W]));
+  const layouts=[layout,...groundOrders.map(chain=>createLayout(groundWidths,chain))];
+  const byZone=new Map(layouts.flatMap(group=>group.map(item=>[item.zone,{group,item}])));
   const cache=new Map(),padding=180;
   let host=null,view=null,playerLayer=null;
   const styles=(node,values)=>Object.assign(node.style,values);
   function active(){return byZone.has(player.zone)&&!stairWalk&&!liftRide&&!cachinBendWalk;}
+  function offset(){return active()?byZone.get(player.zone).item.offset:0;}
+  function seam(side){
+    if(!active())return false;
+    const {item}=byZone.get(player.zone);
+    return side==='left'?item.left>0:item.right<item.width;
+  }
   function ensureHost(){
     if(host)return;
     host=document.createElement('div');host.id='continuousRooms';host.className='continuous-room-neighbors';host.setAttribute('aria-hidden','true');
@@ -51,7 +63,8 @@
   }
   function preparePosition(){
     if(!active()){if(host){host.hidden=true;host.dataset.active='false';}if(playerLayer)playerLayer.hidden=true;view=null;return null;}
-    const scale=Math.max(.01,stage.clientHeight/H),projection=project(layout,player.zone,player.x,stage.clientWidth/scale);
+    const group=byZone.get(player.zone).group;
+    const scale=Math.max(.01,stage.clientHeight/H),projection=project(group,player.zone,player.x,stage.clientWidth/scale);
     if(!projection)return null;
     view={...projection,scale};camera=projection.camera;
     styles(world,placement(projection.item,projection,scale));
@@ -68,7 +81,7 @@
     try{
       api.capturing=true;
       // Drawing has no traffic side effects. Keep floor labels and visit state
-      // untouched; this chain is entirely on level 5.
+      // untouched; each group remains on a single level.
       player.zone=item.zone;player.x=Math.max(54,Math.min(item.width-56,view.globalX-item.offset));
       camera=view.globalCamera-item.offset;
       styles(world,placement(item,view,view.scale));
@@ -103,7 +116,7 @@
     preparePosition();if(!view)return;
     ensureHost();host.hidden=false;host.dataset.active='true';
     const needed=new Set();
-    for(const item of layout){
+    for(const item of byZone.get(player.zone).group){
       const left=item.offset+item.left,right=item.offset+item.right;
       if(right<view.globalCamera-padding||left>view.globalCamera+view.viewport+padding)continue;
       needed.add(item.zone);
@@ -147,5 +160,5 @@
     styles(playerLayer,{left:`${(view.center+view.item.offset+fragment.left-view.globalCamera)*view.scale}px`,top:`${fragment.top*view.scale}px`,transform:`scale(${view.scale})`,clipPath:`inset(0 ${fragment.clipRight}px 0 ${fragment.clipLeft}px)`});
     playerLayer.hidden=false;
   }
-  Object.assign(api,{active,preparePosition,beforeDraw,afterDraw,drawPlayerFragment,layout});
+  Object.assign(api,{active,offset,seam,preparePosition,beforeDraw,afterDraw,drawPlayerFragment,layout,layouts});
 })();

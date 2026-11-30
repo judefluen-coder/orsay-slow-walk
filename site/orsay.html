@@ -215,6 +215,10 @@ body:has(#mapShade.open){overflow:hidden}
 .museum-map .route-map .map-core.active{fill:#405d67;stroke:#294651;stroke-width:1}
 .museum-map .route-map .map-next-stop{fill:#ecdbb5;stroke:#9f7b36;stroke-width:1.2;stroke-dasharray:2 1.3}
 .museum-map .route-map .map-core.map-next-stop{fill:#65777c;stroke:#bc9649}
+.museum-map .route-map [data-map-target]{cursor:pointer}
+.museum-map .route-map [data-map-target]:is(:hover,:focus-visible){stroke:#9a563a;stroke-width:1.5;outline:none}
+.museum-map .route-map [data-map-target].map-destination{stroke:#9a563a;stroke-width:1.4;stroke-dasharray:none}
+.museum-map .route-map .map-lettering,.museum-map .route-map .map-player,.museum-map .route-map .map-player-halo{pointer-events:none}
 .museum-map .route-map .map-passage{stroke:#ac9b7e;stroke-width:1.8;stroke-linecap:butt}
 .museum-map .route-map .map-lettering text{dominant-baseline:middle;text-anchor:middle;fill:#464c43;stroke:none;font-family:"Avenir Next","PingFang SC",sans-serif}
 .museum-map .route-map .map-lettering text[text-anchor="start"]{text-anchor:start}
@@ -246,7 +250,7 @@ body:has(#mapShade.open){overflow:hidden}
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=dcb16d627366631b"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=d1672cb65078cf18"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <section class="intro"><div><div class="eyebrow">A WALKABLE ART MUSEUM · 可行走的美术馆</div><h1>让画，值得你走过去。</h1><details class="intro-source-note"><summary>查看导览依据与未核实范围</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details><details class="intro-mobile-note"><summary>2026 夏季图 · 当季临展入口待核</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details></div><div class="intro-aside"><span>YOUR ROUTE</span><b>-1F ↔ 0F ↔ 2F ↔ 3F ↔ 4F ↔ 5F</b></div></section>
   <section id="resumeVisit" class="resume-visit" aria-labelledby="resumeTitle" hidden><div><strong id="resumeTitle">接着上次，慢慢逛。</strong><p id="resumeWhere"></p></div><div class="resume-actions"><button id="continueVisit" type="button">继续上次漫游</button><button id="startAtEntrance" type="button">从入口继续</button></div></section>
@@ -455,11 +459,11 @@ body:has(#mapShade.open){overflow:hidden}
 <script src="orsay-seine-notes.js?v=50d0093d9680f263"></script>
 <script src="orsay-pavilion-notes.js?v=7203f2bc863da2b3"></script>
 <script src="orsay-tower-notes.js?v=f46742481f72d8b6"></script>
-<script src="orsay-collection-ground.js?v=2a126424efcf4177"></script>
+<script src="orsay-collection-ground.js?v=6dc1c41710d10869"></script>
 <script src="orsay-collection-upper.js?v=fe7de9672cad11b6"></script>
-<script src="orsay-collection-middle.js?v=0f7bda2a32dc0c23"></script>
+<script src="orsay-collection-middle.js?v=c7e452a43356913b"></script>
 <script src="orsay-review-additions.js?v=133bbc9a2237ece9"></script>
-<script src="orsay-completion-additions.js?v=6684f00e1543442f"></script>
+<script src="orsay-completion-additions.js?v=fba21b8447d8e0dd"></script>
 <script src="orsay-atlas.js?v=177e4cf7216335f7"></script>
 <script src="orsay-evidence.js?v=82c210f9855f8682"></script>
 <script src="image-cache-manifest.js?v=2ef55a2ecbbe117d"></script>
@@ -931,7 +935,8 @@ function ceiling(x1=0,x2=ROOM37_END){
     const left=x1===35?0:x1,right=westZones.includes(player.zone)?Math.min(x2+35,westWidth()):x2;
     ctx.save();ctx.beginPath();ctx.rect(left,0,right-left,100);ctx.clip();
     rect(left,0,right-left,88,'#cbd2d3');rect(left,0,right-left,7,'#292f33');
-    for(let x=Math.floor(left/142)*142+8;x<right;x+=142){
+    const phase=window.ORSAY_CONTINUOUS_ROOMS?.offset()||0;
+    for(let x=Math.floor((left+phase)/142)*142+8-phase;x<right;x+=142){
       rect(x,9,130,57,'#e1e6e4');rect(x+5,14,120,43,'#eceee8');
       rect(x+6,21,117,2,'#d7dedc');rect(x+6,46,117,2,'#dce2de');
       rect(x+61,9,3,57,'#a2afb1');
@@ -1159,6 +1164,11 @@ function exitArrowPoints(direction,cx,cy=594){
   return points.map(([x,y])=>direction==='up'?[cx+x,cy-y]:direction==='left'?[cx-y,cy+x]:direction==='right'?[cx+y,cy-x]:[cx+x,cy+y]);
 }
 function drawExitArrow(direction,x,highlight=false){
+  const route=activeWalkExit();
+  if(route){
+    if(route.direction===direction&&Math.abs(x-route.x)<=52)return;
+    highlight=false;
+  }
   const points=exitArrowPoints(direction,x);
   ctx.save();
   polygon(points.map(([ax,ay])=>[ax,ay+1]),'#242b2b40');
@@ -1166,7 +1176,30 @@ function drawExitArrow(direction,x,highlight=false){
   ctx.strokeStyle=highlight?'#847552':'#777361';ctx.lineWidth=1;ctx.stroke();
   ctx.restore();
 }
+function activeWalkExit(){
+  if(!walkTargetId||mapInTransit()||window.ORSAY_CONTINUOUS_ROOMS?.capturing)return null;
+  const path=currentWalkPath(currentAtlasZoneId());
+  return path?.length>1?walkStepPortal(path[0],path[1],avoidDemoStairs):null;
+}
+function drawWalkExit(){
+  const portal=activeWalkExit();
+  if(!portal)return;
+  const path=currentWalkPath(currentAtlasZoneId());
+  const compass=`${walkStepCue(path[0],path[1],avoidDemoStairs,portal)} · ${mapPlaceName(walkTargetId)}`;
+  if($('walkCompassText').textContent!==compass)$('walkCompassText').textContent=compass;
+  const {direction,x}=portal,y=direction==='up'?449:594;
+  // One accent belongs to the next threshold. The small outline still reads on pale flooring.
+  ctx.save();
+  polygon([[x,y-16],[x+16,y],[x,y+16],[x-16,y]],'#374a40');
+  ctx.strokeStyle='#cfa458';ctx.lineWidth=1.5;ctx.stroke();
+  polygon(exitArrowPoints(direction,x,y),'#f5d697');
+  ctx.restore();
+}
 function sidePassage(side,span){
+  // The 1–3 and 4–6 gallery belts are open along their existing side seams.
+  // Continue the gallery backdrop instead of drawing a second doorway there.
+  const number=room();
+  if((groundClassicNext[number]||groundClassicPrev[number]||groundRealismNext[number]||groundRealismPrev[number])&&window.ORSAY_CONTINUOUS_ROOMS?.seam(side))return;
   // The Lille labels divide one continuous gallery; do not invent a doorway at its seam.
   if(player.zone==='lille1'&&side==='right'||player.zone==='lille2'&&side==='left'){drawExitArrow(side,side==='left'?40:span-40,side==='left'?player.x<160:player.x>span-160);return}
   const stairMouth=player.zone==='rodin'&&side==='left'||['core2','coreC0'].includes(player.zone)&&side==='right';
@@ -1837,6 +1870,12 @@ function drawWestRoom(t){
   rect(0,0,width,282,number==='28'?'#373b3a':'#697a7e');floor();
   if(number!=='28'&&number!=='33')ceiling();
   wall(35,width-35,number==='28'?'#424442':isTemporary?'#34383b':galleryPigments.slate);
+  if(window.ORSAY_CONTINUOUS_ROOMS?.active()){
+    // A narrow roof-edge joint separates the documented clock-room palette
+    // from the gallery's glazing without putting a new door in its walk plane.
+    if(number==='28'){rect(width-62,0,6,100,'#545955');rect(width-58,0,2,100,'#404747')}
+    if(number==='29'){rect(54,0,5,100,'#404747');rect(59,0,2,100,'#545955')}
+  }
   const sceneWorks={'29':room29Note,'30':room30Note,'31':room31Note,'32':room32Note,'34':room34Note,'35':room35Note};
   if(sceneWorks[number]){
     const imageWidth=number==='35'?195:number==='29'?150:165,imageX=number==='34'?300:Math.round((width-imageWidth)/2);
@@ -1857,8 +1896,9 @@ function drawWestRoom(t){
     label('侧向数字图像台 · 非原作墙位',205,83,10,'#f3e4ca','sans-serif');
     drawScenicObjectImage(room29GardenNote,64,103,118,104);
     rect(70,305,152,39,'#dce9e4');rect(73,308,146,33,'#203f54');label('《花园中的女人们》',80,329,11,'#f1e6cc','sans-serif');
-    drawScenicReproduction(room29SecondNote,399,91,165,116);
-    rect(405,305,174,39,'#dce9e4');rect(408,308,168,33,'#203f54');label('《喜鹊》· 研究导览',420,329,11,'#f1e6cc','sans-serif');
+    // Leave room for frame, caption and reveal before the 29→30 cutaway.
+    drawScenicReproduction(room29SecondNote,397,91,127,116);
+    rect(401,305,129,39,'#dce9e4');rect(404,308,123,33,'#203f54');label('《喜鹊》· 研究导览',412,329,11,'#f1e6cc','sans-serif');
   }
   if(number==='30'){
     drawScenicReproduction(room30RegattaNote,452,99,150,106);
@@ -3253,6 +3293,7 @@ function draw(t){
   if(player.zone==='groundEntrance')wayfindingSign('ENTRÉE · 0',560,91,210);
   if(player.zone==='groundCafe')wayfindingSign('CAFÉ DE LA GARE',300,118,214);
   if(player.zone==='museumRestaurant')wayfindingSign('RESTAURANT',310,118,190);
+  drawWalkExit();
   window.ORSAY_SCENE_TYPE?.sync();
   if(!window.ORSAY_CONTINUOUS_ROOMS?.capturing)window.ORSAY_CONTINUOUS_ROOMS?.afterDraw(t);
 }
@@ -3511,7 +3552,16 @@ function setRoomUI(){
   const holzerCue=holzerRouteCue(r);$('holzerRoute').hidden=!holzerCue;$('holzerRouteMobile').hidden=!holzerCue;if(holzerCue){$('holzerRouteText').textContent=holzerCue;$('holzerRouteMobileText').textContent=holzerCue}
   if(cachinBendWalk){$('liftStops').hidden=true;$('eLiftStops').hidden=true;$('cLiftStops').hidden=true;$('dLiftStops').hidden=true;$('stairStops').hidden=true;$('roomName').textContent='卡尚画廊 · 平面折角步行段';$('floorName').textContent='ORSAY / LEVEL 5';$('nearby').innerHTML=`<small>卡尚画廊 · ${Math.round(cachinBendWalk.progress*100)}%</small><strong>向上走到 42–47 厅长廊；向下返回 38–41 厅入口短段</strong>`;return}
   if(stairWalk?.kind==='bridge'){$('liftStops').hidden=true;$('eLiftStops').hidden=true;$('cLiftStops').hidden=true;$('dLiftStops').hidden=true;$('stairStops').hidden=true;$('roomName').textContent='中层 · 楼梯连桥';$('floorName').textContent='ORSAY / LEVEL 2';$('nearby').innerHTML=`<small>楼梯连桥 · ${Math.round(stairWalk.progress*100)}%</small><strong>${stairWalk.from==='core2'?'向右走到罗丹平台；向左退回 F':'向左走到 F；向右退回罗丹平台'}</strong>`;return}
-  if(stairWalk){$('liftStops').hidden=true;$('eLiftStops').hidden=true;$('cLiftStops').hidden=true;$('dLiftStops').hidden=true;$('stairStops').hidden=true;$('roomName').textContent=`${stairWalk.kind==='cafe'?'Café de la Gare 楼梯':stairWalk.kind==='c-core'?'C 楼梯':stairWalk.kind==='tower'?'T 塔楼楼梯':'F 楼梯'} · ${floorNumber(stairWalk.from)} → ${floorNumber(stairWalk.to)} 层`;$('floorName').textContent=`ORSAY / LEVEL ${floorNumber(stairWalk.from)} → ${floorNumber(stairWalk.to)}`;$('nearby').innerHTML=`<small>楼梯 · ${Math.round(stairWalk.progress*100)}%</small><strong>↑ 或 → 继续前行；↓ 或 ← 退回本层</strong>`;return}
+  if(stairWalk){
+    for(const id of ['liftStops','eLiftStops','cLiftStops','dLiftStops','stairStops'])$(id).hidden=true;
+    const name=stairWalk.kind==='cafe'?'Café de la Gare 楼梯':stairWalk.kind==='c-core'?'C 楼梯':stairWalk.kind==='tower'?'T 塔楼楼梯':'F 楼梯';
+    const floors=`${floorNumber(stairWalk.from)} → ${floorNumber(stairWalk.to)}`;
+    const [forward,back]=stairWalk.enteredDown?['↓','↑']:['↑','↓'];
+    $('roomName').textContent=`${name} · ${floors} 层`;
+    $('floorName').textContent=`ORSAY / LEVEL ${floors}`;
+    $('nearby').innerHTML=`<small>楼梯 · ${Math.round(stairWalk.progress*100)}%</small><strong>${forward} 或 → 继续前行 · ${back} 或 ← 退回本层</strong>`;
+    return;
+  }
   const names={'cafeWest':'室外露台西端咖啡点','terrace5':'五层室外露台 · 季节性','core5':'F 交通核 · 五层','core2':'F 交通核 · 中层','core0':'F 交通核 · 底层','coreC0':'C 交通点 · 底层','coreC2':'C 交通点 · 中层','coreC5':'C 交通点 · 五层卡尚画廊尽头','core3':'F 交通核 · 三层','core4':'F 交通核 · 四层','pav2':'Pavillon Amont · 中层','pav3':'Pavillon Amont · 三层','pav4':'Pavillon Amont · 四层','groundAisle':'中央通道入口','sculptureAisle':'中央雕塑通道','paris':'巴黎：现代国家的首都','groundEntrance':'入口与服务信息','groundCafe':'Café de la Gare · 中央大厅下方','museumRestaurant':'奥赛餐厅 · 原酒店餐厅','coreD2':'D 电梯交通区 · 中层','coreD5':'D 电梯交通区 · 五层','lille1':'里尔画廊 1 · 艺术家的旅行','lille2':'里尔画廊 2 · 9–10b 厅连接带','10a':'10a · 历史画','10b':'10b · 作品归属','11':'11 · 塞尚的起点','12':'12 · 现代生活','13':'13 · 德加','seine1':'塞纳画廊 1 · 肖沙尔收藏','seine2':'塞纳画廊 2 · 六十年代肖像','tempI':'临时展区 I · 卡萨特下游区推定','tempII':'临时展区 II · 巴托尔迪 VR 上游区推定','14':'14 · 马奈','18':'18 · 巴齐耶、莫奈与雷诺阿','8a':'8a · 当季主题待核','8b':'8b · 东方主义线索（陈列待核）','8c':'8c · 青年视角专题','9':'9 · 肖像传统','9bis':'9bis · 卡尔波','1':'1 · 安格尔与德拉克洛瓦','2':'2 · 新希腊派','3':'3 · 学院派裸体','4':'4 · 1848 与现实主义','5':'5 · 米勒','6':'6 · 库尔贝','7':'7 · 西尔万·阿米克厅 / 库尔贝','rodin':'罗丹平台 · 中层','tower2':'T 塔楼 · 中层建筑展区','tower5':'T 塔楼 · 五层建筑展区','67':'67 · 捐赠收藏','middlePassage':'里尔侧雕塑平台 · 近展厅一侧','middleWestPassage':'中层西翼新艺术连接带','middleSouthPassage':'塞纳侧雕塑平台 · 55–60 厅通行段','51':'51 · 节庆大厅','50':'50 · 奖章画廊','terrace1870':'塞纳侧雕塑平台 · 观景学习段','terrace1880':'里尔侧雕塑平台 · 临中殿栏边','55':'55 · 战争主题（画位待核）','56':'56 · 劳动者形象','57':'57 · J’AI VU 展场（画位待核）','58':'58 · 自然主义','59':'59 · 象征主义','60':'60 · 普鲁斯特肖像 / J’AI VU 学习点','61':'61 · 新艺术','62':'62 · 新艺术','63':'63 · 新艺术','64':'64 · 新艺术','65':'65 · 新艺术','66':'66 · 新艺术','68':'68 · 洛特雷克','69a':'69a · 巴托尔迪展区候选','69b':'69b · 巴托尔迪展区候选','70':'70 · 纳比派','71':'71 · 马尔西耶－里维耶收藏','72':'72 · 博纳尔','28':'28 · 钟厅与建筑','29':'29 · 印象派','30':'30 · 印象派','31':'31 · 印象派','32':'32 · 印象派','33':'33 · 当季陈列','34':'34 · 印象派','35':'35 · 印象派','36':'36 · 梵高在法国','37':'37 · 主题版本冲突','cafe':'Café Campana · 两翼交点','passage':'卡尚画廊连接带','cachin':'弗朗索瓦丝·卡尚画廊','39':'39 · 西涅克与吕斯','40':'40 · 克罗斯','41':'41 · 当季纸本陈列','42':'42 · 展品待核','43':'43 · 阿旺桥派','44':'44 · 高更在塔希提','45':'45 · 雷东与纳比派','46':'46 · 黑猫歌舞厅','47':'47 · 早期电影','38':'38 · 修拉'};
   if(r!==lastRoom){$('roomName').textContent=r==='8c'?`8c · ${room8cLabel()}`:r==='55'?`55 · ${room55DisplayLabel()}`:r==='33'?room33Label():r==='41'?room41Label():['57','60'].includes(r)?holzerRoomLabel(r):r==='69b'&&programPhase(evidence.programs.bartholdiRoom69)==='ended'?'69b · 巴托尔迪历史专题候选，现况待核':r==='69a'&&programPhase(evidence.programs.bartholdiRoom69)==='ended'?'69a · 巴托尔迪历史专题候选，现况待核':names[r];document.querySelectorAll('.route-map .map-room').forEach(n=>n.classList.toggle('active',n.dataset.room===r));const pavilion=['core3','core4','pav3','pav4'].includes(r),lille2=r==='lille2'||lille2Portals.some(({number})=>r===number),seine=r==='seine1'||r==='seine2'||r==='tempI'||r==='tempII'||seinePortals.some(({number})=>r===number),lille=r==='lille1'||lillePortals.some(({number})=>r===number),ground=r==='core0'||r==='coreC0'||r==='groundAisle'||r==='sculptureAisle'||r==='paris'||r==='groundEntrance'||r==='groundCafe'||allGroundPortals.some(({number})=>r===number),westMiddle=r==='middleWestPassage'||westMiddlePortals.some(({number})=>r===number),southMiddle=r==='coreC2'||r==='middleSouthPassage'||r==='51'||r==='50'||r==='museumRestaurant'||r==='coreD2'||r==='terrace1870'||(middleSouthPortals.some(({number})=>r===number)||!!middleSouthInner[r]),middle=westMiddle||southMiddle||r==='pav2'||r==='tower2'||r==='terrace1880'||r==='core2'||r==='rodin'||r==='67'||r==='middlePassage'||middlePortals.some(({number})=>r===number);const activeMapId=pavilion?'pavilionMap':ground?'groundMap':lille?'lilleMap':lille2?'lille2Map':seine?'seineMap':westMiddle?'middleWestMap':southMiddle?'middleSouthMap':middle?'middleMap':'routeMap';currentLocalMapId=activeMapId;for(const id of ['routeMap','middleMap','middleWestMap','middleSouthMap','groundMap','lilleMap','lille2Map','seineMap','pavilionMap'])$(id).toggleAttribute('hidden',id!==activeMapId);setPavilionMapLevel(floorNumber(player.zone));if(pavilion)$('pavilionMapLevel').textContent=`新艺术运动 · ${floorNumber(player.zone)} 层`;$('routeTitle').textContent=r==='pav2'?'馆方图中的 Pavillon Amont 中层独立展区':pavilion?'馆方图中的 Pavillon Amont 新艺术展区':ground?'底层中殿 1–6、11–14、18 厅；7 厅经临展 I':lille?'馆方图中的里尔画廊 1、8a–8c':lille2?'馆方图中的里尔画廊 2 与 9、10a、10b 厅':seine?'馆方图中的塞纳画廊与临展 I、II':westMiddle?'馆方图中的中层西翼新艺术展区':southMiddle?(r==='coreC2'||r==='50'?'馆方图中的 51 厅、50 连桥与 C 交通区':'馆方图中的中层西翼 55–60 厅'):middle?'馆方图中的中层 F、罗丹平台与东翼展厅':'馆方图中的五层两翼关系';$('floorName').textContent=pavilion?`ORSAY / LEVEL ${floorNumber(player.zone)}`:ground||lille||lille2||seine?'ORSAY / LEVEL 0':middle?'ORSAY / LEVEL 2':'ORSAY / LEVEL 5';(pavilion?$('pavilionMap'):ground?$('groundMap'):lille?$('lilleMap'):lille2?$('lille2Map'):seine?$('seineMap'):westMiddle?$('middleWestMap'):southMiddle?$('middleSouthMap'):middle?$('middleMap'):$('routeMap')).setAttribute('aria-label',`${pavilion?`${floorNumber(player.zone)} 层`:ground||lille||lille2||seine?'底层':middle?'中层':'五层'}位置关系示意。红点代表小人，当前在${r==='55'?`55 · ${room55DisplayLabel()}`:names[r]}。比例与门位未实测。`);lastRoom=r}
   if(r==='groundCafe'){$('roomName').textContent='Café de la Gare · -1 层';$('floorName').textContent='ORSAY / LEVEL -1';$('routeTitle').textContent='中央大厅下层 · 入口与室内路线示意';$('groundMap').setAttribute('aria-label','0 层中轴与 -1 层 Café de la Gare 的示意关系；楼梯入口、形态及比例未实测。');}
@@ -3739,7 +3789,10 @@ function tick(t){
   const step=235*walkSpeed*dt;
   if(stairWalk){
     const horizontal=(keys.has('right')?1:0)-(keys.has('left')?1:0);
-    const reverseBridge=stairWalk.kind==='bridge'&&stairWalk.from==='rodin',forward=(keys.has('up')?1:0)-(keys.has('down')?1:0),direction=(reverseBridge?-horizontal:horizontal)||forward;
+    const vertical=(keys.has('up')?1:0)-(keys.has('down')?1:0);
+    const reverseBridge=stairWalk.kind==='bridge'&&stairWalk.from==='rodin';
+    // The vertical input that crossed the threshold keeps advancing on this flight.
+    const direction=(reverseBridge?-horizontal:horizontal)||(stairWalk.enteredDown?-vertical:vertical);
     if(direction){stairWalk.progress=Math.max(0,Math.min(1,stairWalk.progress+direction*step/(stairWalk.kind==='tower'?1320:stairWalk.kind==='bridge'?900:660)));player.facing=(reverseBridge?-direction:direction)>0?'right':'left'}
     const up=stairWalk.kind==='bridge'?stairWalk.from==='rodin':Number(floorNumber(stairWalk.to))>Number(floorNumber(stairWalk.from));
     const bridgePosition=reverseBridge?1-stairWalk.progress:stairWalk.progress;
@@ -3777,7 +3830,7 @@ function tick(t){
   else if(player.zone==='core0'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='groundAisle';player.x=54;lastRoom='';lastNearby=''}
   else if(player.zone==='groundAisle'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='core0';player.x=SIDE_W-56;lastRoom='';lastNearby=''}
   else if(player.zone==='groundAisle'&&vx>0&&nx>W-56&&player.y>=350&&player.y<=455){player.zone='groundEntrance';player.x=54;lastRoom='';lastNearby=''}
-  else if(player.zone==='coreC0'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){stairWalk={from:'coreC0',to:'coreC2',progress:0,kind:'c-core'};player.x=120;player.y=392;keys.clear();lastRoom='';lastNearby=''}
+  else if(player.zone==='coreC0'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){stairWalk={from:'coreC0',to:'coreC2',progress:0,kind:'c-core'};player.x=120;player.y=392;lastRoom='';lastNearby=''}
   else if(player.zone==='coreC2'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='medalBridge';player.x=SIDE_W-56;lastRoom='';lastNearby=''}
   else if(player.zone==='coreC2'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='middleWing';player.x=MIDDLE_W-56;keys.clear();player.facing='left';lastRoom='';lastNearby=''}
   else if(player.zone==='groundEntrance'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='groundAisle';player.x=W-56;lastRoom='';lastNearby=''}
@@ -3808,10 +3861,10 @@ function tick(t){
   else if(middleSouthInnerPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthInnerPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
   else if(lilleInnerBayNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
   else if(lilleInnerBayPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(groundRealismNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismNext[from];player.zone=`room${to}`;player.x=54;recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(groundRealismPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56;recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(groundClassicNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicNext[from];player.zone=`room${to}`;player.x=54;recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(groundClassicPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56;recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(groundRealismNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismNext[from];player.zone=`room${to}`;player.x=54+(nx-(SIDE_W-56));recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(groundRealismPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56+(nx-54);recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(groundClassicNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicNext[from];player.zone=`room${to}`;player.x=54+(nx-(SIDE_W-56));recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(groundClassicPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56+(nx-54);recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
   else if(middleSouthOuterNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
   else if(middleSouthOuterPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
   else if((westMiddleInnerNext[room()]||westMiddleOuterNext[room()])&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${westMiddleInnerNext[room()]||westMiddleOuterNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
@@ -3869,10 +3922,10 @@ function tick(t){
     else if(player.zone==='cafeWest'&&vy>0&&ny>455&&Math.abs(player.x-260)<65){player.zone='terrace5';player.x=180;player.y=365;lastRoom='';lastNearby=''}
     else if(player.zone==='west28'&&vy<0&&ny<350&&Math.abs(player.x-500)<65){player.zone='tower5';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='tower5'&&vy>0&&ny>455&&Math.abs(player.x-180)<65){player.zone='west28';player.x=500;player.y=365;lastRoom='';lastNearby=''}
-    else if(player.zone==='tower5'&&vy<0&&ny<350&&Math.abs(player.x-710)<65){stairWalk={from:'tower5',to:'tower2',progress:0,kind:'tower'};player.x=120;player.y=204;keys.clear();lastRoom='';lastNearby=''}
+    else if(player.zone==='tower5'&&vy<0&&ny<350&&Math.abs(player.x-710)<65){stairWalk={from:'tower5',to:'tower2',progress:0,kind:'tower'};player.x=120;player.y=204;lastRoom='';lastNearby=''}
     else if(player.zone==='rodin'&&vy<0&&ny<350&&Math.abs(player.x-500)<65){player.zone='tower2';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='tower2'&&vy>0&&ny>455&&Math.abs(player.x-180)<65){player.zone='rodin';player.x=500;player.y=365;lastRoom='';lastNearby=''}
-    else if(player.zone==='tower2'&&vy<0&&ny<350&&Math.abs(player.x-710)<65){stairWalk={from:'tower2',to:'tower5',progress:0,kind:'tower'};player.x=120;player.y=392;keys.clear();lastRoom='';lastNearby=''}
+    else if(player.zone==='tower2'&&vy<0&&ny<350&&Math.abs(player.x-710)<65){stairWalk={from:'tower2',to:'tower5',progress:0,kind:'tower'};player.x=120;player.y=392;lastRoom='';lastNearby=''}
     else if(player.zone==='paris'&&vy>0&&ny>455&&Math.abs(player.x-PARIS_SCENE_SEAM_X)<PARIS_SEAM_HALF_WIDTH){player.zone='groundAisle';player.x+=PARIS_AISLE_SEAM_X-PARIS_SCENE_SEAM_X;player.y=365;lastRoom='';lastNearby=''}
     else if(player.zone==='feteHall'&&vy<0&&ny<350&&Math.abs(player.x-FETE_BRIDGE_PORTAL_X)<65){player.zone='medalBridge';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='feteHall'&&vy<0&&ny<350&&Math.abs(player.x-550)<65){player.zone='coreD2';player.x=180;player.y=390;lastRoom='';lastNearby=''}
@@ -3880,11 +3933,11 @@ function tick(t){
     else if(player.zone==='wing'&&vy<0&&ny<350&&Math.abs(player.x-1050)<65){player.zone='coreD5';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='coreD5'&&vy>0&&ny>455&&Math.abs(player.x-180)<65){player.zone='wing';player.x=1050;player.y=365;lastRoom='';lastNearby=''}
     else if(player.zone==='medalBridge'&&vy>0&&ny>455&&Math.abs(player.x-180)<65){player.zone='feteHall';player.x=FETE_BRIDGE_PORTAL_X;player.y=365;lastRoom='';lastNearby=''}
-    else if(player.zone==='groundAisle'&&vy>0&&ny>455&&Math.abs(player.x-GROUND_CAFE_PORTAL_X)<65){stairWalk={from:'groundAisle',to:'groundCafe',progress:0,kind:'cafe'};player.x=120;player.y=204;keys.clear();lastRoom='';lastNearby=''}
-    else if(player.zone==='groundCafe'&&vy<0&&ny<350&&Math.abs(player.x-180)<65){stairWalk={from:'groundCafe',to:'groundAisle',progress:0,kind:'cafe'};player.x=120;player.y=392;keys.clear();lastRoom='';lastNearby=''}
+    else if(player.zone==='groundAisle'&&vy>0&&ny>455&&Math.abs(player.x-GROUND_CAFE_PORTAL_X)<65){stairWalk={from:'groundAisle',to:'groundCafe',progress:0,kind:'cafe',enteredDown:true};player.x=120;player.y=204;lastRoom='';lastNearby=''}
+    else if(player.zone==='groundCafe'&&vy<0&&ny<350&&Math.abs(player.x-180)<65){stairWalk={from:'groundCafe',to:'groundAisle',progress:0,kind:'cafe'};player.x=120;player.y=392;lastRoom='';lastNearby=''}
     else if(player.zone==='groundEntrance'&&vy>0&&ny>455&&Math.abs(player.x-700)<65){player.zone='coreC0';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='coreC0'&&vy<0&&ny<350&&Math.abs(player.x-180)<65){player.zone='groundEntrance';player.x=700;player.y=390;lastRoom='';lastNearby=''}
-    else if(player.zone==='coreC2'&&vy<0&&ny<350&&Math.abs(player.x-500)<65){stairWalk={from:'coreC2',to:'coreC0',progress:0,kind:'c-core'};player.x=120;player.y=204;keys.clear();lastRoom='';lastNearby=''}
+    else if(player.zone==='coreC2'&&vy<0&&ny<350&&Math.abs(player.x-500)<65){stairWalk={from:'coreC2',to:'coreC0',progress:0,kind:'c-core'};player.x=120;player.y=204;lastRoom='';lastNearby=''}
     else if(player.zone==='groundEntrance'&&vy<0&&ny<350&&Math.abs(player.x-500)<65){player.zone='seine1';player.x=180;player.y=390;lastRoom='';lastNearby=''}
     else if(player.zone==='seine1'&&vy>0&&ny>455&&Math.abs(player.x-180)<65){player.zone='groundEntrance';player.x=500;player.y=365;lastRoom='';lastNearby=''}
     else if(canMove(player.x,ny))player.y=ny;
@@ -4494,9 +4547,10 @@ function openViewer(item){
     const zoneId=item.zoneId||item.zoneIds?.[0]||currentAtlasZoneId(),floor=String(zoneId||'').match(/^(-?\d+)-/)?.[1]||floorNumber(player.zone);
     const indexed=item.status==='index-location-unconfirmed'||item.evidenceMethod==='official-page-index';
     const conflict=item.status==='location-conflict';
+    const scenePlacement=window.ORSAY_COLLECTION_UI?.hasScenePlacement(item,zoneId);
     $('viewerRoom').textContent=`奥赛 · ${floor} 层 · ${walkZoneLabel(zoneId)||item.room}`;
     $('artIndex').textContent='作品细看';
-    $('viewerCredit').textContent=`${item.checkedAt} 查阅：${conflict?item.locationConflict:indexed?`馆方检索索引标注「${item.locationText||item.room}」，尚未由逐件页正文确认，不能据此认定当季在展。`:`馆方逐件页标注「${item.locationText||item.room}」。网页记录不等于当日现场核验。`}${item.locationEvidenceNote?`${item.locationEvidenceNote} `:''}本件补入数字作品册，尚未确认实际墙面、朝向或相邻作品。${item.inventoryNumber?`藏品编号：${item.inventoryNumber}。`:''}${item.imageCredit?`图像：${item.imageCredit}。`:''}讲解为原创阅读建议，事实以链接中的馆方档案为准。`;
+    $('viewerCredit').textContent=`${item.checkedAt} 查阅：${conflict?item.locationConflict:indexed?`馆方检索索引标注「${item.locationText||item.room}」，尚未由逐件页正文确认，不能据此认定当季在展。`:`馆方逐件页标注「${item.locationText||item.room}」。网页记录不等于当日现场核验。`}${item.locationEvidenceNote?`${item.locationEvidenceNote} `:''}${scenePlacement?'漫游中的图像为数字陈列':'本件收入数字作品册'}，尚未确认实际墙面、朝向或相邻作品。${item.inventoryNumber?`藏品编号：${item.inventoryNumber}。`:''}${item.imageCredit?`图像：${item.imageCredit}。`:''}讲解为原创阅读建议，事实以链接中的馆方档案为准。`;
   }
   $('focusPin').hidden=!remoteImageUrl(item);
   $('focusPin').style.left=`${item.focus.x}%`;$('focusPin').style.top=`${item.focus.y}%`;
@@ -4705,7 +4759,7 @@ function currentMuseumMapArea(){
 }
 function renderMuseumMapView(){
   const currentArea=currentMuseumMapArea(),area=museumMapAreas[$('mapAreaSelect').value]||currentArea;
-  const here=mapInTransit()?null:currentAtlasZoneId(),path=here&&walkTargetId?walkPath(here,walkTargetId,avoidDemoStairs):null;
+  const here=mapInTransit()?null:currentAtlasZoneId(),path=currentWalkPath(here);
   const atCurrent=area.map===currentArea.map&&area.level===currentArea.level;
   $('mapAreaTitle').textContent=area.title;
   const notes={lilleMap:'馆方图示里尔两段沿楼梯外侧连续；Demo 分段不设门，精确边界与当季通行待核。',lille2Map:'向左沿同一画廊返回 1 段；9bis 与 11–13 从中殿进入，背墙不设画廊入口。',seineMap:'塞纳两段画廊的直通尚未核实；请经入口与中殿绕行。',middleMap:'69a／69b 的分区与当季陈列范围待核。中层雕塑平台不是五层室外露台。',middleWestMap:'图上通行缺口仅示意已有连接，门位与尺寸未实测。',middleSouthMap:'餐厅公众入口、51 厅与 50 连桥的具体开口待核；雕塑平台为中层空间。',routeMap:'两翼经 Café Campana 与卡尚入口段衔接；室外露台开放具有季节性。',groundMap:'7 厅经临展 I 进入；9bis 从中殿进入。下层咖啡厅的无楼梯接点待核。',pavilionMap:'三、四层分别查阅；展区与 F 交通核相邻，具体开口待核。'};
@@ -4715,8 +4769,20 @@ function renderMuseumMapView(){
     const svg=$(id);svg.toggleAttribute('hidden',id!==area.map);
     document.querySelectorAll(`#${id} [data-room]`).forEach(node=>{
       const zoneId=mapZoneForRoom(node.dataset.room,area.level);
+      const clickable=id===area.map&&walkZoneNames.has(zoneId)&&!!evidence.zones[zoneId]&&zoneId!==here;
+      if(clickable){
+        node.dataset.mapTarget=zoneId;
+        node.setAttribute('role','button');
+        node.setAttribute('tabindex','0');
+        node.setAttribute('aria-label',`设为下一站：${mapPlaceName(zoneId)}`);
+        node.setAttribute('aria-pressed',String(zoneId===walkTargetId));
+      }else{
+        delete node.dataset.mapTarget;
+        for(const attr of ['role','tabindex','aria-label','aria-pressed'])node.removeAttribute(attr);
+      }
       node.classList.toggle('active',id===area.map&&zoneId===here);
       node.classList.toggle('map-next-stop',id===area.map&&zoneId===path?.[1]);
+      node.classList.toggle('map-destination',clickable&&zoneId===walkTargetId);
     });
     document.querySelectorAll(`#${id} .map-player, #${id} .map-player-halo`).forEach(node=>node.toggleAttribute('hidden',!atCurrent||mapInTransit()));
     const marker=document.querySelector(`#${id} .map-player`),numberLabels=[...document.querySelectorAll(`#${id} [data-map-number]`)];
@@ -4730,7 +4796,8 @@ function renderMuseumMapView(){
   }
   setPavilionMapLevel(area.level);
   if(area.map==='pavilionMap')$('pavilionMapLevel').textContent=`新艺术运动 · ${area.level} 层`;
-  $(area.map).setAttribute('aria-label',`${area.title}。${atCurrent&&!mapInTransit()?`红点是你，当前在${$('roomName').textContent}。`:'此图仅供查阅，未标注当前位置。'}展区相对关系示意，非等比例实测图。`);
+  $(area.map).setAttribute('role','group');
+  $(area.map).setAttribute('aria-label',`${area.title}。${atCurrent&&!mapInTransit()?`红点是你，当前在${mapPlaceName(here)}。`:'此图未标注当前位置。'}可点选展区设为下一站，展区关系为示意。`);
 }
 function centerMuseumMapOnPlayer(){
   const currentArea=currentMuseumMapArea(),area=museumMapAreas[$('mapAreaSelect').value]||currentArea,viewport=$('mapViewport');
@@ -4743,9 +4810,9 @@ function centerMuseumMapOnPlayer(){
   viewport.scrollLeft=Math.max(0,Math.min(viewport.scrollWidth-viewport.clientWidth,desired));
 }
 function renderMapRoute(){
-  const here=mapInTransit()?null:currentAtlasZoneId(),path=here&&walkTargetId?walkPath(here,walkTargetId,avoidDemoStairs):null;
-  const title=walkTargetId?walkZoneLabel(walkTargetId):'想从哪里继续？';
-  let cue='查找一处展厅，或从附近连接中选择。',meta='';
+  const here=mapInTransit()?null:currentAtlasZoneId(),path=currentWalkPath(here);
+  const title=walkTargetId?mapPlaceName(walkTargetId):'想从哪里继续？';
+  let cue='点选图上的展厅，或从下方查找目的地。',meta='';
   if(walkTargetId){
     if(mapInTransit()){cue='你正在连接途中。收起地图，走完这一段后继续指路。';meta='尚未抵达下一处区域。'}
     else if(!path){cue=avoidDemoStairs?'当前 Demo 没有避开示意楼梯的路线。可以切换普通路线再查看。':'当前没有可用的 Demo 路线。';meta='小人位置没有改变。'}
@@ -4757,7 +4824,7 @@ function renderMapRoute(){
   $('mapRouteTitle').textContent=title;$('mapRouteCue').textContent=cue;$('mapRouteMeta').textContent=meta;
   $('mapBeginWalk').hidden=!walkTargetId;$('mapBeginWalk').textContent=path?.length===1?'收起地图，继续看展':'收起地图，继续走';
   $('walkCompass').hidden=!walkTargetId;
-  $('walkCompassText').textContent=walkTargetId?`目的地：${title} · ${cue}`:'';
+  $('walkCompassText').textContent=walkTargetId?`${cue} · ${title}`:'';
   if($('mapShade').classList.contains('open'))renderMuseumMapView();
 }
 function renderMapNeighbors(){
@@ -4783,14 +4850,14 @@ function renderMapSearch(){
   $('mapSearchCount').textContent=query?(hits.length?`找到 ${hits.length} 处${hits.length>12?'，先显示 12 处；可继续输入缩小范围':''}`:'没有找到。试试厅号，或“咖啡厅”“新艺术”。'):'可以先从这些地方开始';
   $('mapSearchResults').innerHTML=visible.map(zone=>{
     const level=String(evidence.zones[zone.id].level),saved=itineraryZoneIds.has(zone.id);
-    return `<li><strong>${mapHtml(zoneDisplayName(zone))}</strong><small>${mapHtml(level)} 层${here===zone.id?' · 你在这里':walkedZoneIds.has(zone.id)?' · 曾经走到':''}</small><div class="map-search-actions"><button type="button" data-map-target="${mapHtml(zone.id)}" ${here===zone.id?'disabled':''}>${here===zone.id?'当前所在':walkTargetId===zone.id?'查看路线':'设为下一站'}</button><button type="button" data-map-add="${mapHtml(zone.id)}" ${saved?'disabled':''}>${saved?'已加入行程':'加入行程'}</button></div></li>`;
+    return `<li><strong>${mapHtml(mapPlaceName(zone.id))}</strong><small>${mapHtml(level)} 层${here===zone.id?' · 你在这里':walkedZoneIds.has(zone.id)?' · 曾经走到':''}</small><div class="map-search-actions"><button type="button" data-map-target="${mapHtml(zone.id)}" ${here===zone.id?'disabled':''}>${here===zone.id?'当前所在':walkTargetId===zone.id?'查看路线':'设为下一站'}</button><button type="button" data-map-add="${mapHtml(zone.id)}" ${saved?'disabled':''}>${saved?'已加入行程':'加入行程'}</button></div></li>`;
   }).join('');
 }
 function renderMuseumMap(){
   const transit=mapInTransit(),here=currentAtlasZoneId(),level=String(evidence.zones[here]?.level??floorNumber(player.zone));
   $('mapCurrentFloor').innerHTML=transit?'↔<small>途中</small>':`${mapHtml(level)}<small>层</small>`;
-  $('mapCurrentName').textContent=$('roomName').textContent;
-  $('mapCurrentStatus').textContent=transit?'尚在连接途中，未提前标为抵达。':'查图不会移动小人；选定下一站后，沿展厅步行前往。';
+  $('mapCurrentName').textContent=transit?$('roomName').textContent:mapPlaceName(here)||$('roomName').textContent;
+  $('mapCurrentStatus').textContent=transit?'尚在连接途中，未提前标为抵达。':'点选一个展厅，再沿场景里的金色路标步行前往。';
   renderMuseumMapView();renderMapNeighbors();renderMapSearch();renderWalkTarget();
 }
 function openMuseumMap(){
@@ -4803,13 +4870,28 @@ function closeMuseumMap(){
   focusWalkingSurface();
 }
 function handleMapAction(e){
-  const add=e.target.closest('[data-map-add]');
+  const add=e.target.closest?.('[data-map-add]');
   if(add){if(addItineraryZone(add.dataset.mapAdd)){add.disabled=true;add.textContent='已加入行程';$('mapActionStatus').textContent=`已把${walkZoneLabel(add.dataset.mapAdd)}记入行程；当前目的地不变。`;}$('mapActionStatus').focus();return}
-  const target=e.target.closest('[data-map-target]');if(!target||!itineraryZone(target.dataset.mapTarget))return;
-  setWalkTarget(target.dataset.mapTarget);renderMuseumMap();$('mapActionStatus').textContent=`下一站：${walkZoneLabel(target.dataset.mapTarget)}。按步行提示前往。`;$('mapBeginWalk').focus();
+  const target=e.target.closest?.('[data-map-target]');if(!target||!itineraryZone(target.dataset.mapTarget))return;
+  setWalkTarget(target.dataset.mapTarget);renderMuseumMap();$('mapActionStatus').textContent=`下一站：${mapPlaceName(target.dataset.mapTarget)}。`;$('mapBeginWalk').focus();
 }
 
-function walkZoneLabel(id){const number=id.match(/^-?\d+-(\d+[a-z]*)$/)?.[1];return number?`${number} 厅`:walkZoneNames.get(id)}
+const mapPlainNames={
+  '-1-cafe-gare':'Café de la Gare','0-temp-i':'塞纳侧临时展区 I','0-temp-ii':'塞纳侧临时展区 II',
+  '2-57':'57 厅','2-west-south-connector':'塞纳侧雕塑平台 · 55–60 厅通行段',
+  '2-west-connector':'中层西翼新艺术展区连接带','2-terrace-1870':'塞纳侧雕塑平台',
+  '2-69a':'69a 厅','2-69b':'69b 厅','5-37':'37 厅'
+};
+function mapPlaceName(id){return mapPlainNames[id]||walkZoneNames.get(id)}
+function walkZoneLabel(id){const number=id.match(/^-?\d+-(\d+[a-z]*)$/)?.[1];return number?`${number} 厅`:mapPlaceName(id)}
+let walkPathCache;
+function currentWalkPath(here){
+  if(!here||!walkTargetId)return null;
+  if(walkPathCache?.here===here&&walkPathCache.target===walkTargetId&&walkPathCache.avoid===avoidDemoStairs)return walkPathCache.path;
+  const path=walkPath(here,walkTargetId,avoidDemoStairs);
+  walkPathCache={here,target:walkTargetId,avoid:avoidDemoStairs,path};
+  return path;
+}
 function walkPath(from,to,avoidStairs=false){
   if(!evidence.zones[from]||!evidence.zones[to])return null;
   const seasonalEndpoint=evidence.zones[from].publicAccess==='seasonal-check-quarterly'||evidence.zones[to].publicAccess==='seasonal-check-quarterly';
@@ -4837,7 +4919,96 @@ function walkRouteLink(from,to,avoidStairs=false){
   if(avoidStairs)return evidence.eLiftConnections.find(matches)||evidence.walkLinks.find(link=>link.mode!=='stairs'&&matches(link));
   return evidence.walkLinks.find(matches);
 }
-function walkStepCue(from,to,avoidStairs=false){
+// Wayfinding uses the centers of the walking triggers, in scene coordinates.
+const walkPassages={
+  '0-entrance':{'0-sculpture':['left'],'0-lille-1':['right'],'0-seine-1':['up',500],'0-core-c':['down',700]},
+  '0-sculpture':{'0-entrance':['right'],'0-aisle':['left',625],'-1-cafe-gare':['down',GROUND_CAFE_PORTAL_X]},
+  '0-aisle':{'0-sculpture':['right',575],'0-core-f':['left'],'0-paris':['up',PARIS_AISLE_SEAM_X]},
+  '0-paris':{'0-aisle':['down',PARIS_SCENE_SEAM_X]},
+  '-1-cafe-gare':{'0-sculpture':['up',180]},
+  '0-core-c':{'0-entrance':['up',180]},'0-core-f':{'0-aisle':['right']},
+  '0-seine-1':{'0-entrance':['down',180],'0-temp-i':['up',temporaryPortals.seine1.x]},
+  '0-seine-2':{'0-temp-ii':['up',temporaryPortals.seine2.x]},
+  '0-temp-i':{'0-seine-1':['down',180],'0-7':['down',TEMP_I_ROOM7_DOOR_X]},
+  '0-temp-ii':{'0-seine-2':['down',180]},'0-7':{'0-temp-i':['up',ROOM7_TEMP_I_DOOR_X]},
+  '0-lille-1':{'0-entrance':['left'],'0-lille-2':['right']},'0-lille-2':{'0-lille-1':['left']},
+  '2-core-f':{'2-terrace-rodin':['right'],'2-west-connector':['left'],'2-pavilion-amont':['down',250]},
+  '2-terrace-rodin':{'2-core-f':['left'],'2-terrace-1870':['down',1250],'2-tower-t':['up',500],'2-67':['right']},
+  '2-67':{'2-terrace-rodin':['left'],'2-sculpture-connector':['right']},
+  '2-pavilion-amont':{'2-core-f':['up',180]},'2-tower-t':{'2-terrace-rodin':['down',180]},
+  '2-sculpture-connector':{'2-67':['left'],'2-core-c':['right']},
+  '2-core-c':{'2-50':['left'],'2-sculpture-connector':['right']},
+  '2-west-connector':{'2-core-f':['right'],'2-terrace-1870':['left']},
+  '2-terrace-1870':{'2-terrace-rodin':['left'],'2-west-connector':['up',SEINE_TERRACE_WEST_JUNCTION_X],'2-west-south-connector':['right']},
+  '2-west-south-connector':{'2-51':['left'],'2-terrace-1870':['right']},
+  '2-51':{'2-west-south-connector':['right'],'2-50':['up',FETE_BRIDGE_PORTAL_X],'2-core-d':['up',550]},
+  '2-core-d':{'2-restaurant':['right'],'2-51':['down',180]},'2-restaurant':{'2-core-d':['left']},
+  '2-50':{'2-51':['down',180],'2-core-c':['right']},
+  '3-core-f':{'3-art-nouveau':['right']},'3-art-nouveau':{'3-core-f':['left']},
+  '4-core-f':{'4-art-nouveau':['right']},'4-art-nouveau':{'4-core-f':['left']},
+  '5-core-f':{'5-28':['right']},'5-28':{'5-core-f':['left'],'5-tower-t':['up',500]},'5-tower-t':{'5-28':['down',180]},
+  '5-cafe':{'5-37':['left',ROOM37_END+22],'5-terrace':['up',2580],'5-cachin-entry':['down',CAFE_CACHIN_PORTAL_X]},
+  '5-terrace':{'5-cafe':['down',810],'5-cafe-west':['up',180]},'5-cafe-west':{'5-terrace':['down',260]},
+  '5-cachin-entry':{'5-cafe':['up',75],'5-cachin':['up',CACHIN_BEND_X-15],'5-core-d':['up',1050]},
+  '5-cachin':{'5-cachin-entry':['down',CACHIN_BEND_X+45],'5-core-c':['right']},
+  '5-core-d':{'5-cachin-entry':['down',180]},'5-core-c':{'5-cachin':['left']}
+};
+const walkFifthRoomChain=[...westRooms,'35','36','37','cafe'];
+const walkRightRooms=[{39:'40','69a':'69b'},cachinBayNext,groundClassicNext,groundRealismNext,lilleInnerBayNext,middleEastNext,middleSouthInnerNext,middleSouthOuterNext,westMiddleInnerNext,westMiddleOuterNext];
+const walkNumberedCorridors=[
+  ['0-aisle',groundLillePortals,'down',p=>p.naveRoomX],['0-sculpture',groundLillePortals,'down',p=>p.naveRoomX],
+  ['0-sculpture',groundPortals,'down',()=>180],['0-aisle',groundSeinePortals,'up',()=>700],['0-sculpture',groundOppositePortals,'up',()=>180],
+  ['0-lille-1',lillePortals,'down',()=>180],['0-lille-2',lille2Portals.filter(p=>p.side==='down'),'down',()=>180],
+  ['0-seine-2',seinePortals,'down',()=>180],['2-west-connector',westMiddlePortals.filter(p=>p.side==='up'),'up',()=>180],
+  ['2-west-south-connector',middleSouthPortals,'down',()=>180],['2-sculpture-connector',middlePortals,'down',()=>180],
+  ['5-cachin-entry',wingPortals.filter(p=>p.x<CACHIN_BEND_X),null,()=>180],
+  ['5-cachin',wingPortals.filter(p=>p.x>CACHIN_BEND_X),null,()=>180]
+];
+function walkStepPortal(from,to,avoidStairs=false){
+  const side=direction=>({direction,x:direction==='left'?74:navigationSceneWidth()-76});
+  const opening=(direction,x)=>x===undefined?side(direction):{direction,x};
+  const link=walkRouteLink(from,to,avoidStairs);
+  if(!link)return null;
+  const pair=walkPassages[from]?.[to];
+  if(pair)return opening(...pair);
+  if(link.mode==='lift'){
+    const x=link.liftId==='E'?185:from.endsWith('core-c')?300:from.endsWith('core-d')?500:430;
+    return {direction:'up',x,control:'lift'};
+  }
+  if(link.mode==='stairs'){
+    if(from.endsWith('core-f'))return {direction:'up',x:715,control:'stairs'};
+    if(from==='0-core-c')return side('right');
+    if(from==='2-core-c')return opening('up',500);
+    if(from.endsWith('tower-t'))return opening('up',710);
+  }
+  if(from==='2-sculpture-connector'&&to==='2-terrace-1880')return opening('up',player.x);
+  if(from==='2-terrace-1880'&&to==='2-sculpture-connector')return opening('down',player.x);
+  if(from.startsWith('5-')&&to.startsWith('5-')){
+    const current=walkFifthRoomChain.indexOf(from.slice(2)),next=walkFifthRoomChain.indexOf(to.slice(2));
+    if(current>=0&&next>=0&&Math.abs(next-current)===1){
+      const direction=next>current?'right':'left';
+      const boundary=direction==='right'?{'5-35':ROOM_START,'5-36':ROOM_END,'5-37':ROOM37_END}[from]:{'5-36':ROOM_START,'5-37':ROOM_END}[from];
+      return boundary?opening(direction,boundary+(direction==='right'?-22:22)):side(direction);
+    }
+  }
+  const fromRoom=from.match(/^-?\d+-(\d+[a-z]*)$/)?.[1],toRoom=to.match(/^-?\d+-(\d+[a-z]*)$/)?.[1];
+  if(fromRoom&&toRoom){
+    if(walkRightRooms.some(rooms=>rooms[fromRoom]===toRoom))return side('right');
+    if(walkRightRooms.some(rooms=>rooms[toRoom]===fromRoom))return side('left');
+    if(westMiddleOuter[fromRoom]===toRoom)return opening('up',780);
+    if(westMiddleInner[fromRoom]===toRoom)return opening('down',780);
+    if(middleSouthOuter[fromRoom]===toRoom)return opening('down',700);
+    if(middleSouthInner[fromRoom]===toRoom)return opening('up',180);
+  }
+  for(const [corridor,portals,direction,returnX] of walkNumberedCorridors){
+    if(from!==corridor&&to!==corridor)continue;
+    const outward=from===corridor,other=outward?to:from;
+    const portal=portals.find(p=>other===`${corridor[0]}-${p.number}`);
+    if(portal)return outward?opening(direction||portal.side,portal.x):opening((direction||portal.side)==='up'?'down':'up',returnX(portal));
+  }
+  return null;
+}
+function walkStepCue(from,to,avoidStairs=false,portal=walkStepPortal(from,to,avoidStairs)){
   if(from==='0-lille-1'&&to==='0-lille-2')return '沿画廊向右继续步行，经过楼梯体量外侧；两段之间无需穿门';
   if(from==='0-lille-2'&&to==='0-lille-1')return '沿同一画廊向左返回 1 段；两段之间无需穿门';
   if(from==='2-sculpture-connector'&&to==='2-terrace-1880')return '从展厅前方向上走近栏杆；仍在同一平台，无需穿门';
@@ -4854,33 +5025,20 @@ function walkStepCue(from,to,avoidStairs=false){
   if(from==='2-restaurant'&&to==='2-core-d')return '从示意入口原路返回 D 交通区；现场出口需核对';
   if(from==='2-core-f'&&to==='2-pavilion-amont')return '在 F 交通核走向下侧示意入口，进入独立的 Pavillon Amont 中层展区';
   if(from==='2-pavilion-amont'&&to==='2-core-f')return '沿上侧示意入口原路返回 F 交通核';
-  const fromRoom=from?.match(/^-?\d+-(\d+[a-z]*)$/)?.[1],toRoom=to?.match(/^-?\d+-(\d+[a-z]*)$/)?.[1];
-  const right=[cachinBayNext,groundClassicNext,groundRealismNext,lilleInnerBayNext,middleEastNext,middleSouthInnerNext,middleSouthOuterNext,westMiddleInnerNext,westMiddleOuterNext];
-  const left=[cachinBayPrev,groundClassicPrev,groundRealismPrev,lilleInnerBayPrev,middleEastPrev,middleSouthInnerPrev,middleSouthOuterPrev,westMiddleInnerPrev,westMiddleOuterPrev];
-  if(fromRoom&&toRoom){
-    if(right.some(next=>next[fromRoom]===toRoom))return '沿厅内右侧示意开口前进';
-    if(left.some(next=>next[fromRoom]===toRoom))return '沿厅内左侧示意开口前进';
-    if(westMiddleOuter[fromRoom]===toRoom)return '走到厅内靠右的上侧示意开口';
-    if(westMiddleInner[fromRoom]===toRoom)return '走到厅内靠右的下侧示意开口';
-  }
-  const groundNavPortals=[...groundLillePortals,...groundPortals].map(p=>({...p,side:'down'})).concat([...groundSeinePortals,...groundOppositePortals].map(p=>({...p,side:'up'})));
-  const corridor={
-    '5-cachin':{zone:'wing',portals:wingPortals},'0-lille-1':{zone:'lille1',portals:lillePortals},'0-lille-2':{zone:'lille2',portals:lille2Portals},
-    '0-aisle':{zone:'groundAisle',portals:groundNavPortals},'0-sculpture':{zone:'groundAisle',portals:groundNavPortals},
-    '0-seine-2':{zone:'seine2',portals:seinePortals.map(p=>({...p,side:'down'}))},'2-west-connector':{zone:'westMiddleWing',portals:westMiddlePortals.filter(p=>p.side==='up')},
-    '2-west-south-connector':{zone:'middleSouthWing',portals:middleSouthPortals.map(p=>({...p,side:'down'}))},'2-sculpture-connector':{zone:'middleWing',portals:middlePortals.map(p=>({...p,side:'down'}))}
-  }[from];
-  const portal=corridor&&toRoom&&corridor.portals.find(p=>p.number===toRoom);
-  if(portal&&player.zone===corridor.zone){
-    const along=Math.abs(player.x-portal.x)<65?'走到当前展厅口':`沿通道向${player.x<portal.x?'右':'左'}走到 ${toRoom} 厅口`;
-    return `${along}，再向${portal.side==='down'?'下':'上'}进入`;
-  }
   const link=walkRouteLink(from,to,avoidStairs);
   const floor=to?.startsWith('-1-')?'-1':to?.split('-')[0];
-  if(link?.liftId==='E')return `走近 E 无障碍电梯，面向门选 ${floor} 层；四层图示已核，井道、停靠及当日运行待核`;
-  if(link?.mode==='lift')return `在交通点乘电梯到 ${floor} 层`;
-  if(link?.mode==='stairs')return `沿示意楼梯步行至 ${floor} 层`;
-  return '';
+  const target=walkZoneLabel(to);
+  if(link?.liftId==='E')return `走近 E 无障碍电梯，面向门选择 ${floor} 层`;
+  if(portal?.control==='lift')return `走到金色路标处，面向电梯选择 ${floor} 层`;
+  if(portal?.control==='stairs')return `走到 F 楼梯口，选择 ${floor} 层`;
+  if(!portal)return '';
+  if(portal.direction==='left'||portal.direction==='right'){
+    const direction=portal.direction==='left'?'左':'右';
+    return link?.mode==='stairs'?`向${direction}走上楼梯，前往 ${floor} 层`:`沿通道向${direction}走，前往${target}`;
+  }
+  const direction=portal.direction==='up'?'上':'下';
+  const along=Math.abs(player.x-portal.x)<57?'':`向${player.x<portal.x?'右':'左'}走到路标，再`;
+  return link?.mode==='stairs'?`${along}向${direction}进入楼梯，前往 ${floor} 层`:`${along}向${direction}进入${target}`;
 }
 function walkLinkLimit(from,to,avoidStairs=false){
   const link=walkRouteLink(from,to,avoidStairs);
@@ -4893,7 +5051,7 @@ function walkLinkLimit(from,to,avoidStairs=false){
 function renderWalkTarget(now=new Date()){
   const box=$('walkTarget');box.hidden=!walkTargetId;
   if(!walkTargetId){renderMapRoute();return;}
-  const path=walkPath(currentAtlasZoneId(),walkTargetId,avoidDemoStairs),target=walkZoneLabel(walkTargetId);
+  const path=currentWalkPath(currentAtlasZoneId()),target=walkZoneLabel(walkTargetId);
   const routeLinks=path?.slice(1).map((id,index)=>walkRouteLink(path[index],id,avoidDemoStairs));
   const schematicCount=routeLinks?.filter(link=>link?.layoutConfidence==='guide-zone-order-schematic-connection').length||0;
   const unverifiedCount=routeLinks?.filter(link=>link?.doorConfidence==='unverified').length||0;
@@ -5248,6 +5406,11 @@ $('mapBeginWalk').addEventListener('click',()=>closeMuseumMap());
 $('mapAreaSelect').addEventListener('change',()=>{renderMuseumMapView();$('mapViewport').scrollLeft=0;requestAnimationFrame(centerMuseumMapOnPlayer)});
 $('mapLocate').addEventListener('click',()=>{$('mapAreaSelect').value='here';renderMuseumMapView();requestAnimationFrame(centerMuseumMapOnPlayer)});
 $('mapSearch').addEventListener('input',renderMapSearch);
+$('mapViewport').addEventListener('click',handleMapAction);
+$('mapViewport').addEventListener('keydown',e=>{
+  if(!e.target.closest?.('[data-map-target]')||!['Enter',' '].includes(e.key))return;
+  e.preventDefault();if(!e.repeat)handleMapAction(e);
+});
 $('mapSearchResults').addEventListener('click',handleMapAction);
 $('mapNeighbors').addEventListener('click',handleMapAction);
 $('mapOpenItinerary').addEventListener('click',()=>{closeMuseumMap();openJournal()});
@@ -5284,11 +5447,11 @@ $('toggleAvoidStairs').addEventListener('click',()=>{avoidDemoStairs=!avoidDemoS
 $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkTarget();renderItinerary();renderMapSearch();requestVisitSave();$('mapSearch').focus()});
 </script>
 <script src="orsay-collection-ui.js?v=b100dac2e53e76c4"></script>
-<script src="orsay-gallery-layout.js?v=bab6879f1b7c6c10"></script>
-<script src="orsay-gallery-display.js?v=f12cb2ddb8818be1"></script>
-<script src="orsay-architecture-refinement.js?v=868de06fbaf08251"></script>
+<script src="orsay-gallery-layout.js?v=37e82711b5d4e3a7"></script>
+<script src="orsay-gallery-display.js?v=2cf97c7d53f59fbe"></script>
+<script src="orsay-architecture-refinement.js?v=ee5041e2f2edf9d5"></script>
 <script src="orsay-furniture-refinement.js?v=9772afa1ce2d5b44"></script>
-<script src="orsay-continuous-rooms.js?v=3ddac90b7563099c"></script>
+<script src="orsay-continuous-rooms.js?v=8b3eedc34cb437a3"></script>
 <script src="orsay-viewport.js?v=01b2af80005ec03c"></script>
 </body>
 </html>
