@@ -222,7 +222,9 @@
   }
 
   drawCafeDeLaGare=function(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,415,'#ded4bf');floor();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell('groundCafe',SIDE_W,H)){
+  rect(0,0,SIDE_W,415,'#ded4bf');floor();
   rect(0,415,SIDE_W,205,'#c0b39b');rect(0,415,SIDE_W,5,'#8b826d');
   for(let y=425;y<620;y+=43){
     rect(0,y,SIDE_W,2,'#d9cdb5');
@@ -244,6 +246,7 @@
     rect(x-2,205,4,48,'#827357');rect(x-22,252,44,5,'#b5955d');rect(x-18,257,36,5,'#e9d5a3');
     polygon([[x-15,264],[x+15,264],[x+46,332],[x-46,332]],'#f6e5b41a');
   }
+  }
   gareFurniture();
   label('CAFÉ DE LA GARE',85,116,21,'#344a4b');label(scene.clientWidth<620?'运营方室内照：梁、卡座、柜台':'运营方室内照参考：浅色钢梁、米色卡座、深绿椅与柜台',scene.clientWidth<620?425:245,260,11,'#304347','sans-serif');
   stairEntrance(130,219,100,184);label('↑ 经示意楼梯返回 0 层中央通道',76,324,12,'#f7e8d0','sans-serif');label(scene.clientWidth<620?'照片未定年 · 布局与入口待核':'照片拍摄日未知；家具数量、布局、入口和楼梯位置均未核',scene.clientWidth<620?540:420,278,11,'#304347','sans-serif');
@@ -255,7 +258,9 @@
 };
 
   drawMuseumRestaurant=function(t){
-  ctx.clearRect(0,0,W,H);floor();rect(0,0,SIDE_W,415,'#e5d8bd');
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell('restaurant',SIDE_W,H)){
+  floor();rect(0,0,SIDE_W,415,'#e5d8bd');
   // Quiet ceiling colour fields indicate historic decoration without inventing a mural.
   rect(0,0,SIDE_W,115,'#b29b79');rect(12,7,SIDE_W-24,95,'#e8d3ad');rect(30,13,SIDE_W-60,80,'#f2e3c6');
   polygon([[129,19],[771,19],[726,84],[174,84]],'#ae8c64');polygon([[138,23],[762,23],[722,79],[178,79]],'#d7bc95');
@@ -277,6 +282,7 @@
     rect(x-5,128,29,7,'#d3b989');rect(x-8,135,35,5,'#efdfba');rect(x-5,394,29,9,'#b8a17a');
   }
   rect(0,401,SIDE_W,8,'#efe1c3');rect(0,409,SIDE_W,6,'#7c705b');
+  }
   restaurantFurniture();
   polygon([[144,484],[219,484],[267,594],[160,594]],'#f4e9c91a');polygon([[516,484],[591,484],[639,594],[532,594]],'#f4e9c916');
   label(scene.clientWidth<620?'奥赛餐厅':'RESTAURANT DU MUSÉE D’ORSAY',scene.clientWidth<620?400:181,151,19,scene.clientWidth<620?'#263b40':'#fff2d9');label(scene.clientWidth<620?'旧酒店餐厅 · 壁画与座椅据馆方介绍':'旧酒店餐厅 · 天顶壁画与当代座椅据馆方介绍',scene.clientWidth<620?390:165,182,12,scene.clientWidth<620?'#263b40':'#fff2d9','sans-serif');
@@ -286,7 +292,8 @@
 };
 
   drawWestCafe=function(t){
-  ctx.clearRect(0,0,W,H);terraceSkyline();terracePaving();terraceRailing();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawTerrace('cafeWest',SIDE_W,H)){terraceSkyline();terracePaving();terraceRailing()}
   // Refine the existing distant stone silhouette without inventing a named sculpture.
   rect(697,319,112,95,'#b8b099');rect(704,322,98,84,'#d7ccb2');rect(794,325,8,81,'#aea58d');
   rect(688,309,130,12,'#e6d9bc');rect(707,282,93,27,'#d9ceb5');rect(717,268,73,14,'#e9dfc4');

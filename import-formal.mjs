@@ -54,7 +54,7 @@ const thumbnails=unique(thumbnailEntries.map(([,preview])=>preview)).sort();
 assert(thumbnails.every(file=>/^assets\/image-thumbnails\/[a-f0-9]{24}\.webp$/.test(file)),'Thumbnail paths must refer to generated previews');
 assert(linked.includes('image-thumbnail-manifest.js'),'The museum must load its thumbnail manifest');
 // review-additions contains actual artwork records; it is not the review tool.
-const extraAssets=unique(['orsay-room28-clock.svg',...linked.filter(file=>file.endsWith('.css'))]);
+const extraAssets=unique(['orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
 const inputs=unique(['orsay.html',...linked,...extraAssets]);
 const runtimeFiles=unique(['index.html',...inputs,...images,...thumbnails]);
 assert(!runtimeFiles.some(file=>reviewFiles.includes(file)),'Review tools must not enter the public package');

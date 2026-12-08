@@ -95,6 +95,7 @@
     rect(x1,407,width,3,shade(color,.04));rect(x1,410,width,5,shade(color,-.32));
   };
   artworkLight=function(centerX,top){
+    if(window.ORSAY_GROUND_GALLERY_ART?.drawArtworkLight(player.zone,centerX,top))return;
     const upper=paintedUpperGallery(centerX),y=top-(upper?47:38),metal=upper?'#424a4e':'#9f8964';
     rect(centerX-6,y-19,12,12,upper?'#3d4549':'#777970');rect(centerX-5,y-19,9,2,upper?'#768084':'#a6a28e');
     rect(centerX-2,y-8,4,13,upper?'#5b6468':'#b29a72');rect(centerX-2,y-8,1,13,upper?'#a8afae':'#d1bc94');
@@ -129,11 +130,15 @@
   galleryDoor=function(x){
     const exits=sideExitDirections(),span=navigationSceneWidth();
     if((x===90&&exits.left)||(x===span-90&&exits.right))return;
+    if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
+    if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'door'))return;
     doorwayWash(x);reveal(x,100,130);
   };
   galleryOpening=function(x){
     const exits=sideExitDirections(),span=navigationSceneWidth();
     if((x<=90&&exits.left)||(x>=span-90&&exits.right))return;
+    if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
+    if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'opening'))return;
     doorwayWash(x);reveal(x,100,130,'#c7c5b7');
   };
   landmarkDoor=function(x,width=86,top=226){
@@ -141,6 +146,10 @@
   };
   trafficLift=function(center,width=126,top=173,kind='f-core'){
     const x=center-width/2,height=415-top,opening=liftRide?.kind===kind?Math.min(width*.32,liftRide.elapsed*width*.32):0;
+    if(window.ORSAY_PUBLIC_AREAS_ART&&['f-core','e-core','c-core','d-core'].includes(kind)){
+      window.ORSAY_PUBLIC_AREAS_ART.drawLift(center,width,top,kind,opening,liftRide?.kind===kind);
+      return;
+    }
     // Same shaft and door leaf extents; brushed metal is modelled by a handful
     // of stable vertical bands, never a full-screen shader or moving texture.
     rect(x-12,top-12,width+24,height+20,'#626b69');rect(x-8,top-9,width+16,height+13,'#d0d2ca');

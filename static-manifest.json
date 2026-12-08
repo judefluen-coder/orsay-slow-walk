@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "40f3c330708805488d9d45e0f21a5d22c172db728e5e9a801b632617a4ebb507",
+  "sourceSha256": "f2e705e225ae4b2aba2fee4a6006ae4866bedafe5b4184a925451d88295de79f",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -48,11 +48,19 @@
     "image-thumbnail-manifest.js?v=98a83205cd0db870",
     "orsay-scene-type.js?v=fb50cbbab5209f5c",
     "orsay-people.js?v=ec8012719cefbeb6",
+    "orsay-campana.js?v=07abd4ca8d3837c0",
+    "orsay-impressionist-art.js?v=54e85d78e253f162",
+    "orsay-sculpture-terrace-art.js?v=d041cdb47da35c90",
+    "orsay-fete-hall-art.js?v=3d0ce727d96102c3",
+    "orsay-public-areas-art.js?v=2068f1c7735b582c",
+    "orsay-upper-gallery-art.js?v=1009bb9e156c5b19",
+    "orsay-middle-gallery-art.js?v=6de9046d071552c3",
+    "orsay-ground-gallery-art.js?v=4b080204c1f8e021",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
     "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
-    "orsay-gallery-display.js?v=2cf97c7d53f59fbe",
-    "orsay-architecture-refinement.js?v=ee5041e2f2edf9d5",
-    "orsay-furniture-refinement.js?v=9772afa1ce2d5b44",
+    "orsay-gallery-display.js?v=dab8d915be25de21",
+    "orsay-architecture-refinement.js?v=0218739066e011ce",
+    "orsay-furniture-refinement.js?v=165ffc670052e99a",
     "orsay-continuous-rooms.js?v=8b3eedc34cb437a3",
     "orsay-viewport.js?v=01b2af80005ec03c"
   ],
@@ -757,11 +765,15 @@
   ],
   "extraAssets": [
     "orsay-room28-clock.svg",
+    "assets/scenes/campana.png",
+    "assets/scenes/salle-des-fetes.png",
+    "assets/scenes/nave.png",
+    "assets/scenes/restaurant.png",
     "orsay-collection.css",
     "orsay-viewport.css"
   ],
-  "bytes": 88949548,
-  "runtimeFiles": 752,
+  "bytes": 98130838,
+  "runtimeFiles": 764,
   "release": {
     "kind": "public",
     "inputs": [
@@ -813,6 +825,14 @@
       "image-thumbnail-manifest.js",
       "orsay-scene-type.js",
       "orsay-people.js",
+      "orsay-campana.js",
+      "orsay-impressionist-art.js",
+      "orsay-sculpture-terrace-art.js",
+      "orsay-fete-hall-art.js",
+      "orsay-public-areas-art.js",
+      "orsay-upper-gallery-art.js",
+      "orsay-middle-gallery-art.js",
+      "orsay-ground-gallery-art.js",
       "orsay-collection-ui.js",
       "orsay-gallery-layout.js",
       "orsay-gallery-display.js",
@@ -820,10 +840,14 @@
       "orsay-furniture-refinement.js",
       "orsay-continuous-rooms.js",
       "orsay-viewport.js",
-      "orsay-room28-clock.svg"
+      "orsay-room28-clock.svg",
+      "assets/scenes/campana.png",
+      "assets/scenes/salle-des-fetes.png",
+      "assets/scenes/nave.png",
+      "assets/scenes/restaurant.png"
     ],
-    "sha256": "d1672cb65078cf1802407bea8334029ee0217937f2b34fb1c2dd43410764c915",
+    "sha256": "352fd80af6e056d49ee12a34080294d27063f10be26e917390f03c5de4b9a2b7",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "d1672cb65078cf18"
+    "cacheKey": "352fd80af6e056d4"
   }
 }

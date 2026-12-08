@@ -250,7 +250,7 @@ body:has(#mapShade.open){overflow:hidden}
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=d1672cb65078cf18"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=352fd80af6e056d4"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <section class="intro"><div><div class="eyebrow">A WALKABLE ART MUSEUM · 可行走的美术馆</div><h1>让画，值得你走过去。</h1><details class="intro-source-note"><summary>查看导览依据与未核实范围</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details><details class="intro-mobile-note"><summary>2026 夏季图 · 当季临展入口待核</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details></div><div class="intro-aside"><span>YOUR ROUTE</span><b>-1F ↔ 0F ↔ 2F ↔ 3F ↔ 4F ↔ 5F</b></div></section>
   <section id="resumeVisit" class="resume-visit" aria-labelledby="resumeTitle" hidden><div><strong id="resumeTitle">接着上次，慢慢逛。</strong><p id="resumeWhere"></p></div><div class="resume-actions"><button id="continueVisit" type="button">继续上次漫游</button><button id="startAtEntrance" type="button">从入口继续</button></div></section>
@@ -470,6 +470,14 @@ body:has(#mapShade.open){overflow:hidden}
 <script src="image-thumbnail-manifest.js?v=98a83205cd0db870"></script>
 <script src="orsay-scene-type.js?v=fb50cbbab5209f5c"></script>
 <script src="orsay-people.js?v=ec8012719cefbeb6"></script>
+<script src="orsay-campana.js?v=07abd4ca8d3837c0"></script>
+<script src="orsay-impressionist-art.js?v=54e85d78e253f162"></script>
+<script src="orsay-sculpture-terrace-art.js?v=d041cdb47da35c90"></script>
+<script src="orsay-fete-hall-art.js?v=3d0ce727d96102c3"></script>
+<script src="orsay-public-areas-art.js?v=2068f1c7735b582c"></script>
+<script src="orsay-upper-gallery-art.js?v=1009bb9e156c5b19"></script>
+<script src="orsay-middle-gallery-art.js?v=6de9046d071552c3"></script>
+<script src="orsay-ground-gallery-art.js?v=4b080204c1f8e021"></script>
 <script>
 const orsayStorageKey=key=>key;
 const $=id=>document.getElementById(id);
@@ -884,8 +892,8 @@ function sceneText(value,x,y,width,size,color,weight=500,align='left',role='labe
   ctx.restore();
 }
 function captionPlate(value,x,y,w,imageStatus='数字图像 · 墙位示意'){
-  rect(x+1,y+2,w,29,'#272e2624');rect(x,y,w,29,'#e8dfc9');
-  rect(x,y,w,1,'#fff8e8');rect(x,y+28,w,1,'#beb5a1');
+  rect(x+1,y+2,w,29,'#272e2632');rect(x,y,w,29,'#e8dfc9');
+  rect(x,y,w,1,'#f9efda');rect(x,y+28,w,1,'#b8ad96');rect(x,y+1,2,27,'#b9a77d');
   sceneText(String(value).replace(/ · 数字图像$/,''),x+7,y+4,w-14,11,'#303c35',600,'left','title');
   sceneText(imageStatus,x+7,y+17,w-14,9,'#625f52',400,'left','credit');
 }
@@ -1039,6 +1047,7 @@ function wall(x1,x2,color=galleryPigments.neutral){
   studyRect(left,171,logicalWidth,10,shadow);
 }
 function artworkLight(centerX,top){
+  if(window.ORSAY_GROUND_GALLERY_ART?.drawArtworkLight(player.zone,centerX,top))return;
   if(paintedUpperGallery(centerX)){
     // A small dark fitting and restrained stepped spill leave the painting dominant.
     rect(centerX-2,top-59,4,16,'#343c40');rect(centerX-12,top-47,24,8,'#3c4448');
@@ -1061,6 +1070,7 @@ function sideWalls(){
   rect(ROOM_START+114,145,4,270,'#647783');rect(ROOM_END-118,145,4,270,'#647783');
 }
 function frontWall(){
+  if(window.ORSAY_IMPRESSIONIST_ART?.drawForeground({zone:'5-36',left:ROOM_START+118,right:ROOM_END-118,height:H}))return;
   rect(ROOM_START+118,501,ROOM_END-ROOM_START-236,119,pigmentShade(galleryPigments.vanGogh,-.1));
   rect(ROOM_START+118,501,ROOM_END-ROOM_START-236,5,'#788b99');
   rect(ROOM_START+118,506,ROOM_END-ROOM_START-236,4,'#344b60');
@@ -1091,6 +1101,8 @@ function doorwayWash(x){
 function galleryDoor(x){
   const exits=sideExitDirections(),span=navigationSceneWidth();
   if((x===90&&exits.left)||(x===span-90&&exits.right))return;
+  if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
+  if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'door'))return;
   doorwayWash(x);
   rect(x-57,122,114,293,'#827e73');rect(x-51,127,102,288,'#c2bcad');
   rect(x-44,135,88,280,'#394247');rect(x-33,146,66,269,'#535d60');
@@ -1131,6 +1143,8 @@ function galleryOpening(x){
   // The visitor plan shows a continuous fifth-floor gallery with offset partitions; exact opening widths are unknown.
   const exits=sideExitDirections(),span=navigationSceneWidth();
   if((x<=90&&exits.left)||(x>=span-90&&exits.right))return;
+  if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
+  if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'opening'))return;
   doorwayWash(x);
   rect(x-47,133,94,282,'#394247');rect(x-32,147,64,268,'#8e9693');
   rect(x-32,338,64,4,'#62665d');rect(x-32,342,64,73,'#9b8b73');
@@ -1270,6 +1284,7 @@ function floorPassage(x,kind='walk'){
   }else for(let n=0;n<3;n++)rect(x-39-n*7,440+n*12,78+n*14,2,'#d4b78b');
 }
 function temporaryDoor(x){
+  if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'temporary'))return;
   doorwayWash(x);rect(x-55,122,110,293,'#453e44');rect(x-47,133,94,282,'#64565d');
   rect(x-36,146,72,267,'#293d3c');rect(x-47,133,14,280,'#aa8298');rect(x+33,133,14,280,'#aa8298');
   rect(x-55,413,110,8,'#dfcfb0');polygon([[x-40,421],[x+40,421],[x+65,474],[x-65,474]],'#8d7867');
@@ -1543,6 +1558,7 @@ function cafeSeat(x,back=false){
   rect(x-12,y-3,20,2,'#332d2940');rect(x-10,y-5,18,2,'#c6cecf');rect(x-8,y-12,11,7,'#e6ecec');rect(x-7,y-12,9,2,'#f7faf6');rect(x+3,y-10,4,4,'#c4cfd2');rect(x+4,y-9,1,2,'#7d6d56');
 }
 function cafeAndCorner(){
+  if(window.ORSAY_CAMPANA?.drawRoom())return;
   quietWoodFloor(ROOM37_END,W-ROOM37_END,true);
   rect(ROOM37_END,0,W-ROOM37_END,415,'#a8afb3');
   rect(ROOM37_END,0,W-ROOM37_END,66,'#353c42');
@@ -1624,8 +1640,10 @@ function sprite(t){
   if(!stairWalk&&!cachinBendWalk){drawSideAffordances();drawDownExitCues()}
   const x=Math.round(player.x),y=Math.round(stairWalk||cachinBendWalk?player.y:415+(player.y-281)*205/339),step=keys.size>0&&Math.floor(t/120)%2;
   if(!window.ORSAY_CONTINUOUS_ROOMS?.capturing){
-    pixelVisitor(x,y,player.facing,step,'#466861');
-    window.ORSAY_CONTINUOUS_ROOMS?.drawPlayerFragment(x,y,player.facing,step,'#466861');
+    const coat='#466861';
+    const drawPlayer=()=>pixelVisitor(x,y,player.facing,step,coat);
+    if(player.zone!=='main'||stairWalk||cachinBendWalk||!window.ORSAY_CAMPANA?.drawForeground(t,y,drawPlayer))drawPlayer();
+    window.ORSAY_CONTINUOUS_ROOMS?.drawPlayerFragment(x,y,player.facing,step,coat);
   }
 }
 // Circulation furniture is anchored to the same 415 px floor line as the galleries.
@@ -1633,6 +1651,10 @@ function sprite(t){
 function trafficLift(center,width=126,top=173,kind='f-core'){
   const x=center-width/2,height=415-top,gap=liftRide?.kind===kind?Math.min(width*.32,liftRide.elapsed*width*.32):0;
   if(['f-core','e-core','c-core','d-core'].includes(kind)){
+    if(window.ORSAY_PUBLIC_AREAS_ART){
+      window.ORSAY_PUBLIC_AREAS_ART.drawLift(center,width,top,kind,gap,liftRide?.kind===kind);
+      return;
+    }
     // Existing circulation lift triggers are unchanged; recesses and metal finish remain schematic.
     rect(x-12,top-12,width+24,height+20,'#676e6c');rect(x-8,top-9,width+16,height+13,'#d1d2cb');
     rect(x-4,top-4,width+8,height+5,'#8c9391');rect(x,top,width,height,'#303a3d');
@@ -1746,7 +1768,9 @@ function trafficBalcony(width){
 }
 function drawWing(t){
   ctx.clearRect(0,0,W,H);
-  rect(0,0,WING_W,282,'#5a6972');floor();wall(35,WING_W-35,galleryPigments.neutral);
+  if(!window.ORSAY_UPPER_GALLERY_ART?.drawWingShell({width:WING_W,height:H,bend:CACHIN_BEND_X,portals:wingPortals})){
+    rect(0,0,WING_W,282,'#5a6972');floor();wall(35,WING_W-35,galleryPigments.neutral);
+  }
   label('通往 Galerie Françoise Cachin · 连接关系据馆方图',95,255,16,'#f2e4ca');if(scene.clientWidth>620)label('GALERIE FRANÇOISE CACHIN',1250,205,16,'#f2e4ca');
   rect(510,184,180,40,'#dce9e4');rect(515,189,170,30,'#203f54');label('两侧展厅 · 观察 ↑',527,210,11,'#f1e6cc','sans-serif');
   galleryDoor(80);label('↑ 返回 Café Campana · 接点示意',45,314,11,'#f5e5c5','sans-serif');
@@ -1768,13 +1792,16 @@ function drawWing(t){
   sprite(t);
 }
 function drawCachinBend(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,H,'#34483e');ceiling(0,SIDE_W);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_UPPER_GALLERY_ART?.drawBendShell({width:SIDE_W,height:H})){
+  rect(0,0,SIDE_W,H,'#34483e');ceiling(0,SIDE_W);
   rect(188,100,524,520,'#ad9370');
   for(let y=110;y<620;y+=30){rect(188,y,524,1,'#d5b489');for(let x=202+(y/30|0)%2*29;x<706;x+=65){rect(x,y+3,2,24,'#7c6548');rect(x+5,y+5,53,1,'#bb9b73')}}
   polygon([[0,100],[176,135],[176,620],[0,620]],'#d2c3a4');polygon([[724,135],[900,100],[900,620],[724,620]],'#baad92');
   for(let y=150;y<620;y+=39){rect(0,y,171,2,'#e9dcc0');rect(729,y,171,2,'#d9c9a9')}
   rect(174,137,8,483,'#eee0be');rect(718,137,8,483,'#8f8066');
   rect(186,136,4,484,'#655e4888');rect(710,136,4,484,'#5f5d4b88');
+  }
   polygon([[450,267],[430,290],[441,290],[441,312],[459,312],[459,290],[470,290]],'#e5cca1');
   polygon([[450,546],[430,523],[441,523],[441,501],[459,501],[459,523],[470,523]],'#e5cca1');
   label('↑ 42–47 厅 · 卡尚长画廊',252,250,15,'#f4e5c7');
@@ -1784,7 +1811,9 @@ function drawCachinBend(t){
 }
 function drawSideRoom(t){
   const number=player.zone.slice(4);
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#5c6c74');floor();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_UPPER_GALLERY_ART?.drawWingRoomShell({number,width:SIDE_W,height:H})){
+  rect(0,0,SIDE_W,282,'#5c6c74');floor();
   if(number==='43'||number==='45'){
     rect(0,415,SIDE_W,205,number==='43'?'#aa967b':'#92745b');
     for(let y=425;y<620;y+=29)rect(0,y,SIDE_W,2,number==='43'?'#725f4c66':'#604b3c77');
@@ -1794,6 +1823,7 @@ function drawSideRoom(t){
   // 43/45 retain the dated 2019 photograph palette; other Cachin wall colours
   // remain provisional rather than inheriting the Impressionists' slate paint.
   wall(35,SIDE_W-35,number==='43'?'#b7aa92':number==='45'?'#a9957e':galleryPigments.neutral);
+  }
   const side=wingPortals.find(p=>p.number===player.zone.slice(4)).side;
   if(side==='down'&&cachinOpenBays.includes(number)){landmarkDoor(180,112,226);label('↑ 返回画廊 · 敞开边界示意',300,325,11,'#f0e3cc','sans-serif')}
   else if(side==='up'&&cachinOpenBays.includes(number)){floorPassage(180);label('↓ 返回画廊 · 敞开边界示意',300,411,11,'#f0e3cc','sans-serif')}
@@ -1867,9 +1897,11 @@ function drawSideRoom(t){
 function drawWestRoom(t){
   const number=room(),isTemporary=number==='33',width=westWidth(),noteX=westNoteX();
   ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(0,0,width,H);ctx.clip();
-  rect(0,0,width,282,number==='28'?'#373b3a':'#697a7e');floor();
-  if(number!=='28'&&number!=='33')ceiling();
-  wall(35,width-35,number==='28'?'#424442':isTemporary?'#34383b':galleryPigments.slate);
+  if(!window.ORSAY_IMPRESSIONIST_ART?.drawShell({zone:player.zone,width,height:H,pigment:galleryPigments.slate,offset:window.ORSAY_CONTINUOUS_ROOMS?.offset()||0})){
+    rect(0,0,width,282,number==='28'?'#373b3a':'#697a7e');floor();
+    if(number!=='28'&&number!=='33')ceiling();
+    wall(35,width-35,number==='28'?'#424442':isTemporary?'#34383b':galleryPigments.slate);
+  }
   if(window.ORSAY_CONTINUOUS_ROOMS?.active()){
     // A narrow roof-edge joint separates the documented clock-room palette
     // from the gallery's glazing without putting a new door in its walk plane.
@@ -2045,7 +2077,8 @@ function drawWestCafe(t){
   label('CAFÉ · 馆方图示；柜台位置未知',99,248,13,'#263b40','sans-serif');label('露台西端 · 家具与石雕的具体站位未核',289,455,14,'#263b40');sprite(t);
 }
 function drawTerrace5(t,now=new Date()){
-  ctx.clearRect(0,0,W,H);terraceSkyline();terracePaving();terraceRailing();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawTerrace('terrace5',SIDE_W,H)){terraceSkyline();terracePaving();terraceRailing()}
   // The museum's 2025 terrace release describes Guimard entrance elements at the bar;
   // their current arrangement and exact position are not documented.
   const barX=348;
@@ -2069,7 +2102,10 @@ function drawTerrace5(t,now=new Date()){
   label('↑ 西端咖啡点',95,416,12,'#334950','sans-serif');label('↓ Café Campana · 门位未核',657,416,12,'#334950','sans-serif');sprite(t);
 }
 function drawCore(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#4e5961');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell(player.zone,SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#4e5961');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  }
   if(eLiftFloors.includes(player.zone)){trafficLift(185,110,197,'e-core');wayfindingSign('E',126,152,48)}
   else{rect(55,135,26,25,'#9f3d32');ctx.fillStyle='#fff0d8';ctx.font='16px Georgia,serif';ctx.fillText('F',63,153);wayfindingSign('0 · 2 · 3 · 4 · 5',87,135,188)}
   label('F 核含楼梯与电梯；E 电梯另据 2026 导览图',330,91,12,'#f2e5cd','sans-serif');
@@ -2092,7 +2128,10 @@ function drawCCore(t){
   const compactFifth=fifth&&scene.clientWidth<620;
   const compactMiddle=player.zone==='coreC2'&&scene.clientWidth<620;
   const compactGround=ground&&scene.clientWidth<620;
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#657078');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell(player.zone,SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#657078');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  }
   label(compactFifth?'C / 5F':compactMiddle?'C / 2F':compactGround?'C / 0F':fifth?'C / CIRCULATION':'C / ESCALIER',compactFifth?405:compactMiddle||compactGround?380:fifth?553:569,263,18,'#f3e8ce');
   if(!fifth){if(!ground)trafficLift(300,96,208,'c-core');label(compactMiddle||compactGround?'C 电梯仅通 0／2 层':'C 电梯 · 图上仅核 0／2 层',compactMiddle||compactGround?190:208,300,11,'#f3e8ce','sans-serif')}
   else{
@@ -2118,7 +2157,10 @@ function drawCCore(t){
 }
 function drawDCore(t){
   const fifth=player.zone==='coreD5';
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#596c70');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell(player.zone,SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#596c70');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  }
   trafficLift(500,128,179,'d-core');
   const compact=scene.clientWidth<620;
   label(fifth?'D · 五层交通区':'D · 中层交通区',compact?390:85,compact?108:248,compact?17:22,'#f1e7d2');
@@ -2141,7 +2183,9 @@ function drawStair(t){
   const kind=stairWalk.kind||'f-core',red=kind==='f-core',bridge=kind==='bridge';
   // Reuse the same schematic bridge profile on return; its slope is not a measured section.
   const up=!bridge&&Number(floorNumber(stairWalk.to))>Number(floorNumber(stairWalk.from));
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,H,'#34453e');ceiling(0,SIDE_W);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawStairShell(kind,SIDE_W,H)){
+  rect(0,0,SIDE_W,H,'#34453e');ceiling(0,SIDE_W);
   rect(45,98,810,464,red?'#975a49':'#c1b598');rect(59,108,782,444,red?'#a76a56':'#d5c8ac');
   if(red){
     // Only F uses the architect-photographed red wall; other cores remain schematic.
@@ -2158,6 +2202,7 @@ function drawStair(t){
       rect(x+45,126,4,123,'#71887a');rect(x+6,190,83,4,'#92a490');
     }
   }
+  }
   const startY=up?432:240,endY=up?267:405;
   // Keep the tread line aligned to the existing animated foot positions.
   polygon([[79,startY+17],[79,startY+40],[762,endY+40],[762,endY+17]],'#263a33');
@@ -2166,6 +2211,7 @@ function drawStair(t){
     const x=95+n*55,y=up?432-n*15:240+n*15;
     rect(x,y,59,8,red?'#4d5144':'#a09072');rect(x+3,y+8,53,7,red?'#303b33':'#5c6654');
     rect(x+5,y,49,3,red?'#baad8a':'#e3d2ab');
+    rect(x+5,y+7,48,1,red?'#81775f':'#8a785c');
   }
   rect(56,startY-1,46,10,'#c5b38e');rect(751,endY-1,66,10,'#c5b38e');
   rect(56,startY+9,46,10,'#65634e');rect(751,endY+9,66,10,'#65634e');
@@ -2185,7 +2231,9 @@ function drawStair(t){
 }
 function drawPavilion(t){
   const level=floorNumber(player.zone);
-  ctx.clearRect(0,0,W,H);floor();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:player.zone,width:SIDE_W,height:H})){
+  floor();
   rect(0,0,SIDE_W,415,level==='3'?'#51434c':'#5c4953');
   rect(0,0,SIDE_W,38,'#2c3030');rect(0,38,SIDE_W,5,'#887a70');
   // The documented red wall and glass balustrades form a lightwell, not a doorway.
@@ -2209,6 +2257,7 @@ function drawPavilion(t){
     polygon([[x-5,79],[x+9,79],[x+54,192],[x-50,192]],'#f6dbac08');
   }
   polygon([[52,416],[228,416],[344,568],[144,568]],'#e5d6a91b');
+  }
   const sourceX=scene.clientWidth<620?550:430;label(scene.clientWidth<620?'楼层已核 · 展位待核':'数字图像 · 楼层已核，展位待核',sourceX+8,102,10,'#fff1d8','sans-serif');
   if(level==='3')drawScenicObjectImage(pavilionNotes['3c'],300,111,90,111);
   drawScenicObjectImage(pavilionNotes[level],level==='3'?425:341,111,120,111);
@@ -2243,13 +2292,16 @@ function middleSideStudyImage(work,side='right'){
   middleStudyImage(work,x,top,90,105);
 }
 function drawPavilionMiddle(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,415,'#68515c');floor();wall(35,SIDE_W-35,'#66565f');
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'pav2',width:SIDE_W,height:H})){
+  rect(0,0,SIDE_W,415,'#68515c');floor();wall(35,SIDE_W-35,'#66565f');
   // The annual report supports the red/purple pavilion character, not furniture coordinates.
   rect(35,100,830,307,'#68515c');rect(35,100,198,307,'#955949');
   rect(35,100,830,8,'#b99b88');rect(35,108,830,3,'#403d3d');
   for(let x=286;x<844;x+=137){rect(x,114,2,284,'#cbb0a01f');rect(x+3,114,1,284,'#392d3722')}
   rect(35,395,830,12,'#59443f');rect(35,407,830,8,'#baa78b');
   rect(42,415,816,5,'#dfd0b4');rect(45,420,810,5,'#66534c');
+  }
   galleryDoor(180);
   middleStudyImage(pavilionNotes['2b'],282,106,150,161);
   middleStudyImage(pavilionMiddleGuide,555,106,152,161);
@@ -2284,11 +2336,14 @@ function drawPavilionSeineBridge(){
   label('桥端门位与当季通行待核；形状和尺度示意',74,390,11,'#f5eee0','sans-serif');
 }
 function drawRodinTerrace(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,RODIN_W,H,'#4d5b57');floor();wall(35,RODIN_W-35,'#a69378');
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'rodin',width:RODIN_W,height:H})){
+  rect(0,0,RODIN_W,H,'#4d5b57');floor();wall(35,RODIN_W-35,'#a69378');
   // A cutaway balcony looks into the nave; artwork photos remain digital study points.
   terraceNaveView(590,940,112);
   rect(588,108,944,5,'#e0d7c2');
   for(const x of [582,1516]){rect(x,105,22,310,'#b2aa94');rect(x+4,109,9,297,'#e4dac1');rect(x+16,109,2,297,'#8f8b7b')}
+  }
   drawPavilionSeineBridge();
   landmarkDoor(500,72,229);label('T 路线示意 · 门位待核 ↑',422,301,11,'#fff1d5','sans-serif');
   // The shared object renderer supplies grounded stone plinths.
@@ -2310,7 +2365,10 @@ function drawRodinTerrace(t){
   sprite(t);
 }
 function drawTower(t){
-  const upper=player.zone==='tower5';ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#697273');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  const upper=player.zone==='tower5';ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell(player.zone,SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#697273');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  }
   label('1986 年历史照片 · 非当季塔楼内景',390,77,10,'#f1e6d4','sans-serif');
   label('T 楼层据游客图；门位与展柜待核',390,92,10,'#f1e6d4','sans-serif');
   drawScenicObjectImage(towerNotes[player.zone],350,100,250,156);
@@ -2321,8 +2379,11 @@ function drawTower(t){
   trafficFloorExit(180);label(`↓ 原路返回${upper?'28 厅':'罗丹平台'}`,80,326,11,'#f1e6d4','sans-serif');sprite(t);
 }
 function drawRoom67(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,415,'#6b7b70');floor();
-  wall(35,SIDE_W-35,galleryPigments.neutral);galleryDoor(90);galleryDoor(SIDE_W-90);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'room67',width:SIDE_W,height:H})){
+    rect(0,0,SIDE_W,415,'#6b7b70');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+  }
+  galleryDoor(90);galleryDoor(SIDE_W-90);
   label(scene.clientWidth<620?'五件作品选读 · 原作墙位待核':'五件作品选读 · 馆方厅号已核，数字图像台位置与原作墙位待核',scene.clientWidth<620?540:210,76,11,'#f4e3c7','sans-serif');
   for(const [index,{x,label:caption}] of room67Stops.entries()){
     middleStudyImage(room67Notes[index],x-47,104,94,155);
@@ -2380,11 +2441,10 @@ function terraceNaveView(x,span,top=94){
 }
 function drawMiddleWing(t){
   ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(0,0,MIDDLE_W,H);ctx.clip();
-  floor();
-  // The guide shows one open terrace beside 67–72, not a corridor plus another room.
-  // Repeated bays and railings indicate the nave edge; their counts and scale are schematic.
-  rect(0,0,MIDDLE_W,415,'#c7c3b6');ceiling(0,MIDDLE_W);
-  terraceNaveView(0,MIDDLE_W);
+  if(!window.ORSAY_SCULPTURE_TERRACE_ART?.drawShell({width:MIDDLE_W,height:H})){
+    floor();rect(0,0,MIDDLE_W,415,'#c7c3b6');ceiling(0,MIDDLE_W);
+    terraceNaveView(0,MIDDLE_W);
+  }
   galleryDoor(90);label('← 67 厅',58,328,12,'#f4e8d2','sans-serif');
   for(const portal of middlePortals){trafficFloorExit(portal.x);roomPlaque(portal.number,portal.x-20,552);label(`${portal.number} · ${portal.number==='69b'&&programPhase(evidence.programs.bartholdiRoom69)==='ended'?'旧展资料':portal.name} ↓`,portal.x-74,406,12,'#f4e8d2','sans-serif')}
   middleStudyImage(middleWingNotes.terrace1880,1302,281,196,78);
@@ -2396,7 +2456,10 @@ function drawMiddleWing(t){
   sprite(t);ctx.restore();
 }
 function drawWestMiddleWing(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,WING_W,282,'#6c7770');floor();wall(35,WING_W-35,galleryPigments.neutral);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'westMiddleWing',width:WING_W,height:H})){
+    rect(0,0,WING_W,282,'#6c7770');floor();wall(35,WING_W-35,galleryPigments.neutral);
+  }
   label(scene.clientWidth<620?'← 沿平台去 55–60':'← 沿连续雕塑平台步行至 55–60 厅 · 分段示意',scene.clientWidth<620?60:104,326,11,'#f4e8d2','sans-serif');
   galleryDoor(WING_W-90);label('F 交通核 →',WING_W-235,326,12,'#f4e8d2','sans-serif');
   for(const portal of westMiddlePortals.filter(p=>p.side==='up')){galleryDoor(portal.x);roomPlaque(portal.number,portal.x+73,223);label(`${portal.number} → ${westMiddleOuter[portal.number]} · 新艺术 ↑`,portal.x-72,322,12,'#f4e8d2','sans-serif')}
@@ -2406,7 +2469,10 @@ function drawWestMiddleWing(t){
   sprite(t);
 }
 function drawMiddleSouthWing(t){
-  ctx.clearRect(0,0,W,H);floor();trafficBalcony(WING_W);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'middleSouthWing',width:WING_W,height:H})){
+    floor();trafficBalcony(WING_W);
+  }
   galleryDoor(90);label('← 51 厅 · 原酒店节庆大厅 / 接口示意',168,326,11,'#f4e8d2','sans-serif');
   label('塞纳侧雕塑平台 → · 连续通行',WING_W-330,326,12,'#f4e8d2','sans-serif');
   for(const portal of middleSouthPortals){trafficFloorExit(portal.x);roomPlaque(portal.number,portal.x-20,552);label(`${portal.number} · ${portal.number==='55'?room55DisplayLabel():portal.name} ↓`,portal.x-76,406,12,'#f4e8d2','sans-serif')}
@@ -2467,12 +2533,15 @@ function drawSalleFetesArchitecture(){
 function drawMiddleEnd(t){
   const hall=player.zone==='feteHall';ctx.clearRect(0,0,W,H);floor();
   if(hall){
-    drawSalleFetesArchitecture();
-    landmarkDoor(FETE_BRIDGE_PORTAL_X,76,255);landmarkDoor(550,76,255);
+    if(!window.ORSAY_FETE_HALL_ART?.drawHall()){
+      drawSalleFetesArchitecture();
+      landmarkDoor(FETE_BRIDGE_PORTAL_X,76,255);landmarkDoor(550,76,255);
+    }
     roomPlaque('50',FETE_BRIDGE_PORTAL_X+44,284);wayfindingSign('D',594,284,48);
     label(scene.clientWidth<620?'↑ 50 奖章画廊':'50 · 奖章画廊 ↑ / 门位示意',550,360,11,'#fff0d8','sans-serif');label(scene.clientWidth<620?'D 电梯 ↑ · 通往餐厅':'D 交通区 ↑ · 经此去餐厅；门位示意',454,scene.clientWidth<620?292:315,11,'#fff0d8','sans-serif');label(scene.clientWidth<620?'51 · 节庆大厅 / 装饰据馆方照片':'51 · SALLE DES FÊTES / 装饰特征据馆方照片',scene.clientWidth<620?390:138,270,16,'#584f48');label(feteActivityPhase()==='upcoming'?'DEMO 导览 · 假期活动 10 月 17 日开始':feteActivityPhase()==='ended'?'DEMO 导览 · 假期活动已结束，厅内现况待核':'DEMO 导览 · 假期游戏、阅读、创作至 11 月 1 日',365,490,12,'#fff0d8','sans-serif');
   }
   else{
+    if(!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'medalBridge',width:SIDE_W,height:H})){
     rect(0,0,SIDE_W,415,'#989e9e');
     rect(0,0,SIDE_W,46,'#3d484d');rect(0,46,SIDE_W,8,'#b9bcb5');rect(0,54,SIDE_W,11,'#e7e3d6');
     for(let x=24;x<SIDE_W;x+=174){
@@ -2503,6 +2572,7 @@ function drawMiddleEnd(t){
       polygon([[x+7,350],[x+35,350],[x+90,406],[x+62,406]],'#f2f1d821');
       rect(x-5,413,187,7,'#d7c7a1');rect(x-5,420,187,6,'#5c6554');
     }
+    }
     floorPassage(180);galleryDoor(SIDE_W-90);label('← C 楼梯 · 门位示意',54,300,11,'#fff0d8','sans-serif');label(scene.clientWidth<620?'50 · 奖章画廊 / 展柜示意':'50 · GALERIE DES MÉDAILLES / 连桥展柜示意',scene.clientWidth<620?280:125,260,17,'#fff0d8');label('↓ 51 厅 · 接口示意',55,325,11,'#fff0d8','sans-serif');label('C 交通区 → · 接口示意',SIDE_W-220,325,11,'#fff0d8','sans-serif');label('桥跨与展柜有馆方依据；透视、护栏和站位未测',285,470,11,'#fff0d8','sans-serif');
   }
   if(player.zone==='medalBridge'){
@@ -2511,11 +2581,13 @@ function drawMiddleEnd(t){
   sprite(t);
 }
 function drawSculptureTerrace(t){
-  const seine=player.zone==='terrace1870',span=seine?WING_W:SIDE_W;ctx.clearRect(0,0,W,H);floor();
+  const seine=player.zone==='terrace1870',span=seine?WING_W:SIDE_W;ctx.clearRect(0,0,W,H);
   // An open view into the nave makes the terrace legible as a balcony. The repeat
   // rhythm is a spatial study, not a counted inventory of museum bays or sculptures.
-  rect(0,0,span,415,'#c7c3b6');ceiling(0,span);
-  terraceNaveView(0,span);
+  if(!seine||!window.ORSAY_MIDDLE_GALLERY_ART?.drawShell({id:'terrace1870',width:span,height:H})){
+    floor();rect(0,0,span,415,'#c7c3b6');ceiling(0,span);
+    terraceNaveView(0,span);
+  }
   if(!seine){
     // Shallow enclosed wall cases, documented in the 2011 report, are unfilled
     // architectural studies; the only represented object is the sourced image.
@@ -2552,11 +2624,16 @@ function groundStudyDesk(x,title){
   polygon([[x-55,413],[x+55,413],[x+65,432],[x-65,432]],'#8b7857');rect(x-65,432,130,6,'#584c38');
   polygon([[x-41,408],[x-2,412],[x,427],[x-47,421]],'#eee2c3');polygon([[x+2,412],[x+41,408],[x+47,421],[x,427]],'#d7c8a7');
   rect(x-1,413,2,14,'#9b8967');for(const dx of [-32,9])for(let y=414;y<422;y+=3)rect(x+dx,y,22,1,'#a696733f');
-  captionPlate(title,x-68,445,136,'数字阅读点 · 位置示意');
+  if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){
+    rect(x-31,438,62,4,'#c8b38a');rect(x-25,438,50,1,'#e1c99a');
+  }else captionPlate(title,x-68,445,136,'数字阅读点 · 位置示意');
 }
 function drawParisRoom(t,now=new Date()){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#666f70');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
-  groundStoneFloor(SIDE_W);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell('paris',SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#666f70');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+    groundStoneFloor(SIDE_W);
+  }
   const parisShowPhase=zoneDatePhase(groundNotes.paris,now);
   label(parisShowPhase==='current'?'当季展览 ·《Vertige》理查德·佩杜齐':parisShowPhase==='upcoming'?'展览预告 ·《Vertige》理查德·佩杜齐':'《Vertige》历史展期 · 当前陈列待核',130,89,13,'#fff0d8','sans-serif');
   drawScenicReproduction(window.ORSAY_NAVLET_PARIS_NOTE,130,157,153,60);
@@ -2582,7 +2659,9 @@ function drawParisRoom(t,now=new Date()){
   label('馆方确认全景在歌剧院区；画作墙位、模型展柜与房间尺寸待核',132,283,11,'#fff0d8','sans-serif');sprite(t);
 }
 function drawGroundAisle(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,W,282,'#9b8877');floor();
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell('nave',W,H)){
+  rect(0,0,W,282,'#9b8877');floor();
   wall(35,W-35,galleryPigments.stone);
   groundStoneFloor(W);
   // A continuous high nave, with a daylight vault and an upper gallery above the walk.
@@ -2605,6 +2684,7 @@ function drawGroundAisle(t){
     rect(x+12,156,292,4,'#d4d4ca');rect(x+12,200,292,6,'#818983');
     rect(x-10,103,336,7,'#e6e0d2');rect(x-10,103,336,2,'#f0ece2');
     rect(x-4,214,325,9,'#8d877a');rect(x-4,223,325,7,'#ded5c2');rect(x-4,230,325,4,'#4b4c4222');
+  }
   }
   galleryDoor(90);galleryDoor(W-90);
   // The Paris model area continues along the axis; this gap is walkable at the existing seam.
@@ -2653,11 +2733,16 @@ function waitingRope(x,y,length){
   polygon([[x+2,y+4],[x+length/2,y+12],[x+length-2,y+4],[x+length-2,y+5],[x+length/2,y+13],[x+2,y+5]],'#87998a');
 }
 function drawGroundEntrance(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#786e69');floor();wall(35,SIDE_W-35,galleryPigments.stone);galleryDoor(90);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_PUBLIC_AREAS_ART?.drawShell('entrance',SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#786e69');floor();wall(35,SIDE_W-35,galleryPigments.stone);
+  }
+  galleryDoor(90);
   galleryDoor(SIDE_W-90);
   // A small information lectern reads as furniture, not another dark doorway.
   visitor(300,300,'#45555a','down','staff','reception');
-  groundStudyDesk(300,'Musée d’Orsay');
+  if(window.ORSAY_PUBLIC_AREAS_ART)window.ORSAY_PUBLIC_AREAS_ART.drawReceptionDesk(300);
+  else groundStudyDesk(300,'Musée d’Orsay');
   visitor(226,455,'#a0806b','right','guest','entranceWoman');visitor(285,505,'#787d8a','up','guest','entranceMan');
   waitingRope(175,524,62);
   floorPassage(700); // This enters the C lobby on level 0; the climb starts inside that lobby.
@@ -2759,7 +2844,11 @@ function drawMuseumRestaurant(t){
   label('壁画图案、桌椅数目及具体方位为示意',491,276,11,'#fff2d9','sans-serif');sprite(t);
 }
 function drawSeineGallery(t){
-  const first=player.zone==='seine1';ctx.clearRect(0,0,W,H);rect(0,0,W,282,first?'#666f72':'#72787a');floor();wall(35,W-35,galleryPigments.neutral);if(first)floorPassage(180);else closedGalleryEnd('left',W,180);
+  const first=player.zone==='seine1';ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell(player.zone,W,H)){
+    rect(0,0,W,282,first?'#666f72':'#72787a');floor();wall(35,W-35,galleryPigments.neutral);
+  }
+  if(first)floorPassage(180);else closedGalleryEnd('left',W,180);
   if(first){closedGalleryEnd('right',W,W-180);groundStudyDesk(2100,'Galerie de Seine');label('内侧墙 · 路线观察 ↑',2082,267,12,'#f1e6cc','sans-serif');label('↓ 从示意门返回入口一侧',65,325,11,'#fff0d8','sans-serif');label('画廊 2 直通未核 · 从入口与中殿绕行',W-460,326,11,'#fff0d8','sans-serif')}
   else{closedGalleryEnd('right',W,W-56);for(const portal of seinePortals){floorPassage(portal.x);label(`${portal.number} · ${portal.name} ↓`,portal.x-80,407,12,'#fff0d8','sans-serif')}if(scene.clientWidth>620)label('GALERIE SEINE 2 · 十九世纪六十年代肖像',500,255,19,'#fff0d8');label('画廊 1 直通未核 · 经 14 厅与中殿绕行',175,326,11,'#fff0d8','sans-serif')}
   const temp=temporaryPortals[player.zone];temporaryDoor(temp.x);label(`临展 ${first?'I':'II'} ↑`,temp.x-44,301,12,'#fff0d8','sans-serif');
@@ -2771,15 +2860,21 @@ function drawTemporaryGallery(t){
   const isCassatt=player.zone==='tempI';
   if(isCassatt){
     ctx.clearRect(0,0,W,H);
-    rect(0,0,W,415,'#737b78');groundStoneFloor(W);
+    const art=window.ORSAY_GROUND_GALLERY_ART?.drawShell('tempI',W,H,cassattPlanSections);
+    if(!art){rect(0,0,W,415,'#737b78');groundStoneFloor(W)}
     cassattPlanSections.forEach(({title,color},i)=>{
-      const x=35+i*385;rect(x,60,385,355,color);rect(x+12,65,361,2,'#ddd3bd66');rect(x+12,398,361,7,'#514b4d');
-      rect(x+1,70,3,325,'#e5d8bf33');rect(x+375,70,3,325,'#3c423b22');
+      const x=35+i*385;
+      if(!art){
+        rect(x,60,385,355,color);rect(x+12,65,361,2,'#ddd3bd66');rect(x+12,398,361,7,'#514b4d');
+        rect(x+1,70,3,325,'#e5d8bf33');rect(x+375,70,3,325,'#3c423b22');
+      }
       wayfindingSign(`${i===0?'INTRODUCTION':String(i).padStart(2,'0')}`,x+28,105,120);
       label(title,x+24,213,15,'#fff3e7','sans-serif');
     });
-    ceiling(0,W);rect(0,79,W,7,'#e5dbc6');
-    for(let x=227;x<W;x+=385){rect(x,86,2,34,'#777877');rect(x-12,118,27,6,'#b6a381');rect(x-8,124,19,4,'#f7edcf');polygon([[x-8,129],[x+11,129],[x+52,379],[x-47,379]],'#fae2ae0b')}
+    if(!art){
+      ceiling(0,W);rect(0,79,W,7,'#e5dbc6');
+      for(let x=227;x<W;x+=385){rect(x,86,2,34,'#777877');rect(x-12,118,27,6,'#b6a381');rect(x-8,124,19,4,'#f7edcf');polygon([[x-8,129],[x+11,129],[x+52,379],[x-47,379]],'#fae2ae0b')}
+    }
     label('卡萨特展 · 临展 I 候选',78,82,27,'#fff2df');
     label('馆方称肖沙尔画廊；2025 草图的主题顺序、当季隔墙与墙位未核',79,111,14,'#fff2df','sans-serif');
     label('浅石地与灯轨取自 2026 现场照；各段位置仍是示意',79,132,12,'#fff2df','sans-serif');
@@ -2790,8 +2885,11 @@ function drawTemporaryGallery(t){
     label('图中资料台是阅读点，不是原作挂位；两件作品仅核到临展下游区',1720,397,12,'#293940','sans-serif');
     sprite(t);return;
   }
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#657783');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
-  rect(35,100,SIDE_W-70,307,'#776e79');rect(35,398,SIDE_W-70,9,'#594f59');
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell('tempII',SIDE_W,H)){
+    rect(0,0,SIDE_W,282,'#657783');floor();wall(35,SIDE_W-35,galleryPigments.neutral);
+    rect(35,100,SIDE_W-70,307,'#776e79');rect(35,398,SIDE_W-70,9,'#594f59');
+  }
   if(scene.clientWidth<620){
     label('临展 II · 位置推定',390,245,12,'#f6e7dc','sans-serif');label('资料台非现场站位',390,263,11,'#f6e7dc','sans-serif');
   }else{
@@ -2806,8 +2904,11 @@ function drawTemporaryGallery(t){
   sprite(t);
 }
 function drawLilleGallery(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,W,282,'#687b78');floor();
-  wall(35,W-35,galleryPigments.neutral);galleryDoor(90);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell('lille1',W,H)){
+    rect(0,0,W,282,'#687b78');floor();wall(35,W-35,galleryPigments.neutral);
+  }
+  galleryDoor(90);
   for(const portal of lillePortals){floorPassage(portal.x);label(`${portal.number} · ${portal.number==='8c'?room8cLabel():portal.name} ↓`,portal.x-77,407,12,'#f8eedc','sans-serif')}
   drawScenicObjectImage(groundNotes.lille1,300,91,170,128);
   drawScenicObjectImage(lille1SecondNote,765,91,170,128);
@@ -2819,7 +2920,11 @@ function drawLilleGallery(t){
   label('8a–8c 在外侧；画廊分段边界、门位与作品墙位未实测',1030,390,11,'#f8eedc','sans-serif');sprite(t);
 }
 function drawLille2(t){
-  ctx.clearRect(0,0,W,H);rect(0,0,W,282,'#687b78');floor();wall(35,W-35,galleryPigments.neutral);closedGalleryEnd('right',W,W-56);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell('lille2',W,H)){
+    rect(0,0,W,282,'#687b78');floor();wall(35,W-35,galleryPigments.neutral);
+  }
+  closedGalleryEnd('right',W,W-56);
   for(const portal of lille2Portals){floorPassage(portal.x);label(`${portal.number} · ${portal.name} ↓`,portal.x-70,407,12,'#fff0d8','sans-serif')}
   if(scene.clientWidth>620)label('GALERIE LILLE 2',620,255,19,'#fff0d8');label('← 沿同一画廊返回画廊 1',175,326,11,'#fff0d8','sans-serif');
   drawScenicObjectImage(groundNotes.lille2,245,91,165,132);
@@ -2947,9 +3052,12 @@ function drawBartholdiRoomCue(number){
 }
 function drawGroundRoom(t){
   const number=room(),portal=[...allGroundPortals,...groundLillePortals,...lillePortals,...lille2Portals,...seinePortals].find(p=>p.number===number),opposite=['7','11','12','13'].includes(number)||groundOppositePortals.includes(portal)||portal?.side==='up';
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,number==='10b'?'#382436':'#76736f');floor();
-  wall(35,SIDE_W-35,number==='10b'?'#796776':galleryPigments.neutral);
-  if(number==='10b'){rect(35,100,SIDE_W-70,307,'#796776');rect(35,398,SIDE_W-70,9,'#5e505b')}
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_GROUND_GALLERY_ART?.drawShell(player.zone,SIDE_W,H)){
+    rect(0,0,SIDE_W,282,number==='10b'?'#382436':'#76736f');floor();
+    wall(35,SIDE_W-35,number==='10b'?'#796776':galleryPigments.neutral);
+    if(number==='10b'){rect(35,100,SIDE_W-70,307,'#796776');rect(35,398,SIDE_W-70,9,'#5e505b')}
+  }
   if(opposite){if(number==='7'){
     // This is a closed high window: continuous masonry underneath, no walkable stair cue.
     rect(105,263,140,130,'#b4aa92');rect(119,245,112,149,'#dfd6bd');rect(138,235,74,159,'#e8dfc5');
@@ -3102,8 +3210,23 @@ function drawRoom61Woodwork(){
 }
 function drawMiddleRoom(t){
   const number=room(),note=middleWingNotes[number],portal=[...middlePortals,...westMiddlePortals,...middleSouthPortals].find(p=>p.number===number)||({56:{name:'劳动者形象'},57:{name:'《J’AI VU》展场（画位待核）'},60:{name:'《普鲁斯特肖像》· 展览范围待核'}})[number];
-  ctx.clearRect(0,0,W,H);rect(0,0,SIDE_W,282,'#687b7a');floor();
-  wall(35,SIDE_W-35,['61','62','63','64','65','66'].includes(number)?galleryPigments.artNouveau:galleryPigments.neutral);if(['61','62','63','64','65','66'].includes(number))drawArtNouveauDisplayStudy();if(number==='57'){drawRoom57Vault();drawRoom57MetalLeafStudy()}if(number==='58')drawRoom58Dome();if(number==='61')drawRoom61Woodwork();if(number==='65')drawRoom65Fireplace();if(number==='66')drawRoom66Woodwork();const westPortal=westMiddlePortals.find(p=>p.number===number);if(westPortal?.side==='up'){floorPassage(180);label('↓ 沿原门返回雕塑平台 · 门位示意',300,411,11,'#f2e5cd','sans-serif');galleryDoor(780);label(`↑ 经示意开口到 ${westMiddleOuter[number]} 厅`,500,325,11,'#f2e5cd','sans-serif')}else if(westPortal?.side==='outer'){floorPassage(780);label(`↓ 返回 ${westMiddleInner[number]} 厅 · 门位示意`,430,411,11,'#f2e5cd','sans-serif')}else{galleryDoor(180);label(middleSouthInner[number]?`↑ 返回 ${middleSouthInner[number]} 厅 · 门位示意`:'↑ 沿原门返回连接带 · 门位示意',68,325,11,'#f2e5cd','sans-serif')}
+  const id='room'+number,art=window.ORSAY_MIDDLE_GALLERY_ART;
+  ctx.clearRect(0,0,W,H);
+  if(!art?.drawShell({id,width:SIDE_W,height:H})){
+    rect(0,0,SIDE_W,282,'#687b7a');floor();
+    const artNouveau=['61','62','63','64','65','66'].includes(number);
+    wall(35,SIDE_W-35,artNouveau?galleryPigments.artNouveau:galleryPigments.neutral);
+    if(artNouveau)drawArtNouveauDisplayStudy();
+  }
+  if(!art?.drawDetail({id})){
+    if(number==='57')drawRoom57Vault();
+    if(number==='58')drawRoom58Dome();
+    if(number==='61')drawRoom61Woodwork();
+    if(number==='65')drawRoom65Fireplace();
+    if(number==='66')drawRoom66Woodwork();
+  }
+  if(number==='57')drawRoom57MetalLeafStudy();
+  const westPortal=westMiddlePortals.find(p=>p.number===number);if(westPortal?.side==='up'){floorPassage(180);label('↓ 沿原门返回雕塑平台 · 门位示意',300,411,11,'#f2e5cd','sans-serif');galleryDoor(780);label(`↑ 经示意开口到 ${westMiddleOuter[number]} 厅`,500,325,11,'#f2e5cd','sans-serif')}else if(westPortal?.side==='outer'){floorPassage(780);label(`↓ 返回 ${westMiddleInner[number]} 厅 · 门位示意`,430,411,11,'#f2e5cd','sans-serif')}else{galleryDoor(180);label(middleSouthInner[number]?`↑ 返回 ${middleSouthInner[number]} 厅 · 门位示意`:'↑ 沿原门返回连接带 · 门位示意',68,325,11,'#f2e5cd','sans-serif')}
   drawMiddleRoomReproduction(number);drawMiddleObjectImages(number);if(number==='69a'||number==='69b')drawBartholdiRoomCue(number);
   if(number==='61'){
     label(scene.clientWidth<620?'馆方标 61 厅 · 图像台非原位':'馆方现行档案标 61 厅 · 数字图像台非真实墙位',scene.clientWidth<620?550:320,77,10,'#f4e3c7','sans-serif');
@@ -3214,8 +3337,12 @@ function drawBase(t){
   if([...middlePortals,...westMiddlePortals,...middleSouthPortals].some(({number})=>player.zone===`room${number}`)||middleSouthInner[room()]){drawMiddleRoom(t);return}
   if(player.zone==='wing'){drawWing(t);return}
   if(wingPortals.some(({number})=>player.zone===`room${number}`)){drawSideRoom(t);return}
-  ctx.clearRect(0,0,W,H);ceiling();floor();
-  wall(35,ROOM_START,galleryPigments.slate);wall(ROOM_START,ROOM_END,galleryPigments.vanGogh);wall(ROOM_END,ROOM37_END,galleryPigments.vanGogh);
+  ctx.clearRect(0,0,W,H);
+  if(!window.ORSAY_IMPRESSIONIST_ART?.drawMainShell({width:W,height:H,roomStart:ROOM_START,roomEnd:ROOM_END,campanaStart:ROOM37_END,pigment:galleryPigments.slate,blue:galleryPigments.vanGogh,offset:window.ORSAY_CONTINUOUS_ROOMS?.offset()||0})){
+    ceiling();floor();
+    wall(35,ROOM_START,galleryPigments.slate);wall(ROOM_START,ROOM_END,galleryPigments.vanGogh);wall(ROOM_END,ROOM37_END,galleryPigments.vanGogh);
+  }
+  window.ORSAY_CAMPANA?.drawGalleryFloor();
   label('SALLE 35',127,262,12,'#f2e3c5');
   label('35 厅作品 · 数字图像台；原作墙位待核',245,85,10,'#f2e3c5','sans-serif');
   drawScenicReproduction(room35Note,250,103,150,138);
@@ -3234,8 +3361,10 @@ function drawBase(t){
     rect(edge-10,435,20,94,'#dee4e333');
   }
   // The cafe continues sideways from room 37: a pier, not a false forward door.
-  rect(ROOM37_END-8,78,16,337,'#626666');rect(ROOM37_END-5,83,8,321,'#a6aaa7');
-  rect(ROOM37_END-13,77,26,7,'#c2c4bd');rect(ROOM37_END-13,407,26,8,'#4b5152');
+  if(!window.ORSAY_CAMPANA?.drawPier()){
+    rect(ROOM37_END-8,78,16,337,'#626666');rect(ROOM37_END-5,83,8,321,'#a6aaa7');
+    rect(ROOM37_END-13,77,26,7,'#c2c4bd');rect(ROOM37_END-13,407,26,8,'#4b5152');
+  }
   visitor(950,434,'#8b5147','down','visitor','galleryWoman');visitor(1670,440,'#414d5b','down','visitor','galleryMan');
   sprite(t);
 }
@@ -5448,9 +5577,9 @@ $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkT
 </script>
 <script src="orsay-collection-ui.js?v=b100dac2e53e76c4"></script>
 <script src="orsay-gallery-layout.js?v=37e82711b5d4e3a7"></script>
-<script src="orsay-gallery-display.js?v=2cf97c7d53f59fbe"></script>
-<script src="orsay-architecture-refinement.js?v=ee5041e2f2edf9d5"></script>
-<script src="orsay-furniture-refinement.js?v=9772afa1ce2d5b44"></script>
+<script src="orsay-gallery-display.js?v=dab8d915be25de21"></script>
+<script src="orsay-architecture-refinement.js?v=0218739066e011ce"></script>
+<script src="orsay-furniture-refinement.js?v=165ffc670052e99a"></script>
 <script src="orsay-continuous-rooms.js?v=8b3eedc34cb437a3"></script>
 <script src="orsay-viewport.js?v=01b2af80005ec03c"></script>
 </body>

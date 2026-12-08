@@ -175,10 +175,13 @@
     // Source photographs remain intact: no generated substitute for the real object.
     // A plain stone plinth replaces the misleading gilt painting frame.
     const base=y+h,center=x+w/2;
-    polygon([[x-10,base+18],[x+w+14,base+18],[x+w+28,base+31],[x-23,base+31]],'#30342d28');
-    rect(x+3,base-2,w-6,28,'#aaa596');rect(x+3,base-2,w-6,3,'#e4e0d4');
-    rect(x+3,base+1,5,24,'#c4bfb0');rect(x+w-10,base+1,7,25,'#8c887e');
-    rect(x-3,base-7,w+6,8,'#ddd9cd');rect(x-3,base-7,w+6,2,'#f4efe4');
+    const terrace=player.zone==='middleWing'||player.zone==='terrace1880';
+    if(foreground||!terrace||!window.ORSAY_SCULPTURE_TERRACE_ART?.drawPlinth({x,w,base})){
+      polygon([[x-10,base+18],[x+w+14,base+18],[x+w+28,base+31],[x-23,base+31]],'#30342d28');
+      rect(x+3,base-2,w-6,28,'#aaa596');rect(x+3,base-2,w-6,3,'#e4e0d4');
+      rect(x+3,base+1,5,24,'#c4bfb0');rect(x+w-10,base+1,7,25,'#8c887e');
+      rect(x-3,base-7,w+6,8,'#ddd9cd');rect(x-3,base-7,w+6,2,'#f4efe4');
+    }
     // A small documented bronze should not read as a life-size statue. This
     // remains an intact photograph; its centimetre height is shown on the label.
     const objectHeight=Number(work.dimensionsCm?.height),smallObject=!foreground&&h>120&&objectHeight>0&&objectHeight<=65;
@@ -205,6 +208,9 @@
     const color=['5-36','5-37'].includes(zone)?galleryPigments.vanGogh:/^5-/.test(zone)?galleryPigments.slate:galleryPigments.neutral;
     for(const [left,right] of frontSpans(zone)){
       if(!fronts.some(entry=>entry.place.x>left&&entry.place.x<right))continue;
+      if(window.ORSAY_GROUND_GALLERY_ART?.drawForeground({zone,left,right,height:H}))continue;
+      if(window.ORSAY_IMPRESSIONIST_ART?.drawForeground({zone,left,right,height:H}))continue;
+      if(zone==='2-51'&&window.ORSAY_FETE_HALL_ART?.drawForeground({left,right,height:H}))continue;
       rect(left,501,right-left,H-501,pigmentShade(color,-.12));
       rect(left,501,right-left,5,pigmentShade(color,.28));
       rect(left,506,right-left,4,pigmentShade(color,-.28));
