@@ -250,7 +250,7 @@ body:has(#mapShade.open){overflow:hidden}
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=352fd80af6e056d4"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=2b2c2f55a8717d52"><span class="identity-mark">O</span><span class="identity-name">奥赛，慢慢逛</span></a><div class="topline-right"><span>MUSÉE D'ORSAY · PARIS</span><strong>-1 / 0 / 2 / 3 / 4 / 5 层 · 路线示意</strong></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <section class="intro"><div><div class="eyebrow">A WALKABLE ART MUSEUM · 可行走的美术馆</div><h1>让画，值得你走过去。</h1><details class="intro-source-note"><summary>查看导览依据与未核实范围</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details><details class="intro-mobile-note"><summary>2026 夏季图 · 当季临展入口待核</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在 Demo 中步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场配准，请勿把图中的候选入口当作实馆路线。点开作品可核对来源。入口信息：2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details></div><div class="intro-aside"><span>YOUR ROUTE</span><b>-1F ↔ 0F ↔ 2F ↔ 3F ↔ 4F ↔ 5F</b></div></section>
   <section id="resumeVisit" class="resume-visit" aria-labelledby="resumeTitle" hidden><div><strong id="resumeTitle">接着上次，慢慢逛。</strong><p id="resumeWhere"></p></div><div class="resume-actions"><button id="continueVisit" type="button">继续上次漫游</button><button id="startAtEntrance" type="button">从入口继续</button></div></section>
@@ -471,13 +471,13 @@ body:has(#mapShade.open){overflow:hidden}
 <script src="orsay-scene-type.js?v=fb50cbbab5209f5c"></script>
 <script src="orsay-people.js?v=ec8012719cefbeb6"></script>
 <script src="orsay-campana.js?v=07abd4ca8d3837c0"></script>
-<script src="orsay-impressionist-art.js?v=54e85d78e253f162"></script>
+<script src="orsay-impressionist-art.js?v=a87a2b4d315c5b5c"></script>
 <script src="orsay-sculpture-terrace-art.js?v=d041cdb47da35c90"></script>
 <script src="orsay-fete-hall-art.js?v=3d0ce727d96102c3"></script>
 <script src="orsay-public-areas-art.js?v=2068f1c7735b582c"></script>
-<script src="orsay-upper-gallery-art.js?v=1009bb9e156c5b19"></script>
-<script src="orsay-middle-gallery-art.js?v=6de9046d071552c3"></script>
-<script src="orsay-ground-gallery-art.js?v=4b080204c1f8e021"></script>
+<script src="orsay-upper-gallery-art.js?v=026a0ec1560ed736"></script>
+<script src="orsay-middle-gallery-art.js?v=27868b11094674ef"></script>
+<script src="orsay-ground-gallery-art.js?v=778d7c45dd8c5c03"></script>
 <script>
 const orsayStorageKey=key=>key;
 const $=id=>document.getElementById(id);
@@ -1219,7 +1219,11 @@ function sidePassage(side,span){
   const stairMouth=player.zone==='rodin'&&side==='left'||['core2','coreC0'].includes(player.zone)&&side==='right';
   const besideCafeStair=player.zone==='groundAisle'&&side==='right';
   if(!stairMouth&&!besideCafeStair){
-    const left=side==='left',x=left?0:span-84,near=left?player.x<160:player.x>span-160;
+    const left=side==='left',near=left?player.x<160:player.x>span-160;
+    const refined=window.ORSAY_GROUND_GALLERY_ART?.drawSidePassage?.(player.zone,side,span)
+      ||window.ORSAY_MIDDLE_GALLERY_ART?.drawDoor?.(player.zone,left?0:span,'side-'+side,span)
+      ||window.ORSAY_UPPER_GALLERY_ART?.drawSideJamb?.(player.zone,side,span,near);
+    if(refined){drawExitArrow(side,left?40:span-40,near);return}
     // A lateral wall reveal meets uninterrupted flooring. The former short
     // black box read as furniture; a narrow full-height jamb reads as an exit.
     const jamb=left?48:span-62;
@@ -1266,6 +1270,9 @@ function closedGalleryEnd(side,span,at){
 }
 function floorPassage(x,kind='walk'){
   if(kind==='walk'){
+    if(window.ORSAY_GROUND_GALLERY_ART?.drawFloorPassage?.(player.zone,x)
+      ||window.ORSAY_MIDDLE_GALLERY_ART?.drawDoor?.(player.zone,x,'floor')
+      ||window.ORSAY_UPPER_GALLERY_ART?.drawFloorJamb?.(player.zone,x,86,514))return;
     // A cutaway opening toward the viewer: continuous floor, never a stair or a back-wall door.
     polygon([[x-43,514],[x+43,514],[x+72,620],[x-72,620]],'#ead3aa22');
     polygon([[x-51,514],[x-44,514],[x-66,620],[x-74,620]],'#c7b18a');
@@ -1748,6 +1755,7 @@ function fCoreStairEntrance(x,y,w,h){
 }
 function trafficFloorExit(x,width=124){
   // A low cutaway toward the viewer, distinct from a back-wall door or a stair.
+  if(window.ORSAY_UPPER_GALLERY_ART?.drawFloorJamb?.(player.zone,x,width,532))return;
   const half=width/2;
   polygon([[x-half,532],[x+half,532],[x+half+26,620],[x-half-26,620]],'#ead3aa22');
   polygon([[x-half-5,532],[x-half,532],[x-half-21,620],[x-half-27,620]],'#c7b18a');
@@ -1828,10 +1836,10 @@ function drawSideRoom(t){
   if(side==='down'&&cachinOpenBays.includes(number)){landmarkDoor(180,112,226);label('↑ 返回画廊 · 敞开边界示意',300,325,11,'#f0e3cc','sans-serif')}
   else if(side==='up'&&cachinOpenBays.includes(number)){floorPassage(180);label('↓ 返回画廊 · 敞开边界示意',300,411,11,'#f0e3cc','sans-serif')}
   else if(side==='up'){floorPassage(180);label(scene.clientWidth<620?'↓ 返回连接带':'↓ 回到连接带 · 门位示意',270,411,11,'#f0e3cc','sans-serif')}else{galleryDoor(180);label('↑ 回到连接带 · 门位示意',74,325,11,'#f0e3cc','sans-serif')}
-  if(number==='39'){rect(823,350,42,100,'#233e48');label('40 厅 → 图示连通；现时开口待核',570,411,10,'#f0e3cc','sans-serif')}
-  if(number==='40'){rect(35,350,42,100,'#233e48');label('← 39 厅 图示连通；现时开口待核',85,411,10,'#f0e3cc','sans-serif')}
-  if(cachinBayPrev[number]){rect(35,350,42,100,'#233e48');label(`← ${cachinBayPrev[number]} 厅 · 内侧通行带示意`,85,340,10,'#f0e3cc','sans-serif')}
-  if(cachinBayNext[number]){rect(823,350,42,100,'#233e48');label(`${cachinBayNext[number]} 厅 → · 内侧通行带示意`,570,340,10,'#f0e3cc','sans-serif')}
+  if(number==='39')label('40 厅 → 图示连通；现时开口待核',570,411,10,'#f0e3cc','sans-serif');
+  if(number==='40')label('← 39 厅 图示连通；现时开口待核',85,411,10,'#f0e3cc','sans-serif');
+  if(cachinBayPrev[number])label(`← ${cachinBayPrev[number]} 厅 · 内侧通行带示意`,85,340,10,'#f0e3cc','sans-serif');
+  if(cachinBayNext[number])label(`${cachinBayNext[number]} 厅 → · 内侧通行带示意`,570,340,10,'#f0e3cc','sans-serif');
   const theme={'38':'新印象派','39':'新印象派','40':'新印象派','41':zoneDatePhase(room41Note)==='upcoming'?'德尼专题尚未开展，现况待核':exhibitionExpired(room41Note)?'德尼历史陈列，现况待核':'德尼纸本陈列','42':'主题待核','43':'阿旺桥派','44':'高更在塔希提','45':'雷东与纳比派','46':'黑猫歌舞厅','47':'早期电影'}[number];
   if(number==='43'||number==='45')label('墙地色参考 2019 年展厅照片 · 当前陈设待核',390,79,11,'#f4dfc0','sans-serif');
   if(number==='46'){
@@ -3072,12 +3080,12 @@ function drawGroundRoom(t){
   }
   if(number==='7'){temporaryDoor(ROOM7_TEMP_I_DOOR_X);label('临展 I ↑ · 门位示意',205,225,11,'#fff0d8','sans-serif')}
   if(['11','12','13'].includes(number)){galleryDoor(300);label('↑ 中央中殿 · 图示开口，门位待核',205,265,10,'#f1dfbe','sans-serif')}
-  if(lilleInnerBayPrev[number]){rect(0,381,49,70,'#8e8b80');label(`← ${lilleInnerBayPrev[number]} · 开放隔断`,56,410,10,'#fff0d8','sans-serif')}
-  if(lilleInnerBayNext[number]){rect(SIDE_W-49,381,49,70,'#8e8b80');label(`${lilleInnerBayNext[number]} →`,SIDE_W-116,410,10,'#fff0d8','sans-serif')}
-  if(groundRealismPrev[number]){rect(0,381,49,70,'#9a8974');label(`← ${groundRealismPrev[number]} 厅 · 连续展区示意`,55,410,10,'#fff0d8','sans-serif')}
-  if(groundRealismNext[number]){rect(SIDE_W-49,381,49,70,'#9a8974');label(`${groundRealismNext[number]} 厅 →`,SIDE_W-118,410,10,'#fff0d8','sans-serif')}
-  if(groundClassicPrev[number]){rect(0,381,49,70,'#9a8974');label(`← ${groundClassicPrev[number]} 厅 · 连续展区示意`,55,410,10,'#fff0d8','sans-serif')}
-  if(groundClassicNext[number]){rect(SIDE_W-49,381,49,70,'#9a8974');label(`${groundClassicNext[number]} 厅 →`,SIDE_W-118,410,10,'#fff0d8','sans-serif')}
+  if(lilleInnerBayPrev[number])label(`← ${lilleInnerBayPrev[number]} · 开放隔断`,56,410,10,'#fff0d8','sans-serif');
+  if(lilleInnerBayNext[number])label(`${lilleInnerBayNext[number]} →`,SIDE_W-116,410,10,'#fff0d8','sans-serif');
+  if(groundRealismPrev[number])label(`← ${groundRealismPrev[number]} 厅 · 连续展区示意`,55,410,10,'#fff0d8','sans-serif');
+  if(groundRealismNext[number])label(`${groundRealismNext[number]} 厅 →`,SIDE_W-118,410,10,'#fff0d8','sans-serif');
+  if(groundClassicPrev[number])label(`← ${groundClassicPrev[number]} 厅 · 连续展区示意`,55,410,10,'#fff0d8','sans-serif');
+  if(groundClassicNext[number])label(`${groundClassicNext[number]} 厅 →`,SIDE_W-118,410,10,'#fff0d8','sans-serif');
   if(number==='14'||number==='18'){floorPassage(700);label('↓ 中央中殿 · 图示开口，门位待核',580,407,10,'#f1dfbe','sans-serif')}
   drawGroundRoomReproductions(number);
   if(number==='10b'){
@@ -3356,6 +3364,7 @@ function drawBase(t){
   for(const work of catalog)frame(work);
   galleryOpening(90);
   for(const edge of [ROOM_START,ROOM_END]){
+    if(window.ORSAY_IMPRESSIONIST_ART?.drawMainPier?.(edge))continue;
     rect(edge-7,100,14,315,'#626666');rect(edge-4,105,7,303,'#a6aaa7');
     rect(edge-12,98,24,7,'#c2c4bd');rect(edge-12,407,24,8,'#4b5152');
     rect(edge-10,435,20,94,'#dee4e333');
@@ -5577,9 +5586,9 @@ $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkT
 </script>
 <script src="orsay-collection-ui.js?v=b100dac2e53e76c4"></script>
 <script src="orsay-gallery-layout.js?v=37e82711b5d4e3a7"></script>
-<script src="orsay-gallery-display.js?v=dab8d915be25de21"></script>
-<script src="orsay-architecture-refinement.js?v=0218739066e011ce"></script>
-<script src="orsay-furniture-refinement.js?v=165ffc670052e99a"></script>
+<script src="orsay-gallery-display.js?v=b81a82e5fa9e3ddd"></script>
+<script src="orsay-architecture-refinement.js?v=cc0f7bf520af9d65"></script>
+<script src="orsay-furniture-refinement.js?v=1de93ccb84ac2328"></script>
 <script src="orsay-continuous-rooms.js?v=8b3eedc34cb437a3"></script>
 <script src="orsay-viewport.js?v=01b2af80005ec03c"></script>
 </body>

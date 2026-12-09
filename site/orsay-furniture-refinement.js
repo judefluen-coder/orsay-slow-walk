@@ -2,7 +2,6 @@
 // They refine the pixel silhouette; they do not assert measured or current placement.
 (() => {
   const timber={edge:'#514839',dark:'#6c5a43',body:'#967c58',light:'#c0a477',top:'#d0b58a'};
-  const sage={edge:'#384b44',dark:'#52665b',body:'#829483',light:'#acb8a2',top:'#c0c7ae'};
   function leg(x,y,h,color='#46514b',width=5){
     polygon([[x,y],[x+width,y],[x+width+2,y+h],[x-1,y+h]],color);
     rect(x+1,y+1,1,Math.max(1,h-2),'#b8b49a70');rect(x-2,y+h,width+5,2,'#26332b4d');
@@ -75,7 +74,107 @@
     for(const [dx,dy,w] of [[-26,-2,22],[-11,0,33],[15,-2,13]])rect(x+dx,y+dy,w,1,'#d0af7a38');
     saucerCup(x-6,y-13);
   }
-  casework=function(){bench(1130,391,140,true,sage);loungeChair(1455,402);};
+  function gallerySettee(x,w=140,y=399){
+    const foot=y+51;
+    footShadow(x,foot-2,w);
+    for(const lx of [x+13,x+w-19])leg(lx,foot-11,11,'#493b30',6);
+    polygon([[x+9,y+1],[x+w-9,y+1],[x+w-3,y+6],[x+w-3,y+29],[x+w-10,y+36],[x+10,y+36],[x+3,y+29],[x+3,y+6]],'#534139');
+    for(const [left,right] of [[x+8,x+w/2-2],[x+w/2+2,x+w-8]]){
+      rect(left,y+6,right-left,23,'#758579');
+      rect(left,y+6,right-left,2,'#a7ab94');
+      rect(left,y+9,2,18,'#8e9988');
+      rect(right-2,y+9,2,18,'#59685c');
+      rect(left+6,y+24,right-left-12,1,'#b6b59c');
+    }
+    polygon([[x+7,y+28],[x+w-7,y+28],[x+w,y+36],[x+w-5,y+41],[x+5,y+41],[x,y+36]],'#a3a68e');
+    rect(x+5,y+37,w-10,7,'#52665a');rect(x+8,y+37,w-16,2,'#819280');
+    rect(x+8,y+44,w-16,4,'#59463b');rect(x+10,y+44,w-20,1,'#aa8767');
+    for(const dx of [2,w-11]){
+      rect(x+dx,y+24,9,11,'#6e5543');rect(x+dx+1,y+24,7,2,'#be9973');
+    }
+  }
+  function galleryStoneSeat(x,w){
+    const foot=449;
+    footShadow(x,foot-1,w);
+    for(const sx of [x+11,x+w-35]){
+      polygon([[sx,419],[sx+24,419],[sx+22,447],[sx+2,447]],'#a59d86');
+      rect(sx+3,425,4,19,'#d0c8ae');rect(sx+17,425,4,20,'#827b67');
+      rect(sx+1,446,23,3,'#777264');
+    }
+    polygon([[x+8,408],[x+w-8,408],[x+w,416],[x+w-3,424],[x+3,424],[x,416]],'#a69b83');
+    polygon([[x+8,408],[x+w-8,408],[x+w-2,415],[x+2,415]],'#d0c4a8');
+    rect(x+7,415,w-14,2,'#eee4cb');rect(x+5,421,w-10,2,'#8c806a');
+    rect(x+w*.31,412,w*.25,1,'#f5f0df75');
+  }
+  function galleryPrintCabinet(x,w){
+    footShadow(x,447,w);
+    for(const sx of [x+7,x+w-13])leg(sx,436,11,'#4e473a',6);
+    polygon([[x+5,401],[x+w-5,401],[x+w,407],[x+w,438],[x,438],[x,407]],'#52554a');
+    rect(x+3,407,w-6,30,'#716c58');rect(x+6,409,w-12,1,'#b7a78a');
+    for(let row=0;row<3;row++){
+      const sy=411+row*8;
+      rect(x+6,sy,w-12,7,'#8e8067');rect(x+6,sy,w-12,1,'#ab9978');
+      rect(x+w/2-4,sy+3,8,2,'#cbc3a2');rect(x+w/2-3,sy+5,6,1,'#484438');
+    }
+    polygon([[x+6,399],[x+w-6,399],[x+w+2,404],[x+w,408],[x,408],[x-2,404]],'#a9997e');
+    rect(x+6,400,w-12,2,'#d0bc95');rect(x+2,406,w-4,2,'#675f4e');
+  }
+  function galleryBentChair(x){
+    footShadow(x+1,448,52);
+    for(const dx of [8,37])leg(x+dx,427,21,'#554333',5);
+    polygon([[x+7,419],[x+4,407],[x+7,396],[x+15,392],[x+34,392],[x+42,397],[x+46,407],[x+42,419],[x+38,419],[x+41,407],[x+37,399],[x+31,397],[x+17,397],[x+11,400],[x+9,408],[x+12,419]],'#72533b');
+    rect(x+15,393,20,2,'#c29970');rect(x+24,399,4,19,'#997650');
+    polygon([[x+11,419],[x+39,419],[x+47,425],[x+44,432],[x+5,432],[x+2,425]],'#5b4b38');
+    polygon([[x+12,419],[x+38,419],[x+44,425],[x+7,425]],'#a38c62');
+    rect(x+8,426,32,3,'#88754f');rect(x+9,426,29,1,'#cbb28a');
+  }
+  const galleryFurnishing={
+    '0-1':['settee',532,153], '0-2':['stone',353,149], '0-3':['oak',542,164],
+    '0-4':['stone',554,167], '0-5':['oak',309,162], '0-6':['stone',547,178],
+    '0-8a':['oak',497,144], '0-8b':['drawers',352,104], '0-8c':['settee',563,125],
+    '0-9':['oak',614,133], '0-9bis':['drawers',526,107], '0-10a':['settee',556,139],
+    '0-11':['stone',465,125], '0-12':['oak',508,156], '0-13':['stone',545,152],
+    '0-14':['settee',588,146], '0-18':['oak',271,137],
+    '2-57':['drawers',585,102], '2-58':['stone',337,155], '2-59':['settee',271,131],
+    '2-60':['drawers',489,101], '2-61':['chair',614], '2-62':['drawers',275,107],
+    '2-63':['chair',337], '2-64':['drawers',294,119], '2-65':['chair',607],
+    '2-66':['drawers',293,116], '2-68':['drawers',612,79], '2-70':['oak',272,127],
+    '2-71':['settee',273,123], '2-72':['chair',334],
+    '5-29':['oak',339,111], '5-30':['stone',383,128], '5-31':['settee',334,139],
+    '5-32':['oak',583,151], '5-33':['drawers',175,105], '5-34':['settee',388,144],
+    '5-35':['stone',340,116], '5-37':['oak',2211,133],
+    '5-38':['stone',515,154], '5-39':['oak',553,165], '5-40':['stone',322,143],
+    '5-41':['drawers',291,112], '5-43':['oak',295,138], '5-44':['settee',554,150],
+    '5-45':['settee',601,151], '5-47':['drawers',341,137]
+  };
+  function galleryFurniture(zone){
+    const furnishing=galleryFurnishing[zone];
+    if(!furnishing)return false;
+    // Presentation furnishings sit against the wall, north of the walking
+    // plane. Coordinates describe the Demo, not the museum's installed furniture.
+    const [style,x,width]=furnishing;
+    if(style==='settee')gallerySettee(x,width);
+    else if(style==='stone')galleryStoneSeat(x,width);
+    else if(style==='drawers')galleryPrintCabinet(x,width);
+    else if(style==='chair')galleryBentChair(x);
+    else bench(x,400,width);
+    return true;
+  }
+  casework=function(){gallerySettee(1130,140,391);loungeChair(1455,402);};
+  archiveReadingStand=function(x){
+    footShadow(x-34,484,68);
+    for(const dx of [-26,20])leg(x+dx,436,44,'#574d3f',7);
+    rect(x-22,473,46,4,'#716049');rect(x-21,473,44,1,'#bb9d73');
+    polygon([[x-40,415],[x+32,415],[x+44,432],[x+40,440],[x-35,440],[x-42,432]],'#594938');
+    polygon([[x-37,416],[x+31,416],[x+41,431],[x-36,431]],'#a38966');
+    rect(x-35,433,75,2,'#cfb58c');rect(x-33,437,72,2,'#473b31');
+    polygon([[x-31,416],[x-3,419],[x+28,416],[x+35,427],[x,431],[x-27,427]],'#f0e0bf');
+    rect(x-1,419,2,11,'#a99272');
+    for(let n=0;n<3;n++){
+      rect(x-24+n,420+n*2,16,1,'#ae9f85');
+      rect(x+6,420+n*2,18,1,'#b5a788');
+    }
+  };
   cafeSeat=function(x,back=false){
     const y=back?450:532;
     petalChair(x-57,y-22,false);petalChair(x+36,y-22,true);
@@ -306,5 +405,5 @@
   label('CAFÉ · 馆方图示；柜台位置未知',99,248,13,'#263b40','sans-serif');label('露台西端 · 家具与石雕的具体站位未核',289,455,14,'#263b40');sprite(t);
 };
   // Used by the small, explicit inline replacements in the base scene functions.
-  window.ORSAY_FURNITURE=Object.freeze({bench,casework:()=>casework(),gareFurniture,restaurantFurniture,serviceLedge,clockRoomCabinet,terraceBarCounter});
+  window.ORSAY_FURNITURE=Object.freeze({bench,casework:()=>casework(),galleryFurniture,gareFurniture,restaurantFurniture,serviceLedge,clockRoomCabinet,terraceBarCounter});
 })();

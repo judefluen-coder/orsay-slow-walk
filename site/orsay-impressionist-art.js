@@ -5,20 +5,26 @@
 
   const galleries = {
     west28: {lights: [251, 575], middle: '#4c504c', low: '#30342f', tone: '#454843', kind: 'clock'},
-    west29: {lights: [124, 299, 461], middle: '#46545a', low: '#354148'},
-    west30: {lights: [163, 335, 529], middle: '#48565d', low: '#35434b'},
-    west31: {lights: [125, 304, 510], middle: '#515861', low: '#3a4349', kind: 'matte'},
-    west32: {lights: [290, 539, 744], middle: '#4f5558', low: '#393e43', kind: 'daylight'},
-    west33: {lights: [110, 369], middle: '#41474b', low: '#2c3032', tone: '#393c3e', kind: 'prints'},
-    west: {lights: [186, 355, 522], middle: '#48595d', low: '#354349', kind: 'soft'},
-    hall35: {lights: [151, 284, 424], middle: '#4c595e', low: '#384148', kind: 'matte'},
-    hall36: {lights: [271, 520, 770, 1021, 1160], middle: '#2b5d83', low: '#214460', kind: 'blue'},
-    hall37: {lights: [125, 284, 417], middle: '#2d5a7d', low: '#24465d', kind: 'blue'}
+    west29: {lights: [124, 299, 461], ribs: [211, 382], middle: '#46545a', low: '#354148', finish: 'slate'},
+    west30: {lights: [163, 335, 529], ribs: [215, 435], middle: '#48565d', low: '#35434b', finish: 'slate'},
+    west31: {lights: [125, 304, 510], ribs: [218, 380], middle: '#515861', low: '#3a4349', kind: 'matte', finish: 'plaster'},
+    west32: {lights: [290, 539, 744], ribs: [216, 447, 650, 855], middle: '#4f5558', low: '#393e43', kind: 'daylight', finish: 'plaster'},
+    west33: {lights: [110, 369], ribs: [45, 238, 425], middle: '#41474b', low: '#2c3032', tone: '#393c3e', kind: 'prints', finish: 'cloth'},
+    west: {lights: [186, 355, 522], ribs: [107, 282, 512], middle: '#48595d', low: '#354349', kind: 'soft', finish: 'slate'},
+    hall35: {lights: [151, 284, 424], ribs: [63, 235, 411], middle: '#4c595e', low: '#384148', kind: 'matte', finish: 'plaster'},
+    hall36: {lights: [271, 520, 770, 1021, 1160], ribs: [233, 467, 720, 969], middle: '#2b5d83', low: '#214460', kind: 'blue', finish: 'blue'},
+    hall37: {lights: [125, 284, 417], ribs: [74, 214, 346], middle: '#2d5a7d', low: '#24465d', kind: 'blue', finish: 'blue'}
   };
   const oak = ['#65554b', '#6c5a4f', '#705d50', '#6a594e', '#745f51', '#6d5c51'];
   const shells = new Map();
   const frontPanels = new Map();
   const floorLine = 415;
+  const shaftedWalls = {
+    slate: {cap: 119, rail: 365, base: 397, ribs: 11},
+    plaster: {cap: 126, rail: 361, base: 396, ribs: 16},
+    cloth: {cap: 131, rail: 350, base: 396, ribs: 5},
+    blue: {cap: 124, rail: 378, base: 398, ribs: 9}
+  };
 
   function pigmentShift(hex, amount) {
     return '#' + hex.slice(1).match(/../g).map(pair => {
@@ -204,6 +210,103 @@
     });
   }
 
+  function wallJoinery(paint, w, palette) {
+    const finish = shaftedWalls[palette.finish];
+    if (!finish) return;
+    const {cap, rail, base, ribs} = finish;
+    const dark = pigmentShift(palette.low, -.25);
+    const pale = pigmentShift(palette.middle, .26);
+    const face = pigmentShift(palette.low, .07);
+    const edge = pigmentShift(palette.low, .24);
+
+    // The wall lining starts above the artwork rail and ends above the walking
+    // floor. At no point do the wall bays create holes or new walk targets.
+    vertical(paint, 0, 103, w, cap - 103, [[0,dark],[.42,face],[1,dark]]);
+    fill(paint, 0, cap - 7, w, 2, pale);
+    fill(paint, 0, cap - 3, w, 3, edge);
+    fill(paint, 0, cap, w, 3, '#181e2660');
+    vertical(paint, 0, rail, w, base - rail, [[0,dark],[.22,face],[.74,palette.low],[1,dark]]);
+    fill(paint, 0, rail, w, 2, pale);
+    fill(paint, 0, rail + 2, w, 4, edge);
+    fill(paint, 0, rail + 6, w, 2, dark);
+    fill(paint, 0, base, w, 3, edge);
+    fill(paint, 0, base + 3, w, 3, dark);
+    fill(paint, 0, floorLine - 4, w, 4, '#1e272d');
+
+    for (const x of palette.ribs) {
+      const left = x - Math.floor(ribs / 2);
+      fill(paint, left - 3, cap + 4, ribs + 12, rail - cap - 1, '#161b241f');
+      fill(paint, left, cap + 7, ribs, rail - cap - 11, face);
+      fill(paint, left, cap + 7, 2, rail - cap - 11, edge);
+      fill(paint, left + ribs - 2, cap + 8, 2, rail - cap - 12, dark);
+      fill(paint, left - 3, cap + 3, ribs + 6, 5, edge);
+      fill(paint, left - 2, cap + 8, ribs + 4, 2, dark);
+      fill(paint, left - 3, rail - 5, ribs + 6, 4, face);
+      fill(paint, left - 3, rail - 5, ribs + 6, 1, edge);
+      fill(paint, left, rail + 9, 2, base - rail - 11, dark);
+      fill(paint, left + 2, rail + 9, 1, base - rail - 11, edge);
+    }
+    if (palette.finish === 'cloth') {
+      // Short woven runs stay inside the unobstructed wall field. A dark
+      // textile field echoes the temporary-room treatment without creating art.
+      for (let y = cap + 12; y < rail - 8; y += 4) {
+        for (let x = y % 9; x < w; x += 12) {
+          fill(paint,x,y,7,1,grain(x,y) > 95 ? '#e4d6bf10' : '#20242922');
+        }
+      }
+    }
+  }
+
+  function divider(paint, x, material, side = 'both') {
+    // These are cut faces around an open horizontal seam. Keep the flooring
+    // shared along the whole chain and never paint a back-facing door here.
+    const light = pigmentShift(material,.43);
+    const shadow = pigmentShift(material,-.29);
+    const inset = side === 'left' ? 0 : side === 'right' ? -8 : -5;
+    const w = side === 'both' ? 10 : 8;
+    fill(paint,x+inset,104,w,301,material);
+    fill(paint,x+inset,106,2,297,light);
+    fill(paint,x+inset+w-2,109,2,294,shadow);
+    fill(paint,x+inset-3,100,w+6,6,light);
+    fill(paint,x+inset-2,106,w+4,3,shadow);
+    fill(paint,x+inset-3,403,w+6,8,material);
+    fill(paint,x+inset-2,403,w+4,2,light);
+    fill(paint,x+inset-2,410,w+4,5,shadow);
+  }
+
+  function drawMainPier(x) {
+    divider(ctx, x, '#78827f');
+    return true;
+  }
+
+  function drawDoor(zone, x, kind, width, top) {
+    if (!(zone === 'west28' && kind === 'landmark')) return false;
+    const left = x - width / 2;
+    const right = x + width / 2;
+    const base = floorLine;
+    // Cut ashlar, a dark iron inner lining and a level stone sill. Leave the
+    // original tower opening's width, height and threshold exactly in place.
+    fill(ctx, left - 13, top - 12, width + 27, base - top + 15, '#242c2a');
+    fill(ctx, left - 10, top - 9, width + 20, 10, '#a8a598');
+    fill(ctx, left - 10, top - 9, width + 20, 2, '#c5c1b1');
+    for (const edge of [left - 10,right]) {
+      fill(ctx, edge, top + 1, 10, base - top - 1, '#8a8c7e');
+      fill(ctx, edge + 1, top + 1, 2, base - top - 1, '#bab8a7');
+      fill(ctx, edge + 7, top + 1, 2, base - top - 1, '#525951');
+      for (let y = top + 38; y < base - 8; y += 38) {
+        fill(ctx, edge + 1,y,8,1,'#ded5ba63');
+        fill(ctx, edge + 1,y+1,8,1,'#454b427c');
+      }
+    }
+    vertical(ctx,left,top,width,base-top,[[0,'#20282a'],[.7,'#424e48'],[1,'#5e6154']]);
+    shape(ctx,[[left,top],[left+12,top+13],[left+12,base-9],[left,base]],'#59655e');
+    shape(ctx,[[right,top],[right-10,top+13],[right-10,base-9],[right,base]],'#333e3d');
+    shape(ctx,[[left+12,base-12],[right-10,base-12],[right,base],[left,base]],'#979484');
+    fill(ctx,left-8,base,width+16,3,'#b8b5a1');
+    fill(ctx,left-8,base+3,width+16,2,'#3c4641');
+    return true;
+  }
+
   function makeSurface(width, height) {
     const surface = document.createElement('canvas');
     surface.width = width;
@@ -224,8 +327,13 @@
       const {paint} = layer;
       glazing(paint, width, offset);
       slateWall(paint, width, palette.tone || pigment, palette, offset);
+      wallJoinery(paint, width, palette);
       smokedOak(paint, width, height, offset);
       if (palette.kind === 'clock') clockFoyer(paint, width);
+      if (offset) {
+        divider(paint,54,'#6a716b','left');
+        divider(paint,width-56,'#6a716b','right');
+      }
       shells.set(key, surface);
     }
     ctx.drawImage(surface, 0, 0);
@@ -251,6 +359,7 @@
         paint.translate(start, 0);
         clip(paint, 0, 102, end - start, floorLine - 102, () => {
           slateWall(paint, end - start, tone, profile, offset + start);
+          wallJoinery(paint, end - start, profile);
         });
         paint.restore();
       }
@@ -290,5 +399,5 @@
     return true;
   }
 
-  window.ORSAY_IMPRESSIONIST_ART = Object.freeze({drawShell, drawMainShell, drawForeground});
+  window.ORSAY_IMPRESSIONIST_ART = Object.freeze({drawShell, drawMainShell, drawForeground, drawMainPier, drawDoor});
 })();

@@ -5,18 +5,22 @@
 
   const floorY = 415;
   const roomProfiles = {
-    '38': {wall:['#858783','#b7b7b0','#8b928d'], wood:['#665950','#706357','#756559'], pools:[310,503,744], beam:'#e5eddb', mood:'day'},
-    '39': {wall:['#8b8d8c','#bfbeb6','#91918a'], wood:['#685c53','#77685a','#6e6459'], pools:[273,501,718], beam:'#f1dfb8', mood:'day'},
-    '40': {wall:['#818b8c','#b2b8b4','#808b88'], wood:['#625c54','#6e675d','#786d60'], pools:[278,496,731], beam:'#d6e9e2', mood:'day'},
-    '41': {wall:['#676965','#a6a49b','#777972'], wood:['#665d53','#706252','#746858'], pools:[291,501,719], beam:'#f4dfaf', mood:'prints'},
-    '42': {wall:['#6f7776','#a2a59e','#77847c'], wood:['#635d55','#6b6459','#786d61'], pools:[337,507,670], beam:'#dde6c4', mood:'archive'},
-    '43': {wall:['#8d7f68','#b7aa92','#8d7e68'], wood:['#86725b','#977f65','#a08a70'], pools:[290,502,731], beam:'#ead0aa', mood:'warm'},
-    '44': {wall:['#918980','#b8b1a5','#8a857e'], wood:['#6f5d50','#7d6c5c','#796657'], pools:[276,500,732], beam:'#efddba', mood:'warm'},
-    '45': {wall:['#716354','#a9957e','#776957'], wood:['#705742','#89694f','#92745b'], pools:[278,503,720], beam:'#f1d2b1', mood:'frieze'},
-    '46': {wall:['#323a3e','#61706c','#384641'], wood:['#483e36','#51463d','#5b4d42'], pools:[293,503,738], beam:'#f6d1a2', mood:'shadow'},
-    '47': {wall:['#31393a','#5b6460','#333e3b'], wood:['#45504a','#505854','#3d4942'], pools:[251,498,729], beam:'#cbded5', mood:'projection'}
+    '38': {wall:['#858783','#b7b7b0','#8b928d'], wood:['#665950','#706357','#756559'], pools:[310,503,744], beam:'#e5eddb', mood:'day', bays:[56,365,612,801]},
+    '39': {wall:['#8b8d8c','#bfbeb6','#91918a'], wood:['#685c53','#77685a','#6e6459'], pools:[273,501,718], beam:'#f1dfb8', mood:'day', bays:[62,400,639,813]},
+    '40': {wall:['#818b8c','#b2b8b4','#808b88'], wood:['#625c54','#6e675d','#786d60'], pools:[278,496,731], beam:'#d6e9e2', mood:'day', bays:[83,352,622,830]},
+    '41': {wall:['#676965','#a6a49b','#777972'], wood:['#665d53','#706252','#746858'], pools:[291,501,719], beam:'#f4dfaf', mood:'prints', bays:[64,317,573,833]},
+    '42': {wall:['#6f7776','#a2a59e','#77847c'], wood:['#635d55','#6b6459','#786d61'], pools:[337,507,670], beam:'#dde6c4', mood:'archive', bays:[58,321,574,844]},
+    '43': {wall:['#8d7f68','#b7aa92','#8d7e68'], wood:['#86725b','#977f65','#a08a70'], pools:[290,502,731], beam:'#ead0aa', mood:'warm', bays:[41,321,559,812]},
+    '44': {wall:['#918980','#b8b1a5','#8a857e'], wood:['#6f5d50','#7d6c5c','#796657'], pools:[276,500,732], beam:'#efddba', mood:'warm', bays:[75,337,623,810]},
+    '45': {wall:['#716354','#a9957e','#776957'], wood:['#705742','#89694f','#92745b'], pools:[278,503,720], beam:'#f1d2b1', mood:'frieze', bays:[67,348,584,798]},
+    '46': {wall:['#323a3e','#61706c','#384641'], wood:['#483e36','#51463d','#5b4d42'], pools:[293,503,738], beam:'#f6d1a2', mood:'shadow', bays:[68,340,624,833]},
+    '47': {wall:['#31393a','#5b6460','#333e3b'], wood:['#45504a','#505854','#3d4942'], pools:[251,498,729], beam:'#cbded5', mood:'projection', bays:[73,342,603,838]}
   };
   const cache = new Map();
+  const masonry = {rim:'#c9c8b8', face:'#acafa3', dark:'#606962', hall:'#777f76', deep:'#364342', floor:'#746e62'};
+  const oak = {rim:'#c1a887', face:'#92795e', dark:'#5a4d43', hall:'#817b6a', deep:'#3a4140', floor:'#756354'};
+  const gunmetal = {rim:'#a4a49a', face:'#6b7471', dark:'#404a47', hall:'#66746c', deep:'#2a3638', floor:'#5b5b50'};
+  const innerSides = {room39:['right'],room40:['left'],room43:['right'],room44:['left','right'],room45:['left','right'],room46:['left','right'],room47:['left']};
 
   function box(paint, x, y, width, height, color) {
     paint.fillStyle = color;
@@ -128,43 +132,157 @@
   }
 
   function displayAccents(paint, width, profile) {
-    const mood = profile.mood;
-    if (mood === 'projection' || mood === 'shadow') {
-      // Felt and brass rails frame the actual digital archival material.
-      // These blank wall fields contain no invented film or historical image.
-      box(paint, 334, 121, width - 371, 251, mood === 'projection' ? '#344545b3' : '#403f383f');
-      box(paint, 334, 121, width - 371, 2, '#adb6a66a');
-      box(paint, 334, 369, width - 371, 3, '#222d2c75');
-      for (const x of profile.pools) {
-        box(paint, x - 18, 99, 36, 4, '#273032');
-        box(paint, x - 14, 103, 28, 2, profile.beam + 'a5');
-      }
-      return;
-    }
+    const {mood,bays} = profile;
+    const warm = mood === 'warm' || mood === 'frieze';
+    const cloth = ['prints','archive','shadow','projection'].includes(mood);
+    const finish = warm ? oak : cloth ? gunmetal : masonry;
+    const rail = mood === 'frieze' ? 334 : warm ? 360 : cloth ? 369 : 379;
+    const foot = 404;
+    const frieze = cloth ? 119 : warm ? 128 : 123;
+    vertical(paint, 0, 102, width, frieze - 102, [[0,finish.dark],[.58,finish.face],[1,finish.dark]]);
+    box(paint,0,frieze-6,width,2,finish.rim);
+    box(paint,0,frieze-2,width,3,finish.face);
+    box(paint,0,frieze+1,width,3,'#20252354');
+    vertical(paint,0,rail,width,foot-rail,[[0,finish.rim],[.07,finish.face],[.18,finish.dark],[.4,finish.hall],[1,finish.dark]]);
+    box(paint,0,rail+6,width,2,finish.dark);
+    box(paint,0,foot,width,3,finish.rim);
+    box(paint,0,foot+4,width,7,finish.dark);
 
-    if (mood === 'prints' || mood === 'archive') {
-      box(paint, 329, 126, width - 377, 234, '#373c3544');
-      box(paint, 330, 127, width - 379, 2, '#d0cdb56e');
-      box(paint, 330, 357, width - 379, 2, '#333a355a');
-      for (const x of profile.pools.slice(1)) {
-        box(paint, x - 18, 110, 36, 5, '#596159');
-        box(paint, x - 16, 114, 32, 2, profile.beam + '8d');
+    for (const x of bays) {
+      const size = cloth ? 6 : warm ? 19 : 14;
+      const dx = x - Math.floor(size / 2);
+      box(paint,dx-2,frieze+7,size+9,rail-frieze-5,'#2b2b2426');
+      box(paint,dx,frieze+6,size,rail-frieze-9,finish.face);
+      box(paint,dx+1,frieze+7,2,rail-frieze-11,finish.rim);
+      box(paint,dx+size-3,frieze+7,2,rail-frieze-11,finish.dark);
+      box(paint,dx-3,frieze+2,size+6,4,finish.rim);
+      box(paint,dx-2,frieze+6,size+4,3,finish.dark);
+      box(paint,dx-4,rail-4,size+8,4,finish.dark);
+      box(paint,dx-3,rail-4,size+6,1,finish.rim);
+      box(paint,dx+1,rail+8,2,foot-rail-10,finish.dark);
+      box(paint,dx+3,rail+8,2,foot-rail-10,finish.rim+'63');
+      if (warm) for(let y=frieze+22;y<rail-16;y+=37) {
+        box(paint,dx+6,y,1,23,'#f1d0a548');
+        box(paint,dx+12,y+5,1,23,'#5143376b');
       }
-      return;
     }
-
+    if (cloth) {
+      // Recessed fabric is in the spaces between vertical mounting tracks.
+      // Keep thematic artwork and archive reproductions in the normal layer.
+      const background = mood === 'projection' ? '#29373787' : '#39403929';
+      for (let i = 0; i < bays.length-1; i += 1) {
+        const left = bays[i]+8, field = bays[i+1]-left-8;
+        box(paint,left,frieze+14,field,rail-frieze-21,background);
+        box(paint,left,frieze+14,field,1,'#d7d8ba2a');
+        box(paint,left,rail-7,field,2,'#222d2c65');
+        for(let y = frieze+21; y < rail-12; y += 4) {
+          for(let x = left+(y%11); x < left+field-8; x += 12) {
+            box(paint,x,y,8,1,hash(x,y)>122 ? '#ebd9b012' : '#28353436');
+          }
+        }
+      }
+    }
     if (mood === 'frieze') {
-      box(paint, 37, 323, width - 74, 9, '#72634d75');
-      box(paint, 38, 322, width - 76, 2, '#e2c7a09e');
-      box(paint, 37, 332, width - 74, 1, '#50483c7f');
+      for (let x = 34; x < width-36; x += 33) {
+        box(paint,x,rail+13,24,2,'#dfb9914a');
+        box(paint,x+3,rail+16,17,1,'#67544076');
+        box(paint,x+3,foot-8,17,1,'#dfb99140');
+      }
     }
-    const spacing = mood === 'warm' ? 241 : 279;
-    for (let x = 63; x < width - 32; x += spacing) {
-      box(paint, x, 108, 7, 259, '#222c2932');
-      box(paint, x + 5, 109, 2, 258, '#e9e4ce30');
-      box(paint, x - 5, 108, 16, 3, '#e1ddca75');
-      box(paint, x - 6, 367, 20, 2, '#303b3665');
+  }
+
+  function trimFor(zone, x) {
+    if (zone === 'wing') return x > 1020 && x < 1170 ? gunmetal : masonry;
+    switch (roomProfiles[zone.slice(4)]?.mood) {
+      case 'day': return masonry;
+      case 'warm':
+      case 'frieze': return oak;
+      case 'prints':
+      case 'archive':
+      case 'projection':
+      case 'shadow': return gunmetal;
+      default: return null;
     }
+  }
+
+  function reveal(paint, x, width, top, trim) {
+    const left = Math.round(x - width / 2),right = left + width,base = floorY;
+    const jamb = trim === masonry ? 13 : trim === oak ? 16 : 9;
+    const inside = trim === gunmetal ? 12 : 17;
+    const depth = base - top;
+    box(paint,left-jamb-5,top-14,width+jamb*2+11,depth+18,'#2c34334a');
+    vertical(paint,left,top,width,depth,[[0,trim.deep],[.35,trim.hall],[.8,trim.deep],[1,trim.floor]]);
+    shape(paint,[[left,top],[right,top],[right-inside,top+19],[left+inside,top+19]],trim.dark);
+    shape(paint,[[left,top],[left+inside,top+19],[left+inside,base-15],[left,base]],trim.hall);
+    shape(paint,[[right,top],[right-inside,top+19],[right-inside,base-15],[right,base]],trim.deep);
+    box(paint,left+inside,top+19,width-inside*2,2,trim.rim+'38');
+    shape(paint,[[left+inside,base-20],[right-inside,base-20],[right,base],[left,base]],trim.floor);
+    for (const j of [left-jamb,right]) {
+      box(paint,j,top,jamb,depth,trim.face);
+      box(paint,j+1,top,3,depth,trim.rim);
+      box(paint,j+jamb-3,top,3,depth,trim.dark);
+      for (let y=top+29;y<base-7;y+=31) {
+        if(trim===masonry) {
+          box(paint,j+4,y,jamb-7,2,trim.dark+'70');
+          box(paint,j+4,y+2,jamb-7,1,trim.rim+'87');
+        } else if(trim===oak) {
+          box(paint,j+7,y,1,23,trim.rim+'68');
+          box(paint,j+10,y+6,1,18,trim.dark+'76');
+        } else {
+          box(paint,j+4,y,2,2,trim.rim);
+          box(paint,j+4,y+2,2,1,trim.deep);
+        }
+      }
+    }
+    box(paint,left-jamb-3,top-9,width+jamb*2+6,4,trim.rim);
+    box(paint,left-jamb,top-5,width+jamb*2,6,trim.face);
+    box(paint,left-jamb,top+1,width+jamb*2,2,trim.dark);
+    box(paint,left-jamb,base-3,width+jamb*2,5,trim.rim);
+    box(paint,left-jamb,base+2,width+jamb*2,2,trim.dark);
+    shape(paint,[[left,base+4],[right,base+4],[right+11,base+23],[left-11,base+23]],trim.floor+'7d');
+  }
+
+  function drawDoor(zone, x, kind, width, top) {
+    const trim = trimFor(zone,x);
+    if (!trim) return false;
+    reveal(ctx,x,width ?? (kind === 'opening' ? 94 : 100),top ?? 130,trim);
+    return true;
+  }
+
+  function drawSideJamb(zone, side, width, near) {
+    if (!innerSides[zone]?.includes(side)) return false;
+    const trim = trimFor(zone,side==='left' ? 0 : width);
+    ctx.save();
+    if (side==='right') {
+      ctx.translate(width,0);
+      ctx.scale(-1,1);
+    }
+    const jamb = 48,top = 187;
+    vertical(ctx,0,top,jamb,floorY-top,[[0,trim.hall],[.67,trim.deep],[1,trim.floor]]);
+    shape(ctx,[[jamb,top],[35,top+11],[35,395],[jamb,floorY]],trim.hall);
+    box(ctx,jamb,top-4,13,floorY-top+5,trim.face);
+    box(ctx,jamb,top-4,2,floorY-top+5,near ? '#f1e4c4' : trim.rim);
+    box(ctx,jamb+10,top,3,floorY-top,trim.dark);
+    box(ctx,jamb-3,top-6,19,5,trim.rim);
+    box(ctx,0,floorY-2,jamb+12,3,trim.rim);
+    shape(ctx,[[0,floorY+1],[jamb,floorY+1],[63,443],[0,443]],trim.floor+'59');
+    ctx.restore();
+    return true;
+  }
+
+  function drawFloorJamb(zone, x, width, top) {
+    const trim = trimFor(zone,x);
+    if (!trim) return false;
+    const half = width/2,end = 620;
+    shape(ctx,[[x-half,top],[x+half,top],[x+half+29,end],[x-half-29,end]],trim.floor+'40');
+    for(const side of [-1,1]){
+      const start = x+side*half, bottom = start+side*26;
+      shape(ctx,[[start,top],[start+side*7,top],[bottom+side*8,end],[bottom,end]],trim.face);
+      shape(ctx,[[start,top],[start+side*2,top],[bottom+side*3,end],[bottom,end]],trim.rim);
+      shape(ctx,[[start+side*6,top+2],[start+side*8,top+2],[bottom+side*9,end],[bottom+side*7,end]],trim.dark);
+    }
+    box(ctx,x-half-20,end-9,width+40,2,trim.dark+'8a');
+    return true;
   }
 
   function cached(key, width, height, draw) {
@@ -201,7 +319,9 @@
       const west = portals.filter(portal => portal.x < bend && portal.side === 'up').map(portal => portal.x);
       ceilingStrip(paint, width, false);
       plaster(paint, width, {wall:['#828783','#b3b5ab','#828c83'],pools:[82,...west,bend,...east],beam:'#e0e8c9'});
-      for (const anchor of [122, 450, 678, 932, 1157, 1438, 1672, 1980, 2292, 2590, 2890]) {
+      const bays = [122, 450, 678, 932, 1157, 1438, 1672, 1980, 2292, 2590, 2890];
+      displayAccents(paint,width,{mood:'day',bays});
+      for (const anchor of bays) {
         box(paint, anchor, 113, 24, 263, '#606e64');
         vertical(paint, anchor + 3, 118, 18, 250, [[0,'#b4bbae'],[.7,'#9daca0'],[1,'#77847c']]);
         box(paint, anchor + 5, 124, 2, 240, '#d7dac680');
@@ -250,5 +370,5 @@
     });
   }
 
-  window.ORSAY_UPPER_GALLERY_ART = Object.freeze({drawWingRoomShell, drawWingShell, drawBendShell});
+  window.ORSAY_UPPER_GALLERY_ART = Object.freeze({drawWingRoomShell, drawWingShell, drawBendShell, drawDoor, drawSideJamb, drawFloorJamb});
 })();

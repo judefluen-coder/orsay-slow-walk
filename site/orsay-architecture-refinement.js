@@ -127,21 +127,29 @@
     rect(x-half,418,width,2,'#dacbae');
     polygon([[x-half-1,448],[x+half+20,448],[x+half+23,452],[x-half-20,452]],'#5f5a4b12');
   }
+  function refinedGalleryDoor(x,kind,width,top){
+    const zone=player.zone;
+    return (kind!=='landmark'&&(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(zone,x,kind)
+      ||window.ORSAY_MIDDLE_GALLERY_ART?.drawDoor?.(zone,x,kind)))
+      ||window.ORSAY_IMPRESSIONIST_ART?.drawDoor?.(zone,x,kind,width,top)
+      ||window.ORSAY_UPPER_GALLERY_ART?.drawDoor?.(zone,x,kind,width,top);
+  }
   galleryDoor=function(x){
     const exits=sideExitDirections(),span=navigationSceneWidth();
     if((x===90&&exits.left)||(x===span-90&&exits.right))return;
     if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
-    if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'door'))return;
+    if(refinedGalleryDoor(x,'door'))return;
     doorwayWash(x);reveal(x,100,130);
   };
   galleryOpening=function(x){
     const exits=sideExitDirections(),span=navigationSceneWidth();
     if((x<=90&&exits.left)||(x>=span-90&&exits.right))return;
     if(player.zone==='groundAisle'&&window.ORSAY_PUBLIC_AREAS_ART){window.ORSAY_PUBLIC_AREAS_ART.drawNaveDoor(x);return}
-    if(window.ORSAY_GROUND_GALLERY_ART?.drawDoor(player.zone,x,'opening'))return;
+    if(refinedGalleryDoor(x,'opening'))return;
     doorwayWash(x);reveal(x,100,130,'#c7c5b7');
   };
   landmarkDoor=function(x,width=86,top=226){
+    if(refinedGalleryDoor(x,'landmark',width,top))return;
     reveal(x,width,top,'#cabb9c');
   };
   trafficLift=function(center,width=126,top=173,kind='f-core'){

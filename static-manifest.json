@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "f2e705e225ae4b2aba2fee4a6006ae4866bedafe5b4184a925451d88295de79f",
+  "sourceSha256": "845d961b2c38ce46702027966dd31592a986a6c1031395c1334226255e171548",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -49,18 +49,18 @@
     "orsay-scene-type.js?v=fb50cbbab5209f5c",
     "orsay-people.js?v=ec8012719cefbeb6",
     "orsay-campana.js?v=07abd4ca8d3837c0",
-    "orsay-impressionist-art.js?v=54e85d78e253f162",
+    "orsay-impressionist-art.js?v=a87a2b4d315c5b5c",
     "orsay-sculpture-terrace-art.js?v=d041cdb47da35c90",
     "orsay-fete-hall-art.js?v=3d0ce727d96102c3",
     "orsay-public-areas-art.js?v=2068f1c7735b582c",
-    "orsay-upper-gallery-art.js?v=1009bb9e156c5b19",
-    "orsay-middle-gallery-art.js?v=6de9046d071552c3",
-    "orsay-ground-gallery-art.js?v=4b080204c1f8e021",
+    "orsay-upper-gallery-art.js?v=026a0ec1560ed736",
+    "orsay-middle-gallery-art.js?v=27868b11094674ef",
+    "orsay-ground-gallery-art.js?v=778d7c45dd8c5c03",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
     "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
-    "orsay-gallery-display.js?v=dab8d915be25de21",
-    "orsay-architecture-refinement.js?v=0218739066e011ce",
-    "orsay-furniture-refinement.js?v=165ffc670052e99a",
+    "orsay-gallery-display.js?v=b81a82e5fa9e3ddd",
+    "orsay-architecture-refinement.js?v=cc0f7bf520af9d65",
+    "orsay-furniture-refinement.js?v=1de93ccb84ac2328",
     "orsay-continuous-rooms.js?v=8b3eedc34cb437a3",
     "orsay-viewport.js?v=01b2af80005ec03c"
   ],
@@ -772,7 +772,7 @@
     "orsay-collection.css",
     "orsay-viewport.css"
   ],
-  "bytes": 98130838,
+  "bytes": 98170261,
   "runtimeFiles": 764,
   "release": {
     "kind": "public",
@@ -846,8 +846,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "352fd80af6e056d49ee12a34080294d27063f10be26e917390f03c5de4b9a2b7",
+    "sha256": "2b2c2f55a8717d5268e1c91a8612ec38cf065df9258b56b0982bd240059fea2f",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "352fd80af6e056d4"
+    "cacheKey": "2b2c2f55a8717d52"
   }
 }

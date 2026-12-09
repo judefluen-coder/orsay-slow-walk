@@ -228,6 +228,7 @@
     if(stairWalk||cachinBendWalk)return originalSprite(time);
     const zones=player.zone==='main'?['5-35','5-36','5-37']:player.zone==='groundAisle'?['0-aisle','0-sculpture']:player.zone==='middleWing'||player.zone==='terrace1880'?['2-terrace-1880']: [currentAtlasZoneId()];
     const displays=zones.map(zone=>({zone,entries:entriesFor(zone)}));
+    for(const zone of zones)window.ORSAY_FURNITURE?.galleryFurniture(zone);
     for(const {entries} of displays)for(const entry of entries)if(entry.place.wall!=='front')drawEntry(entry);
     const result=originalSprite(time);
     if(player.zone==='main'){

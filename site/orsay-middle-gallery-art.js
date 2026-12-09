@@ -27,6 +27,35 @@
     room71: {plaster: '#b4b0a6', shadow: '#808078', trim: '#a09d8e', lights: [259, 489, 708], divisions: [307, 597, 788]},
     room72: {plaster: '#b0b4ae', shadow: '#7e8884', trim: '#99a79d', lights: [236, 470, 706], divisions: [359, 590]}
   };
+  // These treatments distinguish the authored rooms within their documented
+  // museum families. They do not establish measured partition or opening shapes.
+  const roomStructures = {
+    room55: {wall: 'pilasters', door: 'arch'},
+    room56: {wall: 'ashlar', door: 'stone'},
+    room57: {wall: 'ashlar', door: 'arch'},
+    room58: {wall: 'pilasters', door: 'stone'},
+    room59: {wall: 'panels', door: 'arch'},
+    room60: {wall: 'alcove', door: 'flush'},
+    room61: {wall: 'timber', door: 'timber'},
+    room62: {wall: 'alcove', door: 'timber'},
+    room63: {wall: 'rails', door: 'flush'},
+    room64: {wall: 'rails', door: 'flush'},
+    room65: {wall: 'pilasters', door: 'timber'},
+    room66: {wall: 'timber', door: 'timber'},
+    room67: {wall: 'pilasters', door: 'stone'},
+    room68: {wall: 'rails', door: 'flush'},
+    room69a: {wall: 'alcove', door: 'stone'},
+    room69b: {wall: 'alcove', door: 'stone'},
+    room70: {wall: 'panels', door: 'flush'},
+    room71: {wall: 'rails', door: 'flush'},
+    room72: {wall: 'panels', door: 'flush'}
+  };
+  const doorFinishes = {
+    arch: {body: '#aca191', light: '#e4d8bf', shade: '#776d60', reveal: '#b4a48c', inside: '#655e59'},
+    stone: {body: '#a7a598', light: '#dfd8c6', shade: '#73736b', reveal: '#a7a497', inside: '#5a615d'},
+    timber: {body: '#855e48', light: '#c8a282', shade: '#513e33', reveal: '#a17b5e', inside: '#615c54'},
+    flush: {body: '#747e7c', light: '#bac3b6', shade: '#4a5556', reveal: '#99a39b', inside: '#4b585d'}
+  };
 
   function mark(paint, x, y, width, height, color) {
     if (width <= 0 || height <= 0) return;
@@ -162,7 +191,95 @@
     mark(paint, 0, 83, width, 3, plaster);
   }
 
-  function backWall(paint, width, profile, seed) {
+  function pilaster(paint, x, head, base, profile) {
+    const height = base - head;
+    mark(paint, x + 19, head + 2, 10, height, '#44483c3b');
+    vertical(paint, x, head, 21, height, [profile.trim, profile.plaster, profile.shadow]);
+    mark(paint, x, head, 3, height, '#e4dbc1b0');
+    mark(paint, x + 18, head, 3, height, '#58594e85');
+    for (const off of [6, 10, 14]) {
+      mark(paint, x + off, head + 16, 1, height - 27, '#5a5b5058');
+      mark(paint, x + off + 1, head + 16, 1, height - 27, '#e8e0ca40');
+    }
+    mark(paint, x - 5, head - 9, 31, 5, profile.plaster);
+    mark(paint, x - 3, head - 4, 27, 7, profile.trim);
+    mark(paint, x - 3, head - 1, 27, 1, '#5d5b4f9c');
+    mark(paint, x - 3, base - 9, 27, 7, profile.trim);
+    mark(paint, x - 5, base - 2, 31, 5, profile.shadow);
+    mark(paint, x - 5, base - 2, 31, 2, '#e4d2b5a8');
+  }
+
+  function insetWall(paint, width, profile, variant) {
+    const upper = 129;
+    const lower = variant === 'alcove' ? 352 : 327;
+    const positions = [38, ...profile.divisions, width - 39];
+    for (let index = 1; index < positions.length; index++) {
+      const x = positions[index - 1] + 8, span = positions[index] - x - 9;
+      if (span < 60) continue;
+      mark(paint, x, upper, span, lower - upper, profile.shadow);
+      vertical(paint, x + 3, upper + 3, span - 8, lower - upper - 6,
+        [profile.trim, profile.plaster, profile.plaster, profile.trim]);
+      mark(paint, x + 2, upper + 2, 4, lower - upper - 4, '#4d534d48');
+      mark(paint, x + span - 3, upper + 2, 2, lower - upper - 4, '#f5ead0a6');
+      mark(paint, x + 2, lower - 2, span - 4, 2, '#f7f0d361');
+    }
+  }
+
+  function lowerAshlar(paint, width, profile, seed) {
+    for (let row = 0, y = 300; y < 399; row++, y += 32) {
+      const offset = row % 2 ? -60 : 0;
+      for (let x = offset; x < width; x += 120) {
+        const face = grain(x, y, seed) % 2 ? profile.trim : profile.shadow;
+        vertical(paint, x, y, 119, 31, [profile.trim, face]);
+        mark(paint, x, y, 119, 2, '#e2d5ba7a');
+        mark(paint, x + 117, y + 2, 2, 29, '#51564e4f');
+      }
+    }
+    mark(paint, 0, 296, width, 4, '#d5c8ae');
+    mark(paint, 0, 300, width, 2, '#626157');
+  }
+
+  function timberWainscot(paint, width, profile) {
+    const y = 335;
+    vertical(paint, 0, y, width, 67, ['#b08c6a', '#967450', '#6d5546']);
+    for (let x = 54; x < width - 84; x += 129) {
+      const span = Math.min(108, width - x - 36);
+      mark(paint, x, y + 10, span, 45, '#775c49');
+      vertical(paint, x + 3, y + 13, span - 6, 38, ['#b68d69', '#a17e5f', '#8d6b53']);
+      mark(paint, x + 3, y + 13, span - 6, 1, '#d7ad867f');
+      texture(paint, x + 4, y + 16, span - 9, 29, '#ce9d763f', '#69473640', x % 83);
+    }
+    mark(paint, 0, y, width, 5, '#c4a180');
+    mark(paint, 0, y + 5, width, 2, '#6d5445');
+    mark(paint, 0, 398, width, 4, profile.trim);
+  }
+
+  function displayRails(paint, width, profile) {
+    mark(paint, 0, 113, width, 3, profile.shadow);
+    mark(paint, 0, 116, width, 2, '#e4e0cf');
+    mark(paint, 0, 358, width, 7, profile.shadow);
+    mark(paint, 0, 358, width, 2, '#ded4bb');
+    mark(paint, 0, 364, width, 1, '#6b6d63');
+    for (const x of profile.divisions) {
+      mark(paint, x - 4, 116, 12, 243, profile.trim);
+      mark(paint, x - 4, 116, 2, 243, '#eae5d07b');
+      mark(paint, x + 6, 118, 2, 239, '#60696383');
+    }
+  }
+
+  function wallStructure(paint, width, profile, family, seed) {
+    if (family === 'pilasters') {
+      mark(paint, 0, 101, width, 5, profile.trim);
+      mark(paint, 0, 106, width, 1, '#e1d7bd96');
+      for (const x of profile.divisions) pilaster(paint, x, 123, 401, profile);
+    }
+    if (family === 'ashlar') lowerAshlar(paint, width, profile, seed);
+    if (family === 'alcove' || family === 'panels') insetWall(paint, width, profile, family);
+    if (family === 'timber') timberWainscot(paint, width, profile);
+    if (family === 'rails') displayRails(paint, width, profile);
+  }
+
+  function backWall(paint, width, profile, seed, family) {
     const {plaster, shadow, trim, divisions, lights, vault} = profile;
     const wallTop = vault ? 53 : 84;
     vertical(paint, 0, wallTop, width, floorY - wallTop, [shadow, plaster, plaster, shadow]);
@@ -191,12 +308,13 @@
     mark(paint, 0, 400, width, 5, '#656459');
     mark(paint, 0, 405, width, 4, '#c9bea5');
     mark(paint, 0, 409, width, 6, '#67635a');
+    wallStructure(paint, width, profile, family, seed);
     if (!vault) galleryLighting(paint, lights, plaster, width);
   }
 
   function room(paint, width, height, id, profile) {
     roomRoof(paint, width, profile.vault);
-    backWall(paint, width, profile, Number(id.slice(4, 6)) * 17);
+    backWall(paint, width, profile, Number(id.slice(4, 6)) * 17, roomStructures[id].wall);
     if (profile.stone) stoneFloor(paint, width, height);
     else plankFloor(paint, width, height);
     for (const x of profile.lights) glow(paint, x * 1.02, 457, 164, 82, '#f4dea126');
@@ -564,5 +682,147 @@
     return true;
   }
 
-  window.ORSAY_MIDDLE_GALLERY_ART = Object.freeze({drawShell, drawDetail});
+  function portalProfile(half, top, curve) {
+    if (!curve) return [[-half, floorY], [-half, top], [half, top], [half, floorY]];
+    const crown = (n, h) => [Math.round(half * n), top + Math.round(curve * h)];
+    return [[-half, floorY], [-half, top + curve], crown(-.88, .55), crown(-.64, .24),
+      crown(-.32, .06), [0, top], crown(.32, .06), crown(.64, .24), crown(.88, .55),
+      [half, top + curve], [half, floorY]];
+  }
+
+  function portalInner(paint, half, top, curve, finish) {
+    paint.save();
+    shape(paint, portalProfile(half, top, curve));
+    paint.clip();
+    vertical(paint, -half, top, half * 2, floorY - top, ['#333d41', finish.inside, '#89928a']);
+    shape(paint, [[-half, top], [-half + 13, top + 19], [-half + 13, floorY - 41], [-half, floorY]],
+      finish.reveal);
+    shape(paint, [[half, top], [half - 12, top + 20], [half - 12, floorY - 41], [half, floorY]],
+      finish.shade);
+    mark(paint, -half + 13, top + 20, 2, floorY - top - 61, '#c7c4b07d');
+    mark(paint, half - 14, top + 20, 2, floorY - top - 61, '#363c3c8a');
+    shape(paint, [[-half + 13, 374], [half - 12, 374], [half, floorY], [-half, floorY]],
+      '#a59177');
+    line(paint, [[-15, 375], [-23, floorY]], 1, '#d4bda067');
+    line(paint, [[12, 375], [21, floorY]], 1, '#5d514546');
+    paint.restore();
+  }
+
+  function wallPortal(paint, style, type) {
+    const finish = doorFinishes[style];
+    const half = type === 'opening' ? 47 : 44;
+    const top = type === 'opening' ? 133 : 135;
+    const arch = style === 'arch' ? 31 : 0;
+    shape(paint, portalProfile(half + 13, top - 13, arch + (arch ? 4 : 0)), '#4b474294');
+    shape(paint, portalProfile(half + 12, top - 12, arch + (arch ? 3 : 0)), finish.body);
+    shape(paint, portalProfile(half + 7, top - 7, arch), finish.shade);
+    shape(paint, portalProfile(half + 4, top - 4, arch), finish.light);
+    portalInner(paint, half, top, arch, finish);
+
+    if (arch) {
+      const crown = polygonIndex => portalProfile(half + 12, top - 12, 34)[polygonIndex];
+      for (const item of [2, 4, 6, 8]) {
+        const [x, y] = crown(item);
+        line(paint, [[x, y], [Math.round(x * .83), y + 9]], 1, '#6f655a');
+      }
+      shape(paint, [[-5, top - 14], [5, top - 14], [4, top - 5], [-4, top - 5]], '#e7d6b9');
+      for (const y of [top + 35, top + 100, top + 166, top + 232]) {
+        mark(paint, -half - 11, y, 7, 1, '#727166');
+        mark(paint, half + 4, y, 7, 1, '#6d685d');
+      }
+    } else if (style === 'stone') {
+      mark(paint, -half - 13, top - 13, half * 2 + 26, 4, finish.light);
+      mark(paint, -half - 10, top - 9, half * 2 + 20, 3, finish.body);
+      mark(paint, -half - 10, top + 8, 4, floorY - top - 10, '#e7dcca91');
+      mark(paint, half + 7, top + 8, 4, floorY - top - 10, '#64635f91');
+    } else if (style === 'timber') {
+      mark(paint, -half - 11, top - 11, half * 2 + 22, 5, '#b88c67');
+      for (const x of [-half - 10, half + 7]) {
+        mark(paint, x, top + 2, 2, floorY - top - 6, '#dfb08592');
+        for (let y = top + 13; y < floorY - 7; y += 36) {
+          mark(paint, x + 3, y, 1, 18, '#5f473c66');
+        }
+      }
+    } else {
+      mark(paint, -half - 6, top - 6, half * 2 + 12, 3, '#bac6bd');
+      mark(paint, -half - 5, top + 4, 2, floorY - top - 8, '#c3cec3');
+      mark(paint, half + 5, top + 4, 2, floorY - top - 8, '#465250');
+    }
+
+    mark(paint, -half - 7, floorY - 2, half * 2 + 14, 3, finish.light);
+    mark(paint, -half - 5, floorY + 1, half * 2 + 10, 3, finish.shade);
+    const end = type === 'opening' ? 463 : 452;
+    const wash = paint.createLinearGradient(0, floorY + 4, 0, end);
+    wash.addColorStop(0, '#cba87962');
+    wash.addColorStop(1, '#0000');
+    shape(paint, [[-half + 2, floorY + 4], [half - 2, floorY + 4], [half + 21, end], [-half - 21, end]], wash);
+  }
+
+  function sideOpening(paint, style) {
+    const finish = doorFinishes[style];
+    vertical(paint, 0, 190, 49, 224, ['#303c3f', finish.inside, '#9d998b']);
+    shape(paint, [[0, 382], [37, 382], [49, floorY], [0, floorY]], '#91816d');
+    shape(paint, [[34, 201], [48, 190], [48, floorY], [34, floorY]], finish.reveal);
+    vertical(paint, 48, 185, 14, 230, [finish.light, finish.body, finish.shade]);
+    mark(paint, 48, 187, 2, 227, finish.light);
+    mark(paint, 59, 187, 3, 227, finish.shade);
+    mark(paint, 45, 183, 20, 6, finish.light);
+    if (style === 'arch' || style === 'stone') {
+      for (const y of [218, 278, 338, 398]) mark(paint, 51, y, 9, 2, '#e3d7c094');
+    } else {
+      mark(paint, 52, 194, 2, 207, finish.light);
+      mark(paint, 56, 194, 1, 207, finish.shade);
+    }
+    mark(paint, 0, floorY, 48, 3, finish.light);
+    shape(paint, [[0, 419], [45, 419], [70, 454], [0, 454]], '#c4a77d32');
+  }
+
+  function floorOpening(paint, style) {
+    const finish = doorFinishes[style];
+    const depth = paint.createLinearGradient(0, 517, 0, 620);
+    depth.addColorStop(0, '#fff0cb18');
+    depth.addColorStop(1, '#4e4e392c');
+    shape(paint, [[-43, 514], [43, 514], [72, 620], [-72, 620]], depth);
+    for (const sign of [-1, 1]) {
+      shape(paint, [[sign * 51, 514], [sign * 43, 514], [sign * 67, 620], [sign * 74, 620]], finish.body);
+      line(paint, [[sign * 44, 515], [sign * 68, 620]], 2, finish.light);
+    }
+    mark(paint, -70, 608, 140, 3, finish.shade);
+    mark(paint, -70, 611, 140, 1, '#d7c0a082');
+  }
+
+  function drawDoor(id, x, type = 'door', span) {
+    const style = roomStructures[id]?.door;
+    if (!style) return false;
+    if (type === 'side-left' || type === 'side-right') {
+      const canvas = layer(`side:${style}`, 72, 276, paint => {
+        paint.translate(0, -180);
+        sideOpening(paint, style);
+      });
+      if (!canvas) return false;
+      if (type === 'side-left') {
+        ctx.drawImage(canvas, 0, 180);
+      } else {
+        ctx.save();
+        ctx.translate(span, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(canvas, 0, 180);
+        ctx.restore();
+      }
+      return true;
+    }
+    const floor = type === 'floor';
+    if (!floor && type !== 'door' && type !== 'opening') return false;
+    const y = floor ? 512 : 115;
+    const canvas = layer(`portal:${style}:${type}`, 152, floor ? 108 : 350, paint => {
+      paint.translate(76, -y);
+      if (floor) floorOpening(paint, style);
+      else wallPortal(paint, style, type);
+    });
+    if (!canvas) return false;
+    ctx.drawImage(canvas, x - 76, y);
+    return true;
+  }
+
+  window.ORSAY_MIDDLE_GALLERY_ART = Object.freeze({drawShell, drawDetail, drawDoor});
 })();
