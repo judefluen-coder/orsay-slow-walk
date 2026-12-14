@@ -95,6 +95,11 @@
     rect(x1,407,width,3,shade(color,.04));rect(x1,410,width,5,shade(color,-.32));
   };
   artworkLight=function(centerX,top){
+    const light=top>110&&ctx.createRadialGradient?.(centerX,top-20,2,centerX,top-20,74);
+    if(light?.addColorStop){
+      light.addColorStop(0,'#fff1b680');light.addColorStop(.5,'#ffde8e2e');light.addColorStop(1,'#ffde8e00');
+      ctx.fillStyle=light;ctx.fillRect(centerX-74,top-94,148,148);
+    }
     if(window.ORSAY_GROUND_GALLERY_ART?.drawArtworkLight(player.zone,centerX,top))return;
     const upper=paintedUpperGallery(centerX),y=top-(upper?47:38),metal=upper?'#424a4e':'#9f8964';
     rect(centerX-6,y-19,12,12,upper?'#3d4549':'#777970');rect(centerX-5,y-19,9,2,upper?'#768084':'#a6a28e');
@@ -288,5 +293,149 @@
     for(const x of [183,365,547])for(let y=153;y<350;y+=51){rect(x+13,y,1,30,'#d7af7b14');rect(x+107,y+13,1,37,'#352a2116')}
     rect(145,393,610,2,'#e1b984');rect(145,400,610,2,'#503b2d');
   };
-  window.ORSAY_ARCHITECTURE_REFINEMENT=Object.freeze({version:'2026-11-17',functions:['quietWoodFloor','groundStoneFloor','floor','wall','artworkLight','galleryDoor','galleryOpening','landmarkDoor','trafficLift','stairEntrance','schematicStairEntrance','fCoreStairEntrance','groundStudyDesk','drawArtNouveauDisplayStudy','drawRoom61Woodwork','drawRoom65Fireplace','drawRoom66Woodwork']});
+  // Draw only into cached shells. Coordinates are in the existing 620px world.
+  // Finish details are illustrative, with no new doors, exhibits or landmarks.
+  function gallerySurface(p,w,family,offset=0,stone=false,dim=false){
+    if(!p.createLinearGradient)return;
+    const box=(x,y,a,b,c)=>{p.fillStyle=c;p.fillRect(Math.round(x),Math.round(y),a,b)};
+    const wash=(y,h,colors)=>{
+      const g=p.createLinearGradient(0,y,0,y+h);
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));
+      box(0,y,w,h,g);
+    };
+    const classic=family==='classical',slate=family==='slate',high=family==='upper';
+    const bay=classic?220:slate?145:high?176:family==='middle'?182:family==='portrait'?220:200;
+    const start=-((offset%bay)+bay)%bay;
+    const paneY=slate?15:high?17:family==='middle'?8:12;
+    const paneH=slate?50:family==='middle'?33:42;
+    // Thick iron mullions, pale panes, leaded upper lights and broken reflections.
+    for(let x=start;x<w;x+=bay){
+      const l=x+9,b=bay-18;
+      box(l-4,paneY-4,b+8,paneH+8,'#202d32');
+      const sky=p.createLinearGradient(0,paneY,0,paneY+paneH);
+      sky.addColorStop(0,dim?'#415058':'#77939e');
+      sky.addColorStop(.65,dim?'#7e8c89':'#d5e5df');
+      sky.addColorStop(1,dim?'#a09e8f':'#fff4cd');
+      box(l,paneY,b,paneH,sky);
+      for(let i=0;i<paneH-4;i+=3){
+        const r=l+18+Math.floor((paneH-i)*.68);
+        box(r,paneY+i,13,3,'#fffef641');box(r+18,paneY+i,4,3,'#ffffff54');
+      }
+      for(let n=1;n<(classic?4:3);n++){
+        const j=l+Math.round(b*n/(classic?4:3));
+        box(j-2,paneY,4,paneH,'#34454a');box(j+2,paneY,1,paneH,'#eaf0e4');
+      }
+      box(l,paneY+9,b,2,'#405355');box(l,paneY+11,b,1,'#f3f7e4aa');
+      box(l,paneY+paneH-3,b,3,'#4e636578');
+      box(x-3,2,6,paneY+paneH+3,'#526064');
+      box(x-3,3,1,paneY+paneH,'#8a9792');
+      for(const y of [7,paneY+paneH-2])box(x-1,y,2,2,'#c4b99b');
+    }
+    const base=paneY+paneH+6;
+    box(0,base,w,3,'#151f23');box(0,base+3,w,2,'#b5b6a9');
+    if(family==='middle'){
+      for(let x=0;x<w;x+=bay){
+        box(x,base+12,bay,6,'#424947');box(x,base+13,bay,1,'#939384');
+        for(let i=0;i<3;i++){
+          const a=x+30+i*58;
+          box(a,base+17,3,9,'#433d35');box(a-4,base+24,12,8,'#373938');
+          box(a-3,base+31,10,3,'#fce6aa');
+        }
+      }
+    }
+    if(classic||family==='portrait'){
+      box(0,base+6,w,11,'#62574a');
+      for(let x=start;x<w;x+=12){
+        box(x,base+6,7,8,'#bfb29a');box(x,base+6,2,7,'#e2d8c4');
+      }
+      box(0,base+17,w,4,'#ece1c5');box(0,base+21,w,3,'#807465');
+    }
+    wash(101,132,['#171b23a3','#24232435','#34221a00']);
+    wash(322,93,['#27182200','#211b2148']);
+    if(family==='realism'||family==='portrait'||classic){
+      const oak=family==='realism';
+      const y=oak?342:376;
+      box(0,y,w,415-y,oak?'#594638':'#756e61');
+      box(0,y,w,3,'#d3ba90');box(0,y+3,w,4,'#41392f');
+      for(let x=start;x<w;x+=96){
+        box(x+5,y+9,85,398-y,oak?'#47352d':'#595549');
+        box(x+7,y+11,82,395-y,oak?'#745944':'#908675');
+        box(x+8,y+11,80,2,'#ffffff29');box(x+7,y+12,2,392-y,'#f1e1bd44');
+      }
+      box(0,408,w,7,'#38332e');box(0,406,w,2,'#c2a578');
+    }
+    // Chevron joints on timber, never on stone circulation surfaces.
+    if(!stone&&(classic||slate||family==='portrait')){
+      const pitch=slate?62:classic?75:56;
+      const first=-((offset%(pitch*2)+pitch*2)%(pitch*2));
+      p.save();p.beginPath();p.rect(0,415,w,205);p.clip();
+      for(let x=first,i=0;x<w;x+=pitch,i++){
+        const dir=i%2?-1:1;
+        for(let y=391,j=0;y<650;y+=16,j++){
+          const tone=Math.abs((x+offset)*31+j*73)%19;
+          const a=y+(dir===1?0:22),b=y+(dir===1?22:0);
+          p.fillStyle=slate?['#433733','#53423a','#503e38','#56473f'][tone%4]:
+            ['#7b604c','#715845','#856952','#866a52','#80604b'][tone%5];
+          p.beginPath();p.moveTo(x,a);p.lineTo(x+pitch,b);p.lineTo(x+pitch,b+17);p.lineTo(x,a+17);p.fill();
+          for(let k=0;k<pitch;k+=3){
+            const v=a+Math.round(dir*22*k/pitch);
+            box(x+k,v,3,1,'#25191355');box(x+k,v+1,3,1,'#ffdea438');
+            if(k>tone&&k<pitch-6)box(x+k,v+5+tone%6,3,1,'#efcc901f');
+          }
+          box(x,a,1,16,'#20181052');
+        }
+      }
+      p.restore();
+    }
+    wash(415,205,['#130f15a6','#1a13142b','#f7c78212','#20171c68']);
+    // Light through the transoms breaks into short reflections on polished boards.
+    if(!dim&&family!=='middle'){
+      const interval=bay*(slate?3:2);
+      const first=-((offset%interval+interval)%interval);
+      for(let x=first;x<w+bay;x+=interval){
+        for(let y=0;y<198;y+=3){
+          const dx=x+Math.floor(y*.44)-32;
+          const alpha=(.025+.135*Math.sin(Math.PI*y/198))*(y%49<4?.23:1);
+          for(let i=0;i<3;i++)box(dx+i*bay*.21,415+y,Math.floor(bay*.19),3,'rgba(255,229,168,'+alpha+')');
+        }
+      }
+      for(let x=first;x<w+bay;x+=interval){
+        const g=p.createLinearGradient(0,56,0,411);
+        g.addColorStop(0,'#fff4ce24');g.addColorStop(1,'#ffebbf00');
+        for(let y=104;y<405;y+=3){
+          const l=x+bay*.9-(y-60)*.43;
+          box(l,y,Math.round(bay*.49),3,g);box(l-22,y,14,3,g);
+        }
+      }
+    }
+  }
+
+  // A glimpse of the far wall and a continuous floor inside the existing opening.
+  function passage(p,x,y,half,base,tone){
+    if(!p.createLinearGradient||half<12)return;
+    const left=x-half,w=2*half,h=base-y;
+    const box=(a,b,c,d,color)=>{p.fillStyle=color;p.fillRect(a,b,c,d)};
+    const g=p.createLinearGradient(0,y,0,base);
+    if(!g?.addColorStop)return;
+    for(const [at,c] of [[0,'#131e25'],[.29,'#344549'],[.7,tone],[.9,'#c2b89f'],[1,'#867c67']])g.addColorStop(at,c);
+    box(left,y,w,h,g);
+    const wall=base-54;
+    const transom=y+Math.round(h*.29);
+    for(let i=0;i<3;i++){
+      const pane=Math.floor((w-20)/3);
+      box(left+10+pane*i,transom-17,pane-2,15,'#899c99');
+      box(left+10+pane*i,transom-9,pane-2,7,'#d4d2ac');
+    }
+    box(left,wall-9,w,2,'#d4c3a2');box(left,wall-7,w,8,'#49433c');
+    for(const [a,b,c] of [[0,7,'#182525a6'],[7,2,'#e1d6b074'],[w-12,3,'#d5c99a85'],[w-9,9,'#1a20226b']])box(left+a,y,b,h-54,c);
+    box(left+9,y+Math.round(h*.29),w-21,3,'#d7d0b475');
+    box(left+9,y+Math.round(h*.29)+3,w-21,5,'#1f2b2c54');
+    for(let j=0;j<54;j+=2){
+      const k=Math.round((54-j)*.24);
+      box(left,wall+j,k,2,'#28282584');box(x+half-k,wall+j,k,2,'#342c2199');
+      box(left+k+3,wall+j,3,2,'#ffdf954a');
+    }
+    box(left,y,3,h,'#11191987');box(x+half-3,y,3,h,'#1018188a');
+  }
+  window.ORSAY_ARCHITECTURE_REFINEMENT=Object.freeze({gallerySurface,passage,version:'2026-11-17',functions:['quietWoodFloor','groundStoneFloor','floor','wall','artworkLight','galleryDoor','galleryOpening','landmarkDoor','trafficLift','stairEntrance','schematicStairEntrance','fCoreStairEntrance','groundStudyDesk','drawArtNouveauDisplayStudy','drawRoom61Woodwork','drawRoom65Fireplace','drawRoom66Woodwork']});
 })();

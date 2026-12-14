@@ -317,6 +317,7 @@
     backWall(paint, width, profile, Number(id.slice(4, 6)) * 17, roomStructures[id].wall);
     if (profile.stone) stoneFloor(paint, width, height);
     else plankFloor(paint, width, height);
+    window.ORSAY_ARCHITECTURE_REFINEMENT?.gallerySurface(paint,width,'middle',0,profile.stone);
     for (const x of profile.lights) glow(paint, x * 1.02, 457, 164, 82, '#f4dea126');
     if (profile.stone) {
       // Separate exhibit platform material from the verified stone circulation strip.
@@ -705,6 +706,7 @@
       '#a59177');
     line(paint, [[-15, 375], [-23, floorY]], 1, '#d4bda067');
     line(paint, [[12, 375], [21, floorY]], 1, '#5d514546');
+    window.ORSAY_ARCHITECTURE_REFINEMENT?.passage(paint,0,top+20,half-13,374,'#839493');
     paint.restore();
   }
 

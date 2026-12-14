@@ -56,3 +56,10 @@ html:not(.review-mode) .app>.gallery-meta{width:var(--walking-width,calc(100% - 
   html:not(.review-mode) .scene-controls .walk-compass{grid-column:1 / -1;grid-row:2}
   html:not(.review-mode) .scene-controls .nearby small{display:none}
 }
+
+/* Keep the museum notes accessible without reserving stage space while walking. */
+.app.walking>.intro,.app.walking>.daily-access,.app.walking>.topline .topline-right{display:none}
+#walkView{margin-left:auto;order:2;border:1px solid #a49c85;background:transparent;color:#34473e;padding:6px 12px;font:inherit;font-size:12px;letter-spacing:.08em;cursor:pointer}
+#walkView:hover,#walkView:focus-visible{background:#35483f;color:#fff9ea}
+.topline:has(#walkView:not([hidden])) .topline-right{margin-left:auto}
+@media(max-width:850px){.topline:has(#walkView:not([hidden])) .topline-right{display:none}}

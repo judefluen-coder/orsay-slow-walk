@@ -42,6 +42,15 @@
     rect(x+3,y+38,43,3,'#a54e41');rect(x+7,y+30,34,1,'#e19b74');
   }
   function saucerCup(x,y){
+    if(!reduceAmbientMotion?.matches){
+      for(let i=0;i<2;i++){
+        const phase=(last/2700+x*.17+i*.5)%1;
+        for(let j=0;j<5;j++){
+          const dx=Math.round(3*Math.sin(phase*7+j*.5+i));
+          rect(x+3+dx,y-2-Math.floor(22*phase)-j*2,2,2,phase<.55?'#fff9df85':phase<.82?'#fff9df48':'#fff9df18');
+        }
+      }
+    }
     rect(x-3,y+6,19,2,'#4e47352e');
     polygon([[x-4,y+5],[x+13,y+5],[x+16,y+7],[x+11,y+9],[x-2,y+9],[x-5,y+7]],'#d8d4bd');
     rect(x-1,y,11,7,'#e8e7d7');rect(x,y,8,1,'#fff9e7');rect(x+1,y+1,6,2,'#66513b');
@@ -85,6 +94,12 @@
       rect(left,y+9,2,18,'#8e9988');
       rect(right-2,y+9,2,18,'#59685c');
       rect(left+6,y+24,right-left-12,1,'#b6b59c');
+      rect(left+2,y+20,right-left-4,7,'#455c50');
+      rect(left+3,y+9,right-left-6,11,'#5e786a');
+      for(let x=left+10;x<right-5;x+=15){
+        rect(x-2,y+14,6,3,'#486054');rect(x,y+12,2,7,'#486054');
+        rect(x,y+15,2,2,'#d6bb85');
+      }
     }
     polygon([[x+7,y+28],[x+w-7,y+28],[x+w,y+36],[x+w-5,y+41],[x+5,y+41],[x,y+36]],'#a3a68e');
     rect(x+5,y+37,w-10,7,'#52665a');rect(x+8,y+37,w-16,2,'#819280');
@@ -350,8 +365,9 @@
   label('CAFÉ DE LA GARE',85,116,21,'#344a4b');label(scene.clientWidth<620?'运营方室内照：梁、卡座、柜台':'运营方室内照参考：浅色钢梁、米色卡座、深绿椅与柜台',scene.clientWidth<620?425:245,260,11,'#304347','sans-serif');
   stairEntrance(130,219,100,184);label('↑ 经示意楼梯返回 0 层中央通道',76,324,12,'#f7e8d0','sans-serif');label(scene.clientWidth<620?'照片未定年 · 布局与入口待核':'照片拍摄日未知；家具数量、布局、入口和楼梯位置均未核',scene.clientWidth<620?540:420,278,11,'#304347','sans-serif');
   visitor(725,305,'#4c5e56','down','host','cafeHostWoman');
-  visitor(260,370,'#475b51','down','host','cafeHostMan');
-  visitor(237,468,'#9a7264','up','guest','cafeGuestWoman');visitor(198,520,'#697887','up','guest','cafeGuestOlder');
+  const serving=!reduceAmbientMotion?.matches&&t%10600>7400;
+  visitor(260,370,'#475b51',serving?'left':'down','host','cafeHostMan');
+  visitor(237,468,'#9a7264',serving?'left':'up','guest','cafeGuestWoman');visitor(198,520,'#697887','up','guest','cafeGuestOlder');
   waitingRope(185,526,96);
   sprite(t);
 };

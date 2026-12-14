@@ -4,7 +4,25 @@
   if(document.documentElement?.classList?.contains('review-mode'))return;
   const stage=document.getElementById('scene'),app=document.querySelector('.app');
   if(!stage||!app||typeof stage.getBoundingClientRect!=='function')return;
-  let pending=false;
+  const toggle=document.getElementById('walkView');
+  let pending=false,chosen=false;
+  function setView(active){
+    chosen=true;
+    app.classList.toggle('walking',active);
+    toggle.textContent=active?'展开馆介':'沉浸漫游';
+    toggle.setAttribute('aria-pressed',String(active));
+    fit();
+  }
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>{
+    setView(!app.classList.contains('walking'));
+    focusWalkingSurface();
+  });
+  // Only compact automatically for keyboard walking. Touch targets stay put.
+  document.addEventListener('keydown',event=>{
+    if(!chosen&&event.defaultPrevented&&movementKeyMap[event.key]&&keys.size&&
+      window.matchMedia('(min-width: 621px) and (pointer: fine)').matches)setView(true);
+  });
   function fit(){
     pending=false;
     const narrow=window.matchMedia('(max-width:620px)').matches;
@@ -17,7 +35,8 @@
     },0);
     const top=stage.getBoundingClientRect().top+window.scrollY;
     // Expanded source notes can scroll normally; a short landscape still retains a usable room.
-    const height=Math.max(viewportHeight<520?180:narrow?290:260,Math.min(620,Math.floor(viewportHeight-top-remaining-6)));
+    const availableHeight=narrow?viewportHeight:(app.clientWidth-32-border)*9/16+border;
+    const height=Math.max(viewportHeight<520?180:narrow?290:260,Math.min(app.classList.contains('walking')?availableHeight:620,Math.floor(viewportHeight-top-remaining-6)));
     const availableWidth=app.clientWidth-(narrow?12:32);
     const width=narrow||viewportHeight<520?availableWidth:Math.min(availableWidth,Math.round((height-border)*16/9+border));
     app.style.setProperty('--walking-height',height+'px');

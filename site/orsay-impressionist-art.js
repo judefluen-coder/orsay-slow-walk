@@ -329,6 +329,7 @@
       slateWall(paint, width, palette.tone || pigment, palette, offset);
       wallJoinery(paint, width, palette);
       smokedOak(paint, width, height, offset);
+      if (palette.kind !== 'clock') window.ORSAY_ARCHITECTURE_REFINEMENT?.gallerySurface(paint,width,'slate',offset);
       if (palette.kind === 'clock') clockFoyer(paint, width);
       if (offset) {
         divider(paint,54,'#6a716b','left');
@@ -364,6 +365,7 @@
         paint.restore();
       }
       smokedOak(paint, span, height, offset);
+      window.ORSAY_ARCHITECTURE_REFINEMENT?.gallerySurface(paint,span,'slate',offset);
       shells.set(key, surface);
     }
     ctx.drawImage(surface, 0, 0);

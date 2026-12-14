@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "845d961b2c38ce46702027966dd31592a986a6c1031395c1334226255e171548",
+  "sourceSha256": "3bef1d935390be842c17301af534894cdaa3b9bde422590aae113d7bb1a977c3",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -47,22 +47,27 @@
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
     "image-thumbnail-manifest.js?v=98a83205cd0db870",
     "orsay-scene-type.js?v=fb50cbbab5209f5c",
-    "orsay-people.js?v=ec8012719cefbeb6",
-    "orsay-campana.js?v=07abd4ca8d3837c0",
-    "orsay-impressionist-art.js?v=a87a2b4d315c5b5c",
+    "orsay-people.js?v=8c37a880a2b352e4",
+    "orsay-campana.js?v=7d1f00c04b978489",
+    "orsay-impressionist-art.js?v=87cd21e815db7336",
     "orsay-sculpture-terrace-art.js?v=d041cdb47da35c90",
     "orsay-fete-hall-art.js?v=3d0ce727d96102c3",
-    "orsay-public-areas-art.js?v=2068f1c7735b582c",
-    "orsay-upper-gallery-art.js?v=026a0ec1560ed736",
-    "orsay-middle-gallery-art.js?v=27868b11094674ef",
-    "orsay-ground-gallery-art.js?v=778d7c45dd8c5c03",
+    "orsay-public-areas-art.js?v=57162d2cf4dd2f02",
+    "orsay-upper-gallery-art.js?v=5ae50242aee3925b",
+    "orsay-middle-gallery-art.js?v=81d120bdfca36275",
+    "orsay-ground-gallery-art.js?v=481b0b54ab5c89d5",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
     "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
-    "orsay-gallery-display.js?v=b81a82e5fa9e3ddd",
-    "orsay-architecture-refinement.js?v=cc0f7bf520af9d65",
-    "orsay-furniture-refinement.js?v=1de93ccb84ac2328",
-    "orsay-continuous-rooms.js?v=8b3eedc34cb437a3",
-    "orsay-viewport.js?v=01b2af80005ec03c"
+    "orsay-gallery-display.js?v=4f5ff1d6ed9f3b49",
+    "orsay-architecture-refinement.js?v=ec980628e5b4ac99",
+    "orsay-furniture-refinement.js?v=6e845f4447001785",
+    "orsay-continuous-rooms.js?v=327afc87d391d916",
+    "orsay-stops.js?v=60ab27e0608ddffe",
+    "orsay-lessons.js?v=37217d5dac622ae9",
+    "orsay-guide.js?v=0db4b834a2842acc",
+    "orsay-palettes.js?v=ed771b2f3400e433",
+    "orsay-studio.js?v=4e15dc2604dd440b",
+    "orsay-viewport.js?v=2eeca846ccbc9a10"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -770,16 +775,18 @@
     "assets/scenes/nave.png",
     "assets/scenes/restaurant.png",
     "orsay-collection.css",
-    "orsay-viewport.css"
+    "orsay-viewport.css",
+    "orsay-visit.css"
   ],
-  "bytes": 98170261,
-  "runtimeFiles": 764,
+  "bytes": 98358499,
+  "runtimeFiles": 770,
   "release": {
     "kind": "public",
     "inputs": [
       "orsay.html",
       "orsay-collection.css",
       "orsay-viewport.css",
+      "orsay-visit.css",
       "orsay-catalog.js",
       "orsay-room28.js",
       "orsay-room29.js",
@@ -839,6 +846,11 @@
       "orsay-architecture-refinement.js",
       "orsay-furniture-refinement.js",
       "orsay-continuous-rooms.js",
+      "orsay-stops.js",
+      "orsay-lessons.js",
+      "orsay-guide.js",
+      "orsay-palettes.js",
+      "orsay-studio.js",
       "orsay-viewport.js",
       "orsay-room28-clock.svg",
       "assets/scenes/campana.png",
@@ -846,8 +858,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "2b2c2f55a8717d5268e1c91a8612ec38cf065df9258b56b0982bd240059fea2f",
+    "sha256": "22aa2f297e24838a5c64f1ddba34aa50774b09ede58559ae1e373cdbf09a195f",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "2b2c2f55a8717d52"
+    "cacheKey": "22aa2f297e24838a"
   }
 }

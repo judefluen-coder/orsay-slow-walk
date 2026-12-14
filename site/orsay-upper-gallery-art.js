@@ -210,12 +210,14 @@
     const jamb = trim === masonry ? 13 : trim === oak ? 16 : 9;
     const inside = trim === gunmetal ? 12 : 17;
     const depth = base - top;
+    // The opening below retains its original jamb width.
     box(paint,left-jamb-5,top-14,width+jamb*2+11,depth+18,'#2c34334a');
     vertical(paint,left,top,width,depth,[[0,trim.deep],[.35,trim.hall],[.8,trim.deep],[1,trim.floor]]);
     shape(paint,[[left,top],[right,top],[right-inside,top+19],[left+inside,top+19]],trim.dark);
     shape(paint,[[left,top],[left+inside,top+19],[left+inside,base-15],[left,base]],trim.hall);
     shape(paint,[[right,top],[right-inside,top+19],[right-inside,base-15],[right,base]],trim.deep);
     box(paint,left+inside,top+19,width-inside*2,2,trim.rim+'38');
+    window.ORSAY_ARCHITECTURE_REFINEMENT?.passage(paint,x,top+21,width/2-inside,base-20,'#877963');
     shape(paint,[[left+inside,base-20],[right-inside,base-20],[right,base],[left,base]],trim.floor);
     for (const j of [left-jamb,right]) {
       box(paint,j,top,jamb,depth,trim.face);
@@ -310,6 +312,7 @@
       plaster(paint, width, profile);
       displayAccents(paint, width, profile);
       boardFloor(paint, width, height, profile.wood, profile.pools, profile.beam, subdued);
+      window.ORSAY_ARCHITECTURE_REFINEMENT?.gallerySurface(paint,width,'upper',0,false,subdued);
     });
   }
 

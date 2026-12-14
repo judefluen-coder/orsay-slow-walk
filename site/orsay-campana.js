@@ -81,6 +81,14 @@
     rect(left - 4, top - 5, 94, wallEnd - top + 4, '#675944');
     rect(left + 1, top, 84, wallEnd - top, '#252e2b');
     rect(left + 11, top + 13, 64, wallEnd - top - 13, opening);
+    const terrace=window.ORSAY_PUBLIC_AREAS_ART?.terraceView('terrace5',SIDE_W,H);
+    if(terrace&&scenicImageNearby(terraceX-43,86)){
+      const shift=Math.round(Math.max(-1,Math.min(1,(terraceX-player.x)/270))*62);
+      ctx.drawImage(terrace,380+shift,0,185,415,left+11,239,64,129);
+      rect(left+11,239,64,129,'#53615728');
+      rect(left+11,239,4,129,'#20302f64');
+      rect(left+72,239,3,129,'#20302f50');
+    }
     rect(left + 11, 365, 64, 3, '#9dada1');
     rect(left + 11, 368, 64, 47, '#a79a7e');
     polygon([[left + 11, 368], [left + 26, 368], [left + 21, 415], [left + 11, 415]], '#776b56');
@@ -176,6 +184,10 @@
     p(4, -8, 5, 2, '#f6ebcb');
     p(9, -7, 3, 1, '#c6c5b1');
     p(10, -6, 2, 2, '#aaa99b');
+    if(!reduceAmbientMotion?.matches)for(let i=0;i<2;i++){
+      const f=(t/2600+x*.03+i*.5)%1;
+      for(let j=0;j<5;j++)p(5+Math.round(Math.sin(f*8+j*.6)*2),-10-Math.round(18*f)-j*2,2,2,f<.48?'#fff8dc8a':f<.78?'#fff8dc54':'#fff8dc1a');
+    }
   }
 
   const tables = [
@@ -186,12 +198,16 @@
 
   function drawForeground(t, playerY, drawPlayer) {
     if (!scenery) return false;
-    const visitorTurned = t % 7900 >= 5700;
+    if(reduceAmbientMotion?.matches)t=0;
+    const walk=t%15900;
+    const pace=walk<3800?walk:walk<8500?3800:Math.max(0,12300-walk);
+    const moving=walk<3800||(walk>=8500&&walk<12300);
+    const face=moving?(walk<3800?'right':'left'):(walk<8500?'up':'down');
     const layers = [
       {
-        feet: 477,
+        feet: 447 + 16 * studyScale * .96,
         paint: () => pixelVisitor(
-          2667, 447, visitorTurned ? 'down' : 'right', 0, '#85594e', 1.84, 'visitor', 'galleryWoman'
+          2658+Math.round(pace/27), 447, face, moving?'walk':0, '#85594e', studyScale * .96, 'visitor', 'galleryWoman'
         )
       },
       ...tables.map(table => ({feet: table.y + 40 * table.scale, paint: () => cafeTable(table, t)})),

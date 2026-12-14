@@ -201,6 +201,19 @@
     shape(ctx,[[x+45,top+11],[x+32,top+24],[x+32,horizon],[x+45,horizon]],'#4c524d');
     fill(ctx,x-32,338,64,3,'#b2a890');
     shade(ctx,x-32,341,64,horizon-341,[[0,'#827963'],[1,'#a59b82']]);
+    // Sample the destination's actual finish, never an invented work or another opening.
+    const portal=groundOppositePortals.find(p=>p.x===x)||groundSeinePortals.find(p=>p.x===x);
+    if(portal&&scenicImageNearby(x-58,116)){
+      const layer=window.ORSAY_GROUND_GALLERY_ART?.shellLayer('room'+portal.number,SIDE_W,H);
+      if(layer){
+        const shift=Math.round(Math.max(-1,Math.min(1,(x-player.x)/240))*50);
+        ctx.drawImage(layer,265+shift,0,144,415,x-32,152,64,189);
+        ctx.drawImage(layer,265+shift,415,144,205,x-32,341,64,70);
+        shade(ctx,x-32,152,64,259,[[0,'#16211fc9'],[.18,'#16211f38'],[.82,'#16211f0c'],[1,'#16211f98']],true);
+        shade(ctx,x-32,152,64,259,[[0,'#141e2090'],[.52,'#242b300d'],[1,'#2e251c4b']]);
+        shape(ctx,[[x-29,341],[x+6,341],[x+29,409],[x-17,409]],'#ffebb92d');
+      }
+    }
     fill(ctx,x-57,top,114,3,'#f4ead6');fill(ctx,x-53,top+4,106,2,'#baae9b');
     fill(ctx,x-55,horizon-4,110,6,'#bdb6a2');fill(ctx,x-53,horizon+1,106,2,'#e1d1b6');
     shape(ctx,[[x-30,horizon+4],[x+30,horizon+4],[x+55,452],[x-55,452]],'#d0b78e45');
@@ -253,6 +266,9 @@
       shape(p,[[x+1,421],[x+5,421],[x+47,489],[x+42,489]],'#4655484e');
     }
     fill(p,0,419,w,4,'#8a826a');
+  }
+  function terraceView(id,w,h){
+    return surface(id,w,h,p=>terraceScene(p,id,w,h));
   }
   function drawTerrace(id,w,h) {
     return drawCached(id,w,h,p=>terraceScene(p,id,w,h));
@@ -307,6 +323,6 @@
     rect(x+width+18,buttonY+16,3,4,'#556561');
   }
   window.ORSAY_PUBLIC_AREAS_ART=Object.freeze({
-    drawShell, drawReceptionDesk, drawNaveDoor, drawTerrace, drawStairShell, drawLift
+    drawShell, drawReceptionDesk, drawNaveDoor, terraceView, drawTerrace, drawStairShell, drawLift
   });
 })();

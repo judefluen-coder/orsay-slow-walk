@@ -267,27 +267,33 @@
       .replace(/(?:Demo )?示意楼梯/g,'楼梯').replace(/示意入口|图示开口|图示位置|示意门/g,'入口')
       .replace(/ · (?:位置示意|数字图像台|非现场设施)/g,'').replace(/；<\//g,'</').replace(/（\s*）|\(\s*\)/g,'');
   }
+  let lastOverride='';
   setRoomUI=function(){
+    const entry=nearby(false);
+    const target=entry?resolveInteraction():null;
+    const work=target?.work||(!target&&entry?.work);
+    const override=work&&!stairWalk&&!liftRide&&!cachinBendWalk
+      ?work.id+':'+(target?'view':entry.place.facing):'';
+    if(override!==lastOverride){lastNearby='';lastOverride=override;}
     const result=originalRoomUI();
     const hint=$('nearby');
     const visitorTitles={'0-8a':'8a 厅','0-8b':'8b 厅','0-temp-i':'临时展区 I','0-temp-ii':'临时展区 II','2-55':'55 · 战争主题','2-57':'57 · J’AI VU','2-60':'60 · J’AI VU','2-69a':'69a 厅','2-69b':'69b 厅','5-42':'42 厅'};
     const title=visitorTitles[currentAtlasZoneId()];if(title)$('roomName').textContent=title;
-    if(hint){
-      hint.innerHTML=cleanHint(hint.innerHTML);
-      if(/待核|未核|推定|未配准|候选/.test(hint.innerHTML))hint.innerHTML='<small>'+escape($('roomName').textContent)+'</small><strong>沿展墙慢慢走，靠近作品后按 E 观赏。</strong>';
+    let html=hint?.innerHTML||'';
+    if(hint&&!override){
+      html=cleanHint(html);
+      if(/待核|未核|推定|未配准|候选/.test(html))html='<small>'+escape($('roomName').textContent)+'</small><strong>沿展墙慢慢走，靠近作品后按 E 观赏。</strong>';
       if(!liftFloors.includes(player.zone)&&!/^core[CD]/.test(player.zone)&&!stairWalk&&!liftRide){
         const heading=String($('roomName').textContent||'奥赛').split('；')[0].replace(/（[^）]*(?:待核|示意|推定)[^）]*）/g,'');
-        hint.innerHTML=hint.innerHTML.replace(/<small>[\s\S]*?<\/small>/,`<small>${escape(heading)}</small>`);
+        html=html.replace(/<small>[\s\S]*?<\/small>/,`<small>${escape(heading)}</small>`);
       }
     }
-    const entry=nearby(false);
-    if(entry&&!stairWalk&&!liftRide&&!cachinBendWalk){
-      const facing=entry.place.facing===player.facing;
-      hint.innerHTML=`<small>${escape(entry.work.artist)} · ${escape(entry.work.year)}</small><strong>${facing?'按 E 观赏':'向'+direction[entry.place.facing]+'转身，观赏'}《${escape(entry.work.title)}》</strong>`;
+    if(override){
+      const action=target?'按 E 观赏':'向'+direction[entry.place.facing]+'转身，观赏';
+      html=`<small>${[work.artist,work.year].filter(Boolean).map(escape).join(' · ')}</small><strong>${action}《${escape(work.title)}》</strong>`;
     }
-    if(touchControls?.matches&&hint?.innerHTML.includes('按 E')){
-      hint.innerHTML=hint.innerHTML.replace(/按 E\s*观赏/g,'点「观赏」').replace(/按 E\s*/g,'点「观赏」');
-    }
+    if(touchControls?.matches)html=html.replace(/按 E\s*观赏/g,'点「观赏」').replace(/按 E\s*/g,'点「观赏」');
+    if(hint&&hint.innerHTML!==html)hint.innerHTML=html;
     // Curatorial provenance remains in work details / the collection's evidence
     // disclosure. Main walking UI only carries visitor-facing viewing guidance.
     if(typeof holzerRouteCue==='function')for(const id of ['holzerRouteText','holzerRouteMobileText']){

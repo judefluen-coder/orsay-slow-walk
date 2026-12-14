@@ -300,7 +300,7 @@
     }
   }
 
-  function drawShell(zone, width, height, sections = []) {
+  function shellLayer(zone, width, height, sections = []) {
     const design = scenes[zone];
     if (!design || (zone === 'tempI' && !sections.length)) return false;
     const palette = palettes[design.style];
@@ -316,10 +316,17 @@
       heading(paint, width, palette, design, offset);
       plaster(paint, width, palette, design, offset);
       parquet(paint, width, height, palette, design, offset);
+      window.ORSAY_ARCHITECTURE_REFINEMENT?.gallerySurface(paint,width,design.style,offset,design.paving,design.style==='research');
       if (zone === 'tempI') cassattPartitions(paint, width, sections, palette);
       if (layers.size >= surfaceLimit) layers.delete(layers.keys().next().value);
       layers.set(key, layer);
     }
+    return layer;
+  }
+
+  function drawShell(zone,width,height,sections){
+    const layer=shellLayer(zone,width,height,sections);
+    if(!layer)return false;
     ctx.drawImage(layer, 0, 0);
     return true;
   }
@@ -328,7 +335,12 @@
     if (!scenes[zone]) return false;
     box(ctx, x - 2, top - 49, 4, 22, '#54564f');
     box(ctx, x - 1, top - 48, 2, 17, '#969286');
-    box(ctx, x - 16, top - 29, 32, 5, '#373d39');
+    box(ctx, x - 7, top - 50, 14, 6, '#595047');
+    box(ctx, x - 6, top - 50, 12, 2, '#c5a472');
+    box(ctx, x - 3, top - 34, 6, 6, '#8d754e');
+    box(ctx, x - 22, top - 29, 44, 7, '#493f34');
+    box(ctx, x - 21, top - 27, 42, 4, '#b39161');
+    box(ctx, x - 18, top - 23, 36, 3, '#ffe9aa');
     box(ctx, x - 13, top - 30, 26, 2, '#69706a');
     box(ctx, x - 13, top - 25, 26, 2, '#e0c79a');
     box(ctx, x - 10, top - 23, 20, 1, '#f9ebc8');
@@ -400,6 +412,7 @@
     box(ctx, x - half + 4, top + 5, 3, wallFoot - top - 5, palette.highlight);
     box(ctx, x + half - 8, top + 5, 3, wallFoot - top - 5, palette.shade);
     drawDoorTrim(x, top, half, design.door, palette);
+    window.ORSAY_ARCHITECTURE_REFINEMENT?.passage(ctx,x,top+25,inside,wallFoot-3,'#949784');
     box(ctx, x - half, wallFoot - 3, half * 2, 6, palette.dado);
     box(ctx, x - inside, wallFoot + 1, inside * 2, 2, palette.highlight);
     shape(ctx, [[x - inside,wallFoot + 3],[x + inside,wallFoot + 3],[x + lip,threshold],[x - lip,threshold]], '#cfb89856');
@@ -466,5 +479,5 @@
     return true;
   }
 
-  window.ORSAY_GROUND_GALLERY_ART = Object.freeze({drawShell, drawDoor, drawSidePassage, drawFloorPassage, drawArtworkLight, drawForeground});
+  window.ORSAY_GROUND_GALLERY_ART = Object.freeze({shellLayer, drawShell, drawDoor, drawSidePassage, drawFloorPassage, drawArtworkLight, drawForeground});
 })();

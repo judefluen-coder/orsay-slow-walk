@@ -99,6 +99,15 @@
       const labelLayer=stage.querySelector(':scope > .scene-labels')?.cloneNode(true);
       if(labelLayer){labelLayer.removeAttribute('id');styles(labelLayer,{left:`${-item.left}px`,top:'0',transform:'none',clipPath:'none'});}
       entry.pane.replaceChildren(raster,photoLayer,...(labelLayer?[labelLayer]:[]));
+      // Moving figures need only a narrow strip. Keep the architecture and images cached.
+      if(window.ORSAY_PEOPLE?.hasAudience?.(item.zone)){
+        const strip=document.createElement('canvas');
+        strip.width=width;strip.height=144;
+        styles(strip,{position:'absolute',left:'0',top:'376px',width:width+'px',height:'144px',transform:'none'});
+        entry.audience=strip.getContext('2d');
+        entry.audience.translate(-item.left,-376);
+        entry.pane.insertBefore(strip,photoLayer);
+      }
       entry.images=dependencies;entry.imageState=imageState(dependencies);entry.signature=signature;
       cache.set(item.zone,entry);
       if(entry.pane.parentNode!==host)host.appendChild(entry.pane);
@@ -123,9 +132,14 @@
       if(item.zone===player.zone)continue;
       // Refresh a cached room when a new part approaches the viewport, on a
       // resize, or as one of its requested images finishes loading/falls back.
-      const signature=`${stage.clientWidth}:${stage.clientHeight}:${document.getElementById('floorName')?.textContent}:${Math.floor((view.globalCamera-item.offset)/padding)}`;
+      let signature=`${stage.clientWidth}:${stage.clientHeight}:${document.getElementById('floorName')?.textContent}:${Math.floor((view.globalCamera-item.offset)/padding)}`;
+      if(item.zone==='west28')signature+=`:${Math.floor(Date.now()/60000)}`;
       let entry=cache.get(item.zone);
       if(!entry||entry.signature!==signature||entry.imageState!==imageState(entry.images))entry=capture(item,time,signature);
+      if(entry.audience){
+        entry.audience.clearRect(item.left,376,item.right-item.left,144);
+        window.ORSAY_PEOPLE.audience(item.zone,time,entry.audience,view.globalX-item.offset);
+      }
       entry.pane.hidden=false;
       styles(entry.pane,{left:`${(view.center+item.offset+item.left-view.globalCamera)*view.scale}px`,transform:`scale(${view.scale})`});
     }
