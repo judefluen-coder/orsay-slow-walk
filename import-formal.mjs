@@ -60,6 +60,24 @@ function bundle(first,last,name){
 bundle('orsay-catalog','orsay-evidence','orsay-works.js');
 bundle('orsay-scene-type','orsay-ground-gallery-art','orsay-scenes.js');
 bundle('orsay-collection-ui','orsay-ambience','orsay-visit.js');
+// Serve the large walk runtime as a cacheable file. The entry can paint its
+// own status before any of the museum's external files have arrived.
+const runtime=html.match(/<script>\s*(const orsayStorageKey=key=>key;)([\s\S]*?)<\/script>/);
+assert(runtime,'expected one public walking script');
+new vm.Script(runtime[2],{filename:'orsay-walk.js'});
+bundles.set('orsay-walk.js',Buffer.from(runtime[2]));
+html=html.replace(runtime[0],'<script src="orsay-walk.js"></script>');
+const dependencies=[];
+html=html.replace(/<link rel="stylesheet" href="[^"]+">|<script src="[^"]+"><\/script>/g,tag=>{
+  dependencies.push(tag);
+  return '';
+});
+assert.equal(dependencies.filter(tag=>tag.startsWith('<script')).length,6);
+const opening=fs.readFileSync(path.join(root,'opening.html'),'utf8');
+html=html.replace(/<link rel="preload" as="image" href="assets\/plates\/museum.webp" fetchpriority="high">/,'')
+  .replace('<body>',()=>'<body>\n'+opening)
+  .replace('</body>',()=>'<template id="walkFiles">\n'+dependencies.join('\n')+
+    '\n</template>\n<script>'+runtime[1]+'\nopenOrsay(document.getElementById("walkFiles").content);</script>\n</body>');
 const linked=[];
 transformReferences(html,(reference,key)=>{if(key==='v')linked.push(localFile(reference));return reference;});
 const cacheScope={window:{}};

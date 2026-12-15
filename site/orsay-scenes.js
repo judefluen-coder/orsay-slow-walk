@@ -357,15 +357,22 @@
   // fallback until the specific sheets it needs are available, then repaint it.
   const loads=new Map(),invalid=new WeakSet();
   let revision=0;
-  function request(name,priority='auto'){
-    if(!loads.has(name)){
+  // Keep the same promise until the retry finishes so cached fallback
+  // canvases are invalidated as soon as the real background is available.
+  async function loadPlate(name,priority){
+    for(let attempt=0;attempt<3;attempt++){
+      if(attempt)await new Promise(resolve=>setTimeout(resolve,350*attempt));
+      if(attempt&&location.protocol!=='file:'&&navigator.onLine===false)await new Promise(resolve=>window.addEventListener('online',resolve,{once:true}));
       const img=new Image();
       img.decoding='async';img.fetchPriority=priority;
-      img.src='assets/plates/'+name+'.webp';
-      loads.set(name,img.decode().then(()=>{
-        images[name]=img;revision++;
-      },()=>{failures.push(name)}));
+      img.src='assets/plates/'+name+'.webp'+(attempt?'?retry='+attempt:'');
+      try{await img.decode()}catch{continue}
+      images[name]=img;revision++;return;
     }
+    failures.push(name);
+  }
+  function request(name,priority='auto'){
+    if(!loads.has(name))loads.set(name,loadPlate(name,priority));
     return loads.get(name);
   }
   const warmAll=()=>Promise.all(['halls','more','salons','station','passage','seats','doors','museum'].map(name=>request(name)));

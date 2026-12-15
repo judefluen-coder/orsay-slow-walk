@@ -1,0 +1,116 @@
+<style>
+#arrival{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:20px;background:#fcf7e8;color:#173caa;text-align:center}
+#arrival~.app{visibility:hidden}
+#arrival section{width:min(310px,90vw);margin:auto;padding:20px 0}
+#arrival svg{width:110px;display:block;margin:0 auto 21px}
+#arrival h1{font:900 35px/1 Arial,sans-serif;letter-spacing:-2px;margin:0}
+#arrival small{display:block;font:600 14px/2 'Songti SC',serif;letter-spacing:.16em}
+#arrival progress{display:block;width:100%;height:4px;border:0;margin:26px 0 14px;appearance:none;background:#dedbcf;accent-color:#193eb3}
+#arrival progress::-webkit-progress-bar{background:#dedbcf}
+#arrival progress::-webkit-progress-value{background:#193eb3}
+#arrival p{margin:0;font:14px/1.7 system-ui}
+#arrival button{border:1px solid currentColor;color:inherit;background:none;font:inherit;min-height:44px;padding:6px 22px;margin-top:16px}
+#arrival button[hidden]{display:none}
+#arrival .hand{transform-origin:60px 60px;animation:arrivalHand 12s linear infinite}
+@keyframes arrivalHand{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#arrival .hand{animation:none}}
+</style>
+<div id="arrival">
+<section>
+<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle cx="60" cy="60" r="52" fill="#ffcf53" stroke="currentColor" stroke-width="5"/>
+<circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="2.51 20.005" transform="rotate(-1.67 60 60)"/>
+<path d="M60 60 38 47" stroke="currentColor" stroke-linecap="round" stroke-width="6"/>
+<path class="hand" d="M60 66V25" stroke="currentColor" stroke-linecap="round" stroke-width="4"/>
+<circle cx="60" cy="60" r="5" fill="currentColor"/>
+</svg>
+<h1>ORSAY</h1><small>奥赛，慢慢逛</small>
+<progress value="0" max="1" aria-label="展厅加载进度"></progress>
+<p role="status">正在打开展厅…</p>
+<button type="button" hidden>重新加载</button>
+<noscript>请在启用 JavaScript 的浏览器中打开。</noscript>
+</section>
+</div>
+<script>
+(()=>{
+  const panel=document.getElementById('arrival'),status=panel.querySelector('p');
+  const meter=panel.querySelector('progress'),retry=panel.querySelector('button');
+  const message=text=>{status.textContent=text};
+  let timer,fatal=false;
+  retry.onclick=()=>location.reload();
+  function watch(){
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      message(navigator.onLine===false?'网络已断开，请联网后重试。':'加载时间较长，可以继续等候或重新加载。');
+      retry.hidden=false;
+    },15000);
+  }
+  watch();
+  // Never re-execute a partially initialised script in the same document.
+  function failed(){
+    clearTimeout(timer);fatal=true;
+    message('展厅未能启动，请重新加载。');retry.hidden=false;
+  }
+  function scriptError(e){if(e.target===window)failed()}
+  window.addEventListener('error',scriptError);
+  function load(node){
+    const script=node.tagName==='SCRIPT',url=node.getAttribute(script?'src':'href');
+    return new Promise(resolve=>{
+      let attempt=0;
+      function start(){
+        const el=document.createElement(script?'script':'link');
+        const src=attempt?url+'&retry='+attempt:url;
+        if(script)el.src=src;
+        else{el.rel='stylesheet';el.href=src}
+        el.onload=()=>{
+          meter.value++;
+          if(!fatal&&retry.hidden)message('正在打开展厅　'+meter.value+' / '+meter.max);
+          resolve();
+        };
+        el.onerror=()=>{
+          el.remove();
+          if(fatal)return;
+          if(++attempt<=2&&navigator.onLine!==false){
+            message('连接不太稳定，正在重试…');
+            setTimeout(start,attempt*900);
+            return;
+          }
+          clearTimeout(timer);
+          message(navigator.onLine===false?'网络已断开，联网后继续加载。':'部分内容未能下载，请检查网络后重试。');
+          retry.hidden=false;retry.textContent='继续加载';
+          function resume(){
+            window.removeEventListener('online',resume);
+            retry.hidden=true;retry.textContent='重新加载';retry.onclick=()=>location.reload();
+            message('正在继续加载…');watch();start();
+          }
+          retry.onclick=resume;
+          window.addEventListener('online',resume);
+        };
+        document.head.appendChild(el);
+      }
+      start();
+    });
+  }
+  window.openOrsay=async files=>{
+    const styles=[...files.querySelectorAll('link')],scripts=[...files.querySelectorAll('script')];
+    meter.max=styles.length+scripts.length;
+    // Download in parallel, execute in dependency order. Never start the scene
+    // with a missing catalogue, or register its controls twice after a retry.
+    for(const node of [...scripts,...styles]){
+      const hint=document.createElement('link');
+      hint.rel='preload';hint.as=node.tagName==='SCRIPT'?'script':'style';hint.href=node.getAttribute('src')||node.getAttribute('href');
+      document.head.appendChild(hint);
+    }
+    for(const node of [...styles,...scripts]){
+      if(fatal)return;
+      await load(node);
+    }
+    if(fatal||!window.ORSAY_GUIDE||!window.ORSAY_TIME)return failed();
+    requestAnimationFrame(()=>{
+      if(fatal)return;
+      clearTimeout(timer);window.removeEventListener('error',scriptError);
+      panel.remove();delete window.openOrsay;
+    });
+  };
+})();
+</script>
