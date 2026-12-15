@@ -294,6 +294,8 @@
     }
     if(touchControls?.matches)html=html.replace(/按 E\s*观赏/g,'点「观赏」').replace(/按 E\s*/g,'点「观赏」');
     if(hint&&hint.innerHTML!==html)hint.innerHTML=html;
+    // The formal walking view already displays this heading above the stage.
+    if(hint)hint.classList.toggle('repeats-room',html.startsWith('<small>'+escape($('roomName').textContent)+'</small>'));
     // Curatorial provenance remains in work details / the collection's evidence
     // disclosure. Main walking UI only carries visitor-facing viewing guidance.
     if(typeof holzerRouteCue==='function')for(const id of ['holzerRouteText','holzerRouteMobileText']){

@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "3bef1d935390be842c17301af534894cdaa3b9bde422590aae113d7bb1a977c3",
+  "sourceSha256": "4876febc95ebc50b709c0585d8fac8485e7ff7b3691e3b157d19169b6d4589d0",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -58,7 +58,7 @@
     "orsay-ground-gallery-art.js?v=481b0b54ab5c89d5",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
     "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
-    "orsay-gallery-display.js?v=4f5ff1d6ed9f3b49",
+    "orsay-gallery-display.js?v=bdaef4c9421f0d43",
     "orsay-architecture-refinement.js?v=ec980628e5b4ac99",
     "orsay-furniture-refinement.js?v=6e845f4447001785",
     "orsay-continuous-rooms.js?v=327afc87d391d916",
@@ -67,7 +67,7 @@
     "orsay-guide.js?v=0db4b834a2842acc",
     "orsay-palettes.js?v=ed771b2f3400e433",
     "orsay-studio.js?v=4e15dc2604dd440b",
-    "orsay-viewport.js?v=2eeca846ccbc9a10"
+    "orsay-viewport.js?v=6ebece8084199137"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -778,7 +778,7 @@
     "orsay-viewport.css",
     "orsay-visit.css"
   ],
-  "bytes": 98358499,
+  "bytes": 98377931,
   "runtimeFiles": 770,
   "release": {
     "kind": "public",
@@ -858,8 +858,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "22aa2f297e24838a5c64f1ddba34aa50774b09ede58559ae1e373cdbf09a195f",
+    "sha256": "bf2e27aa6afe564ab6eb2e0ead43c529b0650b21e41fa79192b62d1ac52a13e9",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "22aa2f297e24838a"
+    "cacheKey": "bf2e27aa6afe564a"
   }
 }
