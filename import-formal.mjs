@@ -41,6 +41,25 @@ assert.equal(html.split(reviewMode).length,2,'review integration must match the 
 html=html.replace(reviewMode,'const orsayStorageKey=key=>key;');
 html=transformReferences(html,(reference,key)=>withParameter(reference,key,null));
 assert(!/ORSAY_REVIEW_MODE|orsay-review-(?:bridge|version)|orsay-review\.css/.test(html));
+// Keep data and painters editable separately, but avoid dozens of blocking
+// requests in an exported walk. Preserve source ordering at both inline-script boundaries.
+const bundles=new Map();
+function bundle(first,last,name){
+  const begin=html.indexOf('<script src="'+first+'.js">');
+  const endTag='<script src="'+last+'.js"></script>';
+  const end=html.indexOf(endTag,begin);
+  assert(begin>=0&&end>=begin);
+  const group=html.slice(begin,end+endTag.length);
+  const pattern=/<script src="([\w.-]+\.js)"><\/script>/g;
+  assert(!group.replace(pattern,'').trim(),'Only ordered external scripts can be bundled');
+  const content=[...group.matchAll(pattern)].map(([,id])=>'// '+id+'\n'+fs.readFileSync(path.join(source,localFile(id)),'utf8')).join('\n;\n');
+  new vm.Script(content,{filename:name});
+  bundles.set(name,Buffer.from(content));
+  html=html.replace(group,'<script src="'+name+'"></script>');
+}
+bundle('orsay-catalog','orsay-evidence','orsay-works.js');
+bundle('orsay-scene-type','orsay-ground-gallery-art','orsay-scenes.js');
+bundle('orsay-collection-ui','orsay-ambience','orsay-visit.js');
 const linked=[];
 transformReferences(html,(reference,key)=>{if(key==='v')linked.push(localFile(reference));return reference;});
 const cacheScope={window:{}};
@@ -54,13 +73,14 @@ const thumbnails=unique(thumbnailEntries.map(([,preview])=>preview)).sort();
 assert(thumbnails.every(file=>/^assets\/image-thumbnails\/[a-f0-9]{24}\.webp$/.test(file)),'Thumbnail paths must refer to generated previews');
 assert(linked.includes('image-thumbnail-manifest.js'),'The museum must load its thumbnail manifest');
 // review-additions contains actual artwork records; it is not the review tool.
-const extraAssets=unique(['orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
+const plates=['halls','more','salons','station','passage','seats','doors','museum'].map(id=>'assets/plates/'+id+'.webp');
+const extraAssets=unique([...plates,'orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
 const inputs=unique(['orsay.html',...linked,...extraAssets]);
 const runtimeFiles=unique(['index.html',...inputs,...images,...thumbnails]);
 assert(!runtimeFiles.some(file=>reviewFiles.includes(file)),'Review tools must not enter the public package');
 const contents=new Map([['orsay.html',Buffer.from(html)]]);
 for(const file of runtimeFiles.filter(file=>!['index.html','orsay.html'].includes(file))){
-  const bytes=fs.readFileSync(path.join(source,localFile(file)));
+  const bytes=bundles.get(file)??fs.readFileSync(path.join(source,localFile(file)));
   assert(bytes.length,'Empty runtime asset: '+file);
   contents.set(file,bytes);
 }

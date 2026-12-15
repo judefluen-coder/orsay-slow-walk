@@ -1,0 +1,58 @@
+/* The cobalt railway poster, carried through to the foldouts. */
+:root{--cobalt:#163bb8;--paper2:#f8f6e7;--sun:#ffcf36;--night:#142852}
+#openAmbience{display:grid;place-items:center;width:36px;height:38px;flex:none;color:inherit;background:transparent;border:0;cursor:pointer}
+#openAmbience:hover{background:var(--sun);color:var(--night);border-radius:50%}
+.review-mode #openAmbience{display:none}
+#scene[data-light=dusk] #world,#scene[data-light=dusk] #continuousRooms{filter:sepia(.28) saturate(1.25) brightness(.92)}
+#scene[data-light=cloud] #world,#scene[data-light=cloud] #continuousRooms{filter:saturate(.68) brightness(.92)}
+#scene:is([data-light=dusk],[data-light=cloud]):after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(155deg,#ffbe5542,transparent 57%,#33164526)}
+#scene[data-light=cloud]:after{background:linear-gradient(170deg,#8ba6e331,transparent 55%,#0e295029)}
+#ambience,#paintingGuide,.shade:is(#mapShade,#atlasShade,#journalShade,#collectionShade) :is(.atlas,.journal,.museum-map,.collection-sheet){
+  border:0;border-top:5px solid var(--cobalt);background:var(--paper2);color:var(--night);box-shadow:0 20px 72px #09153955;
+  scrollbar-color:#4763ae #edead8;scrollbar-width:thin
+}
+#ambience{padding:28px;width:min(380px,92vw)}
+#ambience form{float:right}
+#ambience button,#ambience select{padding:8px 12px;color:var(--cobalt);background:none;border:1px solid #163bb877;cursor:pointer}
+#ambience h2,#guideTitle,#atlasTitle,#journalTitle,#collectionTitle{font:700 clamp(21px,2.2vw,32px)/1.32 "Songti SC","STSong",serif;color:var(--cobalt);margin:6px 0 14px}
+#ambience p{font-size:12px;line-height:1.6;margin:14px 0 0}
+#ambience label{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #163bb83b}
+#ambience :is(select,input){width:68%;accent-color:var(--cobalt)}
+#ambience #muteAmbience{width:100%;margin-top:10px;background:var(--cobalt);color:white}
+#ambience #muteAmbience[aria-pressed=true]{color:var(--night);background:var(--sun)}
+#ambience::backdrop,#paintingGuide::backdrop,.shade.open{background:#0a19399c;backdrop-filter:blur(5px)}
+#mapShade .museum-map-header,#collectionShade .collection-room-number,#paintingGuide header{background:var(--cobalt);color:var(--paper2);border:0}
+#paintingGuide header{margin-bottom:14px}
+#paintingGuide header :is(small,h2),#mapShade :is(h2,#walkCount,.map-eyebrow){color:var(--paper2)}
+#paintingGuide header small,#mapShade .map-eyebrow{color:var(--sun)}
+#paintingGuide header h2{margin:4px 0 0}
+#paintingGuide :is(#guideClose,#paintingQuery),#mapShade .map-close{border-color:currentColor}
+#paintingGuide #guideTours button{color:var(--night);border:0;border-bottom:1px solid #163bb83d;background:none}
+#paintingGuide #guideTours button:is(:hover,[aria-pressed=true]),#paintingGuide .guideRow:enabled:hover{background:var(--sun);color:var(--night)}
+#paintingGuide :is(.guideRow em,#guideTours small,.guideRow b),#journalShade .eyebrow,#atlasShade .eyebrow,#collectionShade .collection-heading small{color:var(--cobalt)}
+#paintingGuide footer,#collectionShade .collection-intro{background:#eeecd9;color:var(--night)}
+#mapShade :is(.map-floor-number,#mapBeginWalk),#atlasShade [aria-selected=true],#viewerShade #listen{background:var(--cobalt);color:white;border-color:var(--cobalt)}
+#mapShade #mapViewport,#mapShade .map-figure{background-color:var(--paper2)}
+#viewerShade .art-panel{background:#101b30;color:#faf7e8}
+#viewerShade .reader{background:var(--paper2);color:var(--night);border-left:0}
+#viewerShade :is(#viewerEyebrow,.reader h3,.reader h4),#viewerShade #studioTabs button:not([aria-pressed=true]){color:var(--cobalt)}
+#viewerShade .reader .viewer-close{color:var(--night);background:var(--sun);border:0}
+#viewerShade .reader a{color:#173b9e}
+:is(.shade,dialog,.app) :focus-visible{outline:3px solid #bd6724;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  .shade.open>:is(.atlas,.journal,.viewer,.museum-map,.collection-sheet),dialog[open]{animation:unfold .2s ease-out}
+  #world,#continuousRooms{transition:filter .45s}
+  @keyframes unfold{from{opacity:0;translate:0 6px}to{opacity:1;translate:0}}
+}
+@media(max-width:500px){
+  .app .room-rail #openAmbience{width:28px}
+  .app .room-rail .museum-info summary{white-space:nowrap}
+  #paintingGuide header{padding:13px 14px}
+  #paintingGuide #guideTitle{font-size:19px}
+}
+
+#viewerShade #readerPanel{--page:var(--paper2);--ink:var(--night);--quiet:#425271;--hair:#203da336}
+#viewerShade #studioTabs button[aria-pressed=true]{color:var(--cobalt);border-bottom:3px solid var(--cobalt);background:transparent}
+#viewerShade #viewerTitle{color:var(--paper2)}
+#viewerShade #readerPanel :is(#workQuestion,#deepGuide h3){color:var(--night)}
+#viewerShade #readerPanel #closeViewer{background:var(--sun);color:var(--night)}
