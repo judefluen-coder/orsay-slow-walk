@@ -353,11 +353,32 @@
   sheet('station',[['overlook',453],['nave',430],['terrace',398],['campana',398]]);
   sheet('passage',[['red',433],['atrium',454],['clock',394],['river',400]]);
   sheet('museum',[['stone',419],['glass',418],['grey',399],['green',399]]);
-  const ready=Promise.all(['halls','more','salons','station','passage','seats','doors','museum'].map(name=>{
-    const img=new Image();
-    img.src='assets/plates/'+name+'.webp';
-    return img.decode().then(()=>{images[name]=img},()=>{failures.push(name)});
-  }));
+  // The entrance can be walked before any bitmap is decoded. Cache a vector
+  // fallback until the specific sheets it needs are available, then repaint it.
+  const loads=new Map(),invalid=new WeakSet();
+  let revision=0;
+  function request(name,priority='auto'){
+    if(!loads.has(name)){
+      const img=new Image();
+      img.decoding='async';img.fetchPriority=priority;
+      img.src='assets/plates/'+name+'.webp';
+      loads.set(name,img.decode().then(()=>{
+        images[name]=img;revision++;
+      },()=>{failures.push(name)}));
+    }
+    return loads.get(name);
+  }
+  const warmAll=()=>Promise.all(['halls','more','salons','station','passage','seats','doors','museum'].map(name=>request(name)));
+  request('museum','high');
+  function sheetsFor(id,type){
+    const names=new Set(['museum',cells[type].name]);
+    const mix=sections[id];
+    if(mix)for(const i of [0,2])names.add(cells[mix[i]].name);
+    if(id==='main'||/^west(29|30|31|32|33)?$/.test(id))names.add('halls');
+    if(id==='seine1')names.add('passage');
+    if(id==='stair:f-core')names.add('passage');
+    return [...names];
+  }
   const rooms={};
   function group(type,ids){for(const id of ids.split(' '))rooms[id]=type}
   group('orders','room1 room3 room10a room14 room18 room55 room59');
@@ -416,8 +437,122 @@
   };
   function piece(p,type,x,w,y,h,start=0,span=762,floor=false,crown=false){
     const {name,left,top,horizon}=cells[type];
+    if(!images[name]){request(name);return}
     p.drawImage(images[name],left+start,top+(floor?horizon:0),span,
       floor?506-horizon:crown?Math.round(horizon*.255):horizon,x,y,w,h);
+  }
+  // The stone screen below the station arches has a projecting cap and
+  // square supports. Suspension points and spacing are drawn to game scale.
+  function naveScreen(p,x,w){
+    const line=(u,v,a,b,c)=>{p.fillStyle=c;p.fillRect(u,v,a,b)};
+    line(x,153,w,6,'#e5d2ad');line(x,159,w,12,'#725b49');
+    line(x,163,w,5,'#4d4033');line(x,170,w,3,'#ecdcc3');
+    for(let i=0;i<21;i++){
+      const u=x+(i+.5)*w/21;
+      line(u-9,160,19,20,'#7b635263');line(u-9,157,16,17,'#aa8d6b');
+      line(u-10,157,14,14,'#dcc5a0');line(u-10,157,3,13,'#f1dfbb');
+    }
+    for(let i=0;i<3;i++){
+      const u=Math.round(x+(i+.5)*w/3);
+      line(u,0,2,110,'#2d3434');line(u-4,104,10,6,'#5b503a');
+      const glow=p.createRadialGradient(u,125,4,u,125,58);
+      glow.addColorStop(0,'#ffefbb99');glow.addColorStop(1,'#ffe9a500');
+      line(u-58,67,116,116,glow);
+      for(let y=-15;y<=15;y+=2){
+        const dx=Math.round(Math.sqrt(250-y*y));
+        line(u-dx,125+y,dx*2,2,y<6?'#fffae6':'#ead9b2');
+        line(u-dx,125+y,3,2,'#d1c9af');
+      }
+      line(u-3,140,7,3,'#65513f');
+    }
+  }
+  function soffit(p,x,w){
+    const edge=x+w*.19;
+    p.fillStyle='#454448';p.fillRect(x,0,w,94);
+    p.fillStyle='#25282c';p.fillRect(x,0,w,13);
+    for(let j=0;j<10;j++){
+      const y=5+j*8,overhang=28-j*3;
+      p.fillStyle='#938f84';p.fillRect(edge-overhang,y,w*.62+2*overhang,7);
+      p.fillStyle='#fff6dd';p.fillRect(edge-overhang,y,w*.62+2*overhang,4);
+    }
+    for(const u of [x+44,x+w-48,edge+w*.31]){
+      p.fillStyle='#2a2927';p.fillRect(u,0,6,94);
+      p.fillStyle='#585654';p.fillRect(u,0,2,87);
+    }
+  }
+  // Profiles are artistic variations. No opening, window or cabinet in this
+  // trim layer is a navigation target. Keep the hanging plane unobstructed.
+  function trim(p,id,x,w){
+    const line=(u,y,a,h,c)=>{p.fillStyle=c;p.fillRect(x+u,y,a,h)};
+    if(id==='entrance'){
+      // Reception retains the tall glazing above a deep stone sill.
+      line(0,150,w,17,'#5d5649');line(0,151,w,5,'#f6e2bd');line(0,159,w,3,'#ceaa75');
+      for(let j=0;j<3;j++){
+        const u=(j+.5)*w/3;
+        line(u-5,36,10,13,'#48443b');line(u-1,42,2,142,'#3f403a');
+        const lamp=p.createRadialGradient(x+u,202,8,x+u,202,82);
+        lamp.addColorStop(0,'#fff4abc7');lamp.addColorStop(1,'#ffc65900');
+        line(u-82,120,164,164,lamp);
+        for(let y=-17;y<=17;y+=2){
+          const r=Math.round(Math.sqrt(308-y*y));
+          line(u-r,201+y,r*2,2,y<8?'#fff9de':'#efd297');
+        }
+        line(u-10,180,20,5,'#514431');line(u-7,177,14,3,'#a58451');line(u-4,218,8,4,'#634f38');
+      }
+      for(const u of [76,w-90]){
+        line(u,162,22,250,'#927852');line(u+1,163,17,247,'#ecd8b7');line(u+4,168,5,235,'#fff0cd');
+        for(const y of [165,176,395,403])line(u-5,y,32,6,'#ae936d');
+      }
+      line(0,380,w,31,'#886e4b4a');line(0,380,w,4,'#fff4c4ab');
+    }
+    if(id==='room5'||id==='room12'){
+      // Stained oak wainscot and narrow brass fillet.
+      line(0,334,w,80,'#432e20');line(0,337,w,4,'#b48a5c');
+      for(let u=4;u<w;u+=82){
+        line(u,344,79,61,'#855435');line(u+3,347,73,55,'#4f3022');
+        line(u+6,350,67,49,'#693d28');line(u+7,398,66,2,'#bd8751');
+      }
+      line(0,407,w,2,'#c09c62');
+    }
+    if(['room14','room1','room3'].includes(id)){
+      // The cornice projects over the wall, leaving the paintings in light.
+      const shadow=p.createLinearGradient(0,69,0,127);
+      shadow.addColorStop(0,'#351a1280');shadow.addColorStop(1,'#5d241300');
+      line(0,69,w,58,shadow);line(0,62,w,8,'#a5784c');line(0,65,w,3,'#efd59d');
+      for(let u=0;u<w;u+=23){
+        line(u,70,13,11,'#6b4429');line(u,70,10,8,'#d8b480');line(u,70,4,7,'#f1d8a8');
+      }
+    }
+    if(['west29','west30','west31','west33','west'].includes(id)){
+      const left=w*.105;
+      for(const [u,sign] of [[0,1],[w,-1]]){
+        p.beginPath();p.moveTo(x+u,0);p.lineTo(x+u+sign*left,0);
+        p.lineTo(x+u+sign*left*1.44,87);p.lineTo(x+u,87);p.fillStyle='#32383a';p.fill();
+        for(let y=4;y<86;y+=6)line(sign===1?0:w-left*.92,y,left*.92,2,'#525357');
+      }
+      for(let j=0;j<4;j++){
+        const u=(j+.5)*w/4;
+        line(u-1,71,3,26,'#1d2427');line(u-6,95,14,9,'#23292d');line(u-3,104,8,3,'#fff5ce');
+        const wash=p.createLinearGradient(0,106,0,316);
+        wash.addColorStop(0,'#ffedbb32');wash.addColorStop(1,'#ffffc400');
+        p.beginPath();p.moveTo(x+u-4,107);p.lineTo(x+u+4,107);
+        p.lineTo(x+u+93,316);p.lineTo(x+u-93,316);p.fillStyle=wash;p.fill();
+      }
+    }
+    if(id==='main'){
+      for(let u=64;u<w;u+=224){
+        line(u,0,5,93,'#203748');line(u+1,0,1,94,'#dbe6cf');
+        line(u-15,76,34,6,'#182b36');line(u-12,81,29,4,'#fff9d9');
+      }
+      line(0,88,w,5,'#203646');line(0,93,w,2,'#91acbb');
+    }
+    if(['terrace1870','terrace1880','rodin'].includes(id)){
+      line(0,347,w,9,'#20272b');line(0,346,w,3,'#deb579');line(0,356,w,2,'#ae864f');
+      for(let u=10;u<w;u+=114){
+        line(u,334,8,80,'#292e31');line(u,332,9,5,'#dfb873');line(u+1,339,2,71,'#ac884d');
+        line(u-3,405,14,9,'#463e36');
+      }
+    }
   }
   function bay(p,id,type,x,w,horizon=415){
     const [start,span]=bays[id]||[0,762],mix=sections[id];
@@ -426,6 +561,7 @@
       p.drawImage(images.museum,3,200,762,219,x,155,w,horizon-155);
     }else piece(p,type,x,w,0,horizon,start,span);
     if(mix)piece(p,mix[0],x,w,0,mix[1],0,762,false,true);
+    if(id==='nave')naveScreen(p,x,w);
     if(id==='wing'){
       // An enclosed painting gallery at the turn, distinct from a glazed bridge.
       p.drawImage(images.museum,771,4,762,170,x,0,w,114);
@@ -455,6 +591,7 @@
       // Replace the full old skylight, including its lower frame.
       p.drawImage(images.halls,3+start,512+160,span,220,x,87,w,horizon-87);
       p.drawImage(images.museum,3,515,762,61,x,0,w,87);
+      if(id==='west32')soffit(p,x,w);
       p.fillStyle='#221f21';p.fillRect(x,86,w,4);
       for(let i=0;i<5;i++){
         const u=x+(i+.5)*w/5;
@@ -462,7 +599,9 @@
         p.fillStyle='#fff9d6';p.fillRect(u-3,98,6,2);
       }
     }
-    const floor=type==='red'?'glass':mix?.[2]||type;
+    if(horizon===415)trim(p,id,x,w);
+    // The 43/44 boundary changes wall colour on uninterrupted parquet.
+    const floor=id==='room44'?'grey':type==='red'?'glass':mix?.[2]||type;
     piece(p,floor,x,w,horizon,620-horizon,0,762,true);
     if(['stone','glass','red'].includes(type)){
       // Clerestory light breaks at the window mullions. Keep paving matte.
@@ -479,9 +618,24 @@
       p.restore();
     }
   }
+  function available(id){
+    const type=rooms[id];
+    if(!type)return false;
+    const missing=sheetsFor(id,type).filter(name=>!images[name]);
+    for(const name of missing)request(name);
+    return !missing.length;
+  }
   function backdrop(p,w,id){
     const type=rooms[id]||(id.startsWith('stair:')?'atrium':null);
-    if(!type||!['halls','more','salons','station','passage','museum'].every(k=>images[k]))return false;
+    if(!type)return false;
+    const missing=sheetsFor(id,type).filter(name=>!images[name]);
+    if(missing.length){
+      const target=p.canvas;
+      Promise.all(missing.map(name=>request(name))).then(()=>{
+        if(target&&missing.every(name=>images[name]))invalid.add(target);
+      });
+      return false;
+    }
     const plane=document.createElement('canvas');
     plane.width=Math.round(w/1.6);plane.height=388;
     const b=plane.getContext('2d');b.scale(plane.width/w,plane.height/620);
@@ -520,7 +674,7 @@
         b.fillStyle='#655241';b.fillRect(x-2,401,11,14);
       }
     }
-    if(/^room[1-6]$/.test(id)||/^west/.test(id)||id==='main'||id==='core5'){
+    if(window.ORSAY_CONTINUOUS_ROOMS?.layouts?.some(g=>g.some(item=>item.zone===id))||/^west/.test(id)||id==='main'||id==='core5'){
       // Only the upper part of a cut wall has a jamb. The floor stays open.
       for(const x of [54,w-62]){
         b.fillStyle='#271e1aaa';b.fillRect(x,0,8,414);
@@ -579,7 +733,7 @@
     return destinations.get(key);
   }
   function portal(p,x,width=116,top=120){
-    if(!images.museum||!images.doors||!images.halls||!images.station||!images.passage||!images.salons||!images.more)return false;
+
     // A single long canvas can contain two atlas sections. Use the port's side of the boundary.
     const from=player.zone==='groundAisle'?(x<600?'0-aisle':'0-sculpture'):
       player.zone==='wing'?(x<=CACHIN_BEND_X?'5-cachin-entry':'5-cachin'):
@@ -588,7 +742,10 @@
     if(!dest)return false; // keep the original reveal at unverified or ambiguous apertures
     const type=rooms[sceneFor(dest)],here=rooms[sceneFor(from)];
     if(!type)return false;
+    const asset=cells[type].name;
+    if(!images[asset]){if(scenicImageNearby(x-80,160))request(asset,'low');return false}
     if(window.ORSAY_THRESHOLDS?.portal(p,x,width,top,here,type,piece,dest))return true;
+    if(!images.doors){request('doors','low');return false}
     const trim=here==='iris'?2:['oak','amber','library'].includes(here)?1:['slate','cobalt','atrium','red','river'].includes(here)?3:0;
     const [sx,sy,sw,sh]=[[10,109,376,832],[397,78,369,852],[776,75,370,867],[1152,98,378,838]][trim];
     const base=415,h=base-top,half=Math.round(width*.39),head=top+Math.round(h*.16),line=base-Math.round(h*.22);
@@ -608,14 +765,22 @@
   const seats={settee:[7,160,503,250,61],oak:[529,233,475,171,43],stone:[1035,194,494,212,46],
     drawers:[9,659,495,290,60],chair:[631,541,255,431,85],bistro:[1030,620,487,345,78]};
   function furniture(p,x,w=52,kind){
-    if(!images.seats||!seats[kind])return false;
+    if(!seats[kind])return false;
+    if(!images.seats){request('seats');return false}
     const [sx,sy,sw,sh,h]=seats[kind];
     p.save();p.imageSmoothingEnabled=false;
-    p.fillStyle='#24182355';p.fillRect(x-4,446,w+10,7);p.fillRect(x+5,444,w-10,5);
+    const shade=p.createLinearGradient(x,443,x,460);
+    shade.addColorStop(0,'#281a195e');shade.addColorStop(1,'#291c1b00');
+    p.fillStyle=shade;p.beginPath();p.moveTo(x,443);p.lineTo(x+w,443);
+    p.lineTo(x+w+12,460);p.lineTo(x-6,460);p.fill();
+    for(const u of [x+w*.1,x+w*.9]){
+      p.fillStyle='#291d1d68';p.fillRect(Math.round(u)-5,448,12,4);
+    }
     p.drawImage(images.seats,sx,sy,sw,sh,x,451-h,w,h);p.restore();return true;
   }
   function screen(p,id,x,y,w,h){
-    if(!images.halls||y>=406||w<45||!['wing','lille1','lille2','seine1','seine2','tower2','tower5','groundAisle'].includes(id))return;
+    if(y>=406||w<45||!['wing','lille1','lille2','seine1','seine2','tower2','tower5','groundAisle'].includes(id))return;
+    if(!images.halls){request('halls');return}
     const start=x-16,top=y-21,span=w+32,foot=Math.min(421,y+h+53);
     p.save();
     p.fillStyle='#1e191f46';p.fillRect(start+6,top+5,span,foot-top);
@@ -630,22 +795,30 @@
   }
   function cutaway(p,id,l,r){
     const type=rooms[sceneFor(id)];
-    if(!type||failures.length||!images.halls)return false;
+    if(!type)return false;
     const material=['cobalt','slate','library','oak','amber'].includes(type)?type:'oak';
     const tile=cells[material],span=r-l;
+    if(!images[tile.name]){request(tile.name);return false}
     p.save();p.fillStyle='#251b1c57';p.fillRect(l-4,493,span+8,127);
     for(let u=l;u<r;u+=360){
       const len=Math.min(r-u,360);
       p.drawImage(images[tile.name],tile.left+130,tile.top+178,len,120,u,500,len,120);
     }
-    p.fillStyle='#15192555';p.fillRect(l,501,span,119);
+    const liner=p.createLinearGradient(l,502,l,616);
+    liner.addColorStop(0,'#130e1bd6');liner.addColorStop(.25,'#33241966');liner.addColorStop(.92,'#13171d78');
+    p.fillStyle=liner;p.fillRect(l,501,span,119);
+    for(let u=l+28;u<r-46;u+=128){
+      p.fillStyle='#ffebbd18';p.beginPath();p.moveTo(u,510);p.lineTo(u+18,510);
+      p.lineTo(u-4,594);p.lineTo(u-13,594);p.fill();
+      p.fillStyle='#ffda974d';p.fillRect(u-15,511,42,2);
+    }
     for(const [y,h,color] of [[500,11,'#36291e'],[500,3,'#d6b277'],[505,3,'#906943'],[610,10,'#33261d'],[612,2,'#aa8455']]){
       p.fillStyle=color;p.fillRect(l,y,span,h);
     }
     for(const x of [l,r-5]){p.fillStyle='#66503b';p.fillRect(x,503,5,114);p.fillStyle='#e4c18a';p.fillRect(x+1,504,1,108)}
     p.restore();return true;
   }
-  window.ORSAY_RECAST=Object.freeze({backdrop,portal,screen,cutaway,ready,failures,furniture,rooms,sceneFor,beyond,
+  window.ORSAY_RECAST=Object.freeze({backdrop,portal,screen,cutaway,available,warmAll,get revision(){return revision},stale:canvas=>invalid.has(canvas),failures,furniture,rooms,sceneFor,beyond,
     bend:()=>window.ORSAY_THRESHOLDS?.bend(ctx,images.museum),
     foreStair:x=>window.ORSAY_THRESHOLDS?.foreStair(ctx,x),
     lift:(...args)=>window.ORSAY_THRESHOLDS?.lift(ctx,...args),
@@ -1069,6 +1242,9 @@
   visitors.forEach(([zone,from,name,coat,hat,scarf],i)=>{
     profiles['guest'+i]={...profiles[from],name,coat,hat,scarf,camera:i%4===2};
   });
+  profiles.railLady={...profiles.ochre,name:'旅行者',skirt:true,hat:'#a87345',longCoat:true,scarf:'#eed8ae'};
+  profiles.railMan={...profiles.galleryMan,name:'乘客',hat:'#443735',longCoat:true};
+  profiles.beret={...profiles.sage,name:'红帽速写生',hat:'#b53226',coat:'#385682',scarf:'#ffd05d',bag:'backpack'};
   for(const profile of Object.values(profiles))Object.freeze(profile);
   Object.freeze(profiles);
 
@@ -1387,10 +1563,11 @@
       const facing=velocity?(velocity<0?'left':'right'):talking?(i?'left':'right'):'up';
       const x=Math.round(at(local)+i*44+aside.side*aside.amount*39);
       const camera=profiles[lead]?.camera&&!i&&!velocity&&wait>800&&wait<2250;
-      const retreat=!velocity&&!talking&&!i?Math.round(8*smooth(wait/700)*smooth((period-elapsed)/710)):0;
+      const retreat=i?0:Math.round(13*smooth(wait/700)*smooth((2550-wait)/710));
+      const stepping=retreat>0&&retreat<13;
       const y=Math.max(minY,Math.round(459-6*aside.amount+i*3)+retreat);
-      draw({x,y,scale:guestScale(),appearance:i?partner:lead,facing,
-        step:velocity?'walk':0,bow:Math.round(2*reading),
+      draw({x,y,scale:guestScale(),appearance:i?partner:lead,facing:stepping&&wait<700?'down':facing,
+        step:velocity?'walk':stepping?{phase:retreat/36}:0,bow:Math.round(2*reading),
         gesture:!velocity&&talking&&!i&&wait<3830},paint,pigmentShade);
       if(camera){
         for(const d of [-1,1]){
@@ -1460,7 +1637,49 @@
       paint(x+5,y-9,26,3,'#745639');paint(x+6,y-11,24,2,'#dec796');
       paint(x+13,y-18,9,7,'#fff0cf');paint(x+22,y-17,3,4,'#e8d8b4');
       paint(x+14,y-18,7,2,'#76462c');
+      for(let n=0;n<3;n++){
+        const age=(t/1450+n/3)%1;
+        paint(x+17+Math.sin(age*6)*3,y-20-age*19,2,4,age<.5?'#fff7e7a0':'#fff7e74d');
+      }
     }
+  }
+  // One visitor follows an entire connected gallery, pausing in front of
+  // exhibits. Both sides project the same point, including the stride phase.
+  const tours=new WeakMap();
+  function promenade(group,zone,stamp,viewerX,pixel,still){
+    if(!tours.has(group)){
+      const stops=group.filter(a=>a.zone!=='core5').map(a=>{
+        const focus={room43:505,room44:505,room45:505,west28:210,west29:299,west32:512,main:470};
+        return a.offset+(focus[a.zone]||Math.round(a.width*.51));
+      });
+      const journey=stops.concat(stops.slice(1,-1).reverse());
+      let duration=0;
+      const legs=journey.map((start,i)=>{
+        const end=journey[(i+1)%journey.length],look=3600+(i%3)*1250;
+        const leg={start,end,look,at:duration,walk:Math.abs(end-start)*17};
+        duration+=look+leg.walk;
+        return leg;
+      });
+      tours.set(group,{duration,legs});
+    }
+    const {duration,legs}=tours.get(group);
+    const phase=(stamp+group[0].zone.length*903)%duration;
+    const leg=legs.find(a=>phase<a.at+a.look+a.walk);
+    if(!leg)return;
+    const elapsed=phase-leg.at,walking=elapsed>=leg.look;
+    const globalX=Math.round(leg.start+(leg.end-leg.start)*clamp((elapsed-leg.look)/leg.walk));
+    const item=group.find(a=>a.zone===zone),x=globalX-item.offset;
+    if(x<item.left-35||x>item.right+35)return;
+    const distance=Math.round(22*smooth(elapsed/700)*smooth((leg.look-elapsed)/690));
+    const pass=still?0:Math.round(12*smooth((95-Math.abs(x-viewerX))/60));
+    const approaching=elapsed<700,leaving=!walking&&elapsed>leg.look-690;
+    const map=leg.look>4800&&elapsed>2200&&elapsed<leg.look-740;
+    const facing=walking?(leg.end>leg.start?'right':'left'):leaving||map?'down':'up';
+    draw({x:globalX,y:483-distance-pass,scale:guestScale(),
+      appearance:group[0].zone==='core5'?'guest1':group[0].zone==='room3'?'guest4':'guest12',
+      facing,step:walking?'walk':approaching||leaving?{phase:distance/36}:0,
+      leaflet:map,bow:map||elapsed>1000&&elapsed<1650?2:0},
+      (a,...args)=>pixel(a-item.offset,...args),pigmentShade);
   }
   function audience(zone,time,paint,viewerX=player.x,viewerY=415+(player.y-281)*205/339){
     const still=!!reduceAmbientMotion?.matches;
@@ -1470,23 +1689,16 @@
     };
     // Both halves of a shared passage use the same phase and stride origin.
     const group=window.ORSAY_CONTINUOUS_ROOMS?.layouts?.find(g=>g.some(item=>item.zone===zone));
-    if(group){
-      const from=group.find(a=>a.zone==='west31')||group[0];
-      const to=group.find(a=>a.zone==='west33')||group[2];
-      const start=from.offset+from.width-210,end=to.offset+180;
-      const duration=(end-start)*18,period=duration+3900,t=stamp%(period*2);
-      const returning=t>=period,moving=t%period<duration;
-      const globalX=Math.round(start+(end-start)*(returning?1-clamp((t-period)/duration):clamp(t/duration)));
-      const item=group.find(a=>a.zone===zone),x=globalX-item.offset;
-      if(x>item.left-35&&x<item.right+35){
-        const y=485-Math.round(12*smooth((95-Math.abs(x-viewerX))/60));
-        draw({x:globalX,y,scale:guestScale(),appearance:from.zone==='west31'?'guest1':from.zone==='room3'?'guest4':'guest12',
-          facing:moving?(returning?'left':'right'):'up',step:moving?'walk':0},
-          (a,...args)=>pixel(a-item.offset,...args),pigmentShade);
-      }
-    }
+    const night=document.getElementById('scene')?.dataset?.light==='night';
+    if(group)promenade(group,zone,stamp,viewerX,pixel,still);
+    if(night&&!['groundCafe','museumRestaurant','main'].includes(zone))return;
+    window.ORSAY_LIFE?.encounter(zone,stamp,pixel,viewerX,still);
     if(zone==='groundAisle')tourGroup(stamp,pixel,1610);
-    if(zone==='main')tourGroup(stamp+3100,pixel,1970);
+    if(zone==='main'){
+      service(stamp+1700,pixel,2520,2930);
+      if(night)return;
+      tourGroup(stamp+3100,pixel,1970);
+    }
     if(zone==='room11'||zone==='room13'||zone==='room67'||zone==='room71')sketcher(stamp,pixel,398);
     if(zone==='west')sketcher(stamp,pixel,302);
     if(zone==='museumRestaurant')service(stamp,pixel,220,669);
@@ -1496,7 +1708,7 @@
     const minY=zone==='room68'||zone==='room63'?464:449;
     for(const track of walks[zone]||[])galleryWalk(track,stamp,pixel,viewerX,viewerY,still,minY);
   }
-  window.ORSAY_PEOPLE=Object.freeze({profiles,draw,audience,hasAudience:zone=>['west28','west','room11','room13','room67','room71','museumRestaurant','groundCafe'].includes(zone)||!!walks[zone]});
+  window.ORSAY_PEOPLE=Object.freeze({profiles,draw,audience,hasAudience:zone=>['west28','west','room11','room13','room67','room71','museumRestaurant','groundCafe'].includes(zone)||!!walks[zone]||!!window.ORSAY_CONTINUOUS_ROOMS?.layouts?.some(g=>g.some(item=>item.zone===zone))});
 })();
 
 ;
@@ -1515,27 +1727,36 @@
 
   function prepareScenery() {
     if (scenery) return true;
-    if (!image) {
-      image=window.ORSAY_ATELIER?.plate(backgroundSource);
-      if(!image){image=new Image();image.src=backgroundSource}
-    }
-    if (!image.complete || image.naturalHeight <= paintedWallEnd) return false;
-
     const floorHeight = H - wallEnd;
-    scenery = document.createElement('canvas');
-    scenery.width = W - ROOM37_END;
-    scenery.height = H;
-    const paint = scenery.getContext('2d');
-    paint.imageSmoothingEnabled = false;
-    paint.drawImage(
-      image, 0, 0, image.naturalWidth, paintedWallEnd, 0, 0, scenery.width, wallEnd
-    );
-    paint.drawImage(
-      image, 0, paintedWallEnd, image.naturalWidth, image.naturalHeight - paintedWallEnd,
-      0, wallEnd, scenery.width, floorHeight
-    );
+    if(window.ORSAY_RECAST){
+      if(!window.ORSAY_RECAST.available('campana'))return false;
+      const surface=document.createElement('canvas');
+      surface.width=W - ROOM37_END;surface.height=H;
+      if(!window.ORSAY_RECAST.backdrop(surface.getContext('2d'),surface.width,'campana'))return false;
+      scenery=surface;
+    }else{
+      if (!image) {
+        image=window.ORSAY_ATELIER?.plate(backgroundSource);
+        if(!image){image=new Image();image.src=backgroundSource}
+      }
+      if (!image.complete || image.naturalHeight <= paintedWallEnd) return false;
 
-    window.ORSAY_ATELIER?.finish(paint,scenery.width,'campana');
+
+      scenery = document.createElement('canvas');
+      scenery.width = W - ROOM37_END;
+      scenery.height = H;
+      const paint = scenery.getContext('2d');
+      paint.imageSmoothingEnabled = false;
+      paint.drawImage(
+        image, 0, 0, image.naturalWidth, paintedWallEnd, 0, 0, scenery.width, wallEnd
+      );
+      paint.drawImage(
+        image, 0, paintedWallEnd, image.naturalWidth, image.naturalHeight - paintedWallEnd,
+        0, wallEnd, scenery.width, floorHeight
+      );
+
+      window.ORSAY_ATELIER?.finish(paint,scenery.width,'campana');
+    }
     // At the open join the café floorboards catch light into the end of room 37.
     floorJoin = document.createElement('canvas');
     floorJoin.width = joinWidth;
@@ -2054,7 +2275,7 @@
     if (!palette) return false;
     const key = `${zone}:${width}:${height}:${pigment}:${offset}`;
     let surface = shells.get(key);
-    if (!surface) {
+    if (!surface || window.ORSAY_RECAST?.stale(surface)) {
       const layer = makeSurface(width, height);
       if (!layer) return false;
       ({surface} = layer);
@@ -2080,7 +2301,7 @@
     const span = Math.min(width, campanaStart);
     const key = `main:${span}:${height}:${roomStart}:${roomEnd}:${pigment}:${blue}:${offset}`;
     let surface = shells.get(key);
-    if (!surface) {
+    if (!surface || window.ORSAY_RECAST?.stale(surface)) {
       const layer = makeSurface(span, height);
       if (!layer) return false;
       ({surface} = layer);
@@ -2331,7 +2552,7 @@
   }
 
   function drawShell({width, height}) {
-    if (!plate || plate.width !== width || plate.height !== height) {
+    if (!plate || window.ORSAY_RECAST?.stale(plate) || plate.width !== width || plate.height !== height) {
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -2383,23 +2604,31 @@
 
   function prepare() {
     if (plate) return true;
-    if (!image) {
-      image=window.ORSAY_ATELIER?.plate('assets/scenes/salle-des-fetes.png');
-      if(!image){image=new Image();image.src='assets/scenes/salle-des-fetes.png'}
-    }
-    if (!image.complete || image.naturalHeight <= paintedWallEnd) return false;
+    if(window.ORSAY_RECAST){
+      if(!window.ORSAY_RECAST.available('feteHall'))return false;
+      const surface=document.createElement('canvas');
+      surface.width=SIDE_W;surface.height=H;
+      if(!window.ORSAY_RECAST.backdrop(surface.getContext('2d'),surface.width,'feteHall'))return false;
+      plate=surface;
+    }else{
+      if (!image) {
+        image=window.ORSAY_ATELIER?.plate('assets/scenes/salle-des-fetes.png');
+        if(!image){image=new Image();image.src='assets/scenes/salle-des-fetes.png'}
+      }
+      if (!image.complete || image.naturalHeight <= paintedWallEnd) return false;
 
-    plate = document.createElement('canvas');
-    plate.width = SIDE_W;
-    plate.height = H;
-    const paint = plate.getContext('2d');
-    paint.imageSmoothingEnabled = false;
-    paint.drawImage(image, 0, 0, image.naturalWidth, paintedWallEnd, 0, 0, SIDE_W, wallEnd);
-    paint.drawImage(
-      image, 0, paintedWallEnd, image.naturalWidth, image.naturalHeight - paintedWallEnd,
-      0, wallEnd, SIDE_W, H - wallEnd
-    );
-    window.ORSAY_ATELIER?.finish(paint,SIDE_W,'feteHall');
+      plate = document.createElement('canvas');
+      plate.width = SIDE_W;
+      plate.height = H;
+      const paint = plate.getContext('2d');
+      paint.imageSmoothingEnabled = false;
+      paint.drawImage(image, 0, 0, image.naturalWidth, paintedWallEnd, 0, 0, SIDE_W, wallEnd);
+      paint.drawImage(
+        image, 0, paintedWallEnd, image.naturalWidth, image.naturalHeight - paintedWallEnd,
+        0, wallEnd, SIDE_W, H - wallEnd
+      );
+      window.ORSAY_ATELIER?.finish(paint,SIDE_W,'feteHall');
+    }
     return true;
   }
 
@@ -2514,7 +2743,7 @@
   }
   function surface(key,w,h,draw) {
     let layer=cached.get(key);
-    if (!layer) {
+    if (!layer || window.ORSAY_RECAST?.stale(layer)) {
       const newLayer=document.createElement('canvas');
       newLayer.width=w;newLayer.height=h;
       const p=newLayer.getContext('2d');
@@ -2533,6 +2762,7 @@
     return true;
   }
   function imageRoom(id,w,h) {
+    if(window.ORSAY_RECAST)return drawCached(id,w,h,p=>station(p,'entrance',w,h));
     const asset=assets[id];
     if(!asset.image) {
       if(typeof Image!=='function')return false;
@@ -3123,7 +3353,7 @@
 
   function cached(key, width, height, draw) {
     let surface = cache.get(key);
-    if (!surface) {
+    if (!surface || window.ORSAY_RECAST?.stale(surface)) {
       if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
       surface = document.createElement('canvas');
       surface.width = width;
@@ -3865,7 +4095,7 @@
 
   function layer(key, width, height, paint) {
     let canvas = cachedSurfaces.get(key);
-    if (!canvas) {
+    if (!canvas || window.ORSAY_RECAST?.stale(canvas)) {
       canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -4356,7 +4586,7 @@
     const offset = window.ORSAY_CONTINUOUS_ROOMS?.offset?.() || 0;
     const key = zone + ':' + width + ':' + height + ':' + offset;
     let layer = layers.get(key);
-    if (!layer) {
+    if (!layer || window.ORSAY_RECAST?.stale(layer)) {
       layer = document.createElement('canvas');
       layer.width = width;
       layer.height = height;

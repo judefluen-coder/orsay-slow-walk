@@ -1,0 +1,100 @@
+/* 3.0 · the station ticket, clock and personal album share the poster inks. */
+.era-tool{font:600 13px/1 sans-serif;border:0;padding:0 2px;gap:5px;background:none;display:inline-flex;align-items:center;min-height:38px;flex:none;color:inherit;cursor:pointer}
+.era-tool:hover{color:#aa4d2e}.era-tool svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+@media(max-width:900px){.era-tool span{display:none}.era-tool{justify-content:center;width:31px}.app .room-rail:has(.era-tool){gap:5px}.room-rail #openAmbience{width:28px}.room-rail #floorName{width:max-content}}
+@media(max-width:530px){.room-rail .museum-info summary{font-size:0}.room-rail .museum-info summary:after{content:'i';display:inline-grid;place-items:center;border:1.6px solid;border-radius:50%;width:16px;height:16px;font:italic bold 15px Georgia}}
+#timeWalk,#memoryBook{margin:auto;padding:0;border:0;background:#faf6e9;color:#172e58;box-shadow:0 22px 90px #05133370;max-height:96dvh;max-width:96vw;overscroll-behavior:contain;font:14px/1.6 system-ui}
+:is(#timeWalk,#memoryBook)::backdrop{background:#0c162ad6}
+:is(#timeWalk,#memoryBook) button,.folio-button{cursor:pointer;border:0;color:inherit;font:inherit;background:transparent}
+:is(#timeWalk,#memoryBook) a{color:inherit;text-underline-offset:4px}
+:is(#timeWalk,#memoryBook) .era-close{position:absolute;top:12px;right:12px;color:inherit;font:28px/1 sans-serif;width:42px;height:42px;z-index:2}
+#timeWalk.era-menu{width:530px}
+#timeWalk.era-menu .era-close{color:white}
+.era-ticket{position:relative;isolation:isolate;overflow:hidden;background:#183baf;padding:36px 28px 25px;color:#fffbe6}
+.era-ticket:after{content:'';position:absolute;z-index:-1;right:-28px;top:-57px;width:177px;height:177px;border-radius:50%;border:15px double #eeb448;background:repeating-conic-gradient(#ffcb36 0 1deg,transparent 1deg 6deg);mask:radial-gradient(transparent 52%,black 52%)}
+.era-ticket h2,#memoryBook h2{margin:8px 0 10px;font:600 36px/1.2 'Songti SC',serif}
+.era-ticket small,#timeWalk header small,#memoryBook small{letter-spacing:.17em;font:600 11px/1.4 monospace}
+.era-ticket p,.era-caption p{margin:0}
+#timeWalk .time-place{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center;text-align:left;border-bottom:1px solid #c9bfa8;padding:20px 26px;width:100%}
+#timeWalk .time-place:hover{background:#f5e6bf}
+.time-place b{font:600 19px/1.4 'Songti SC',serif}
+.time-place em{display:block;font:13px/1.7 system-ui;color:#625e50}.time-place strong{font-size:12px;color:#924822}
+#timeWalk footer{font-size:12px;color:#625e50;padding:12px 24px}
+#timeWalk.era-walk{width:min(1420px,96vw)}
+#timeWalk header,.era-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 24px}
+#timeWalk header{background:#1e3354;color:#fff6de}
+#timeWalk header h2{font:600 20px/1.25 'Songti SC',serif;margin:3px 0}
+#timeWalk nav,.era-pad{display:flex;gap:4px}
+#timeWalk nav button{font:600 17px Georgia,serif;min-height:40px;padding:6px 15px;border-bottom:2px solid transparent}
+#timeWalk nav button[aria-pressed=true]{border-color:#ffd264;color:#ffcf54}
+#timeWalk nav button[data-now]{font:600 14px system-ui;border:1px solid #ffffff66;margin-left:8px}
+#timeWalk nav button:hover{background:#ffffff17}
+#timeWalk #past{display:block;position:static;width:100%;height:clamp(39vw,calc(100dvh - 262px),60vw);max-height:calc(100dvh - 228px);outline:none;touch-action:pan-y;image-rendering:pixelated}
+.era-caption{border-bottom:1px solid #d4cbb3;min-height:92px}
+.era-caption strong{color:#98502c;font:600 14px/2 'Songti SC',serif}
+#timeWalk .era-pad button{width:43px;height:41px;background:#e8dfc9;font:bold 22px Georgia;touch-action:none;user-select:none}
+#timeWalk .era-pad button:active{color:white;background:#163bb8}
+@media(max-width:700px){
+ #timeWalk header,.era-caption{flex-wrap:wrap;padding:10px 14px;gap:7px}
+ #timeWalk header h2{display:inline;margin-left:9px;font-size:17px}
+ #timeWalk nav{width:100%;justify-content:space-between}
+ #timeWalk nav button{padding:5px 8px;font-size:16px}
+ #timeWalk #past{height:min(114vw,53dvh);max-height:unset}
+ .era-caption p{font-size:13px;min-height:3.2em}.era-pad{margin:auto}#timeWalk footer{padding:12px 14px}
+ #timeWalk .time-place{padding:16px 14px}.era-ticket{padding:30px 17px 20px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #timeWalk #past{height:68dvh;max-height:none}
+ #timeWalk header{padding:4px 12px;flex-wrap:nowrap}#timeWalk header small{display:none}
+ #timeWalk header h2{font:600 14px system-ui;white-space:nowrap}
+ #timeWalk nav{width:auto}.era-caption{padding:4px 12px;min-height:55px;flex-wrap:nowrap}
+ .era-caption p{font-size:12px}
+}
+#scene #lifeLayer{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#scene.contemplating :is(.hotspot,.holzer-route){opacity:.08}
+.app:has(#scene.contemplating) #nearby{opacity:.4}
+#scene.contemplating #visitorLayer{translate:0 -2px}
+@media(prefers-reduced-motion:no-preference){#visitorLayer{transition:filter .14s,translate .28s}.hotspot,#nearby{transition:opacity .45s}}
+#memoryBook{width:1050px;padding:28px clamp(16px,4vw,46px)}
+#memoryBook h2{color:#163bb8;margin-bottom:5px}
+#memoryBook h3{font:600 24px/1.45 'Songti SC',serif;margin:7px 0 12px}
+#memoryBook small{color:#9a482c}
+.folio-stats{margin:0 0 22px;border-bottom:1px solid #c6bda9;padding-bottom:18px}
+.folio-body{display:grid;grid-template-columns:42% 1fr;gap:5%}
+#souvenir{display:block;position:static;width:100%;height:auto;border:1px solid #c4af8e}
+#memoryBook .album-actions{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}
+#memoryBook .album-actions button,#memoryBook #restartAlbum{border:1px solid #1e3f98;padding:8px 11px;font-size:13px}
+#memoryBook .album-actions button:first-child,#memoryBook .album-actions button:hover{background:#163bb8;color:white}
+#memoryBook button:disabled{opacity:.5}
+#memoryBook footer{display:flex;gap:15px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.memory-grid figure,.pair-study figure{margin:0;position:relative}
+.memory-grid img,.pair-study img{width:100%;height:auto;display:block;aspect-ratio:1.1;object-fit:contain;background:#e6dfcf}
+.memory-grid figcaption,.pair-study figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-top:4px}
+#memoryBook .memory-grid button{position:absolute;right:0;top:0;background:#fff9e8;color:#ab382b;font-size:18px;min-width:34px;height:34px}
+#moreWorks{margin:18px 0}#moreWorks summary,#acrossTime summary{cursor:pointer}
+#memoryBook #moreWorks button{text-align:left;width:100%;border-bottom:1px solid #cdbea7;padding:8px}
+.album-route{padding-top:20px;margin-top:18px;border-top:1px solid #c6bda9}
+.walk-places{display:flex;gap:7px;overflow:auto;margin:10px 0 20px}
+.walk-places span{white-space:nowrap}.walk-places span+span:before{content:'→';padding-right:8px;color:#994025}
+#albumMaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}
+#albumMaps figure{margin:0;overflow:auto}#albumMaps svg.route-map{display:block;position:static;margin:auto;width:100%;min-width:280px;height:auto;max-height:280px;pointer-events:none}
+#readerPanel #starPiece{padding:5px 0;color:#9e412e;font-size:14px;font-weight:600;margin-bottom:4px}
+#readerPanel #acrossTime{padding:13px 0;border-block:1px solid #d4c5ad;margin:16px 0;font-size:14px;line-height:1.8}
+#readerPanel #acrossTime summary{color:#163bb8;font-weight:600}
+#readerPanel #acrossTime p{margin:12px 0 0}
+.pair-study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.flight-image{position:fixed;z-index:2147483000;object-fit:contain;pointer-events:none}
+@media(max-width:700px){.folio-body{display:block}.folio-body aside{margin-bottom:22px}#memoryBook{font-size:13px}#memoryBook h2{font-size:27px}}
+#albumMaps .map-room{fill:#f7efd9;stroke:#a9967c;stroke-width:.8}
+#albumMaps .map-walk,#albumMaps .map-platform{fill:#c3d3d3}
+#albumMaps .map-core{fill:#485e76}#albumMaps .map-passage{stroke:#b9a379;stroke-width:1.5}
+#albumMaps .map-lettering text{font:500 6px system-ui;dominant-baseline:middle;text-anchor:middle;fill:#283c4b}
+#albumMaps .map-lettering .map-number{font:bold 8px Georgia}
+#albumMaps .map-lettering .map-micro{font-size:4px}
+#albumMaps .map-lettering .map-core-label{fill:#fffefa}
+#albumMaps .map-lettering text[text-anchor=start]{text-anchor:start}
+#albumMaps polyline{opacity:.8}
+#studioPanel .read-steps{display:flex;gap:4px;flex-wrap:wrap}
+#studioPanel .read-steps button{flex:1;font:600 16px Georgia;padding:10px}
+#studioPanel .read-steps button[aria-pressed=true]{color:white;background:#163bb8}

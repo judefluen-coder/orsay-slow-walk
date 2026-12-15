@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" href="assets/plates/museum.webp" fetchpriority="high">
 <title>奥赛，慢慢逛 · 全馆漫游实验</title>
 <style>
 :root{--paper:#e9e3d7;--paper-light:#f6f2e9;--ink:#242c30;--muted:#6d7370;--rule:#c9c3b8;--blue:#193873;--deep-blue:#102452;--brass:#b7975e;--red:#a63738}
@@ -248,12 +249,13 @@ body:has(#mapShade.open){overflow:hidden}
 <link rel="stylesheet" href="orsay-collection.css?v=62d30082b42750e7">
 <link rel="stylesheet" href="orsay-viewport.css?v=a029bd4e49318503">
 <link rel="stylesheet" href="orsay-visit.css?v=f9e8551bc8689c02">
-<link rel="stylesheet" href="orsay-edition.css?v=e9ed8dca1bb81969">
+<link rel="stylesheet" href="orsay-edition.css?v=d6f60973da747de6">
+<link rel="stylesheet" href="orsay-time.css?v=7259a7659d70adb8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23163bb8'/%3E%3Cpath d='M7 28V16a9 9 0 0 1 18 0v12' fill='none' stroke='%23ffcf36' stroke-width='6'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=59120e06971e0ebc"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=25d7b83c07b6d1ea"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <button id="openAmbience" type="button" aria-label="光线和声音" title="光线和声音"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
   <details class="museum-info"><summary>参观说明</summary><p>本地美术重制版。建筑、钟窗、家具及门内远景为像素创作，部分使用生成图像，不能作为实测陈列依据。作品仍采用原有馆藏图像。</p><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在这里步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场核实，请勿把图中的候选入口当作实馆路线。<br><br>点开作品可核对来源。入口信息　2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details>
@@ -287,7 +289,7 @@ body:has(#mapShade.open){overflow:hidden}
   <form method="dialog"><button aria-label="返回展厅">×</button></form>
   <small>ORSAY　 /　 AMBIANCE</small>
   <h2 id="soundTitle">光线与声音</h2>
-  <label>天光<select><option value="day">日光</option><option value="dusk">黄昏</option><option value="cloud">阴天</option></select></label>
+  <label>天光<select><option value="day">日光</option><option value="dusk">黄昏</option><option value="cloud">阴天</option><option value="night">夜场</option></select></label>
   <label>音量<input type="range" min="0" max="100" value="36"></label>
   <button id="muteAmbience" type="button" aria-pressed="false">开启环境音</button>
   <p>光线与声音为艺术模拟。合上面板，继续散步。</p>
@@ -450,7 +452,7 @@ body:has(#mapShade.open){overflow:hidden}
 <script src="orsay-works.js?v=404ca62112f438a8"></script>
 <script src="image-cache-manifest.js?v=2ef55a2ecbbe117d"></script>
 <script src="image-thumbnail-manifest.js?v=98a83205cd0db870"></script>
-<script src="orsay-scenes.js?v=2a4c6798ba03a93c"></script>
+<script src="orsay-scenes.js?v=5326e925b8423135"></script>
 <script>
 const orsayStorageKey=key=>key;
 const $=id=>document.getElementById(id);
@@ -740,7 +742,8 @@ function scenicImage(work,bounds=null){
   }
   return image;
 }
-function showSceneImage(image,x,y,w,h){
+function showSceneImage(image,x,y,w,h,clip=''){
+  if(image.style.clipPath!==clip)image.style.clipPath=clip;
   if(image.parentNode!==sceneImages)sceneImages.appendChild(image);
   image.style.left=`${Math.round(x)}px`;image.style.top=`${Math.round(y)}px`;
   image.style.width=`${Math.round(w)}px`;image.style.height=`${Math.round(h)}px`;
@@ -1196,10 +1199,7 @@ function drawWalkExit(){
   ctx.restore();
 }
 function sidePassage(side,span){
-  // The 1–3 and 4–6 gallery belts are open along their existing side seams.
-  // Continue the gallery backdrop instead of drawing a second doorway there.
-  const number=room();
-  if((groundClassicNext[number]||groundClassicPrev[number]||groundRealismNext[number]||groundRealismPrev[number])&&window.ORSAY_CONTINUOUS_ROOMS?.seam(side))return;
+  if(player.zone.startsWith('room')&&window.ORSAY_CONTINUOUS_ROOMS?.seam(side))return;
   // The Lille labels divide one continuous gallery; do not invent a doorway at its seam.
   if(player.zone==='lille1'&&side==='right'||player.zone==='lille2'&&side==='left'){drawExitArrow(side,side==='left'?40:span-40,side==='left'?player.x<160:player.x>span-160);return}
   const stairMouth=player.zone==='rodin'&&side==='left'||['core2','coreC0'].includes(player.zone)&&side==='right';
@@ -2779,18 +2779,8 @@ function drawGroundAisle(t){
   }
   label('PARIS · 中轴连续 ↑',138,300,11,'#fff3d9','sans-serif');
   for(const portal of groundSeinePortals){galleryDoor(portal.x);label(`${portal.number} · ${portal.number==='18'?'六十年代':portal.name} ↑`,portal.x-55,318,11,'#fff3d9','sans-serif')}
-  const room7ArchX=860;rect(room7ArchX-70,264,140,109,'#aca58d');rect(room7ArchX-54,247,108,127,'#ddd6be');rect(room7ArchX-33,236,66,139,'#e8e2ca');
-  rect(room7ArchX-49,271,98,96,'#8ca399');for(let mullion=room7ArchX-32;mullion<=room7ArchX+32;mullion+=16)rect(mullion,271,3,96,'#415f57');for(const y of [295,319,343])rect(room7ArchX-49,y,98,3,'#b9c8b7');
-  rect(room7ArchX-76,372,152,9,'#e8dbc0');rect(room7ArchX-69,381,138,34,'#b7a88a');rect(room7ArchX-69,401,138,4,'#887c65');
-  label('7 厅高拱窗 · 非此侧入口',room7ArchX-70,301,11,'#fff3d9','sans-serif');
+  // The high arch is a window. Keep it in the clerestory clear of the sculpture.
   for(const portal of groundOppositePortals){galleryOpening(portal.x);label(`${portal.number} · ${portal.name} ↑`,portal.x-82,301,11,'#fff3d9','sans-serif')}
-  for(const x of [680,1230,1640,2010,2360,2705]){
-    rect(x+23,234,5,170,'#59574e15');rect(x,226,23,180,'#b3aa97');
-    rect(x+4,234,12,167,'#e5dbca');rect(x+4,234,2,167,'#eee5d5');
-    rect(x-6,222,35,8,'#eee6d4');rect(x-6,222,35,2,'#f5eddd');rect(x-6,404,35,11,'#9e937e');
-  }
-  // Stair bulk belongs beyond the wall: omit the old false doorway that covered room 4.
-  label('楼梯体量 · 方位示意',1788,261,10,'#f8eedc','sans-serif');
   for(const portal of [...groundLillePortals,...groundPortals]){floorPassage(portal.x);label(`${portal.number} · ${portal.name} ↓`,portal.x-100,407,11,'#fff3d9','sans-serif')}
   floorPassage(GROUND_CAFE_PORTAL_X,'stair');label('↓ Café de la Gare · -1 层方向（入口示意）',GROUND_CAFE_PORTAL_X-175,407,11,'#fff3d9','sans-serif');
   rect(980,305,176,39,'#dce9e4');rect(983,308,170,33,'#203f54');label('数字导览 · 非现场设施',992,329,11,'#f1e6cc','sans-serif');
@@ -3478,7 +3468,7 @@ function drawSceneBoundary(){
   for(const left of [true,false]){
     const start=left?0:margin+span,end=left?margin:width;
     edge.save();edge.beginPath();edge.rect(start,0,end-start,H);edge.clip();
-    if(window.ORSAY_RECAST?.loaded('doors')){
+    if(window.ORSAY_RECAST){
       // Cut section through the iron uprights, outside the walkable area.
       const band=(i,w,c,y=0,h=H)=>block(left?end-i-w:start+i,y,w,h,c);
       band(0,margin,'#1d2628');
@@ -3535,6 +3525,10 @@ function draw(t){
       const y=Math.round(78+phase*97);
       if(phase>.08&&phase<.92)rect(x,y,i%3?1:2,2,phase>.28&&phase<.72?'#ffeab980':'#ffeab938');
     }
+  }
+  if(!window.ORSAY_CONTINUOUS_ROOMS?.capturing){
+    window.ORSAY_AMBIENCE?.illuminate?.(t);
+    window.ORSAY_LIFE?.paint(t);
   }
   syncSceneImages();
   drawSceneBoundary();
@@ -4045,7 +4039,7 @@ function positionWorld(worldWidth){
 const walkOverlays=['viewerShade','journalShade','atlasShade','mapShade','collectionShade'];
 function tick(t){
   let dt=Math.min((t-last)/1000||0,.05);last=t;
-  if(window.ORSAY_AMBIENCE?.paused()){keys.clear();requestAnimationFrame(tick);return}
+  if(window.ORSAY_TIME?.paused()||window.ORSAY_ALBUM?.paused()||window.ORSAY_AMBIENCE?.paused()){keys.clear();requestAnimationFrame(tick);return}
   window.ORSAY_AMBIENCE?.tick(t);
   if(pendingVisitResume){keys.clear();positionWorld(navigationSceneWidth());document.querySelectorAll('.hotspot').forEach(n=>n.hidden=true);draw(t);requestAnimationFrame(tick);return}
   if(walkOverlays.some(id=>$(id).classList.contains('open'))){
@@ -4118,26 +4112,26 @@ function tick(t){
   else if(player.zone==='medalBridge'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='coreC2';player.x=54;lastRoom='';lastNearby=''}
   else if(player.zone==='coreD2'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='museumRestaurant';player.x=54;lastRoom='';lastNearby=''}
   else if(player.zone==='museumRestaurant'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='coreD2';player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(player.zone==='room39'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='room40';player.x=54;lastRoom='';lastNearby=''}
-  else if(player.zone==='room40'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='room39';player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(cachinBayNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=cachinBayNext[from];player.zone=`room${to}`;player.x=54;recordCachinBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(cachinBayPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=cachinBayPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56;recordCachinBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(player.zone==='room69a'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='room69b';player.x=54;lastRoom='';lastNearby=''}
-  else if(player.zone==='room69b'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='room69a';player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(middleEastNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleEastNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
-  else if(middleEastPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleEastPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(middleSouthInnerNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthInnerNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
-  else if(middleSouthInnerPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthInnerPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if(lilleInnerBayNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
-  else if(lilleInnerBayPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
+  else if(player.zone==='room39'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='room40';player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(player.zone==='room40'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='room39';player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
+  else if(cachinBayNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=cachinBayNext[from];player.zone=`room${to}`;player.x=54+(nx-(SIDE_W-56));recordCachinBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(cachinBayPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=cachinBayPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56+(nx-54);recordCachinBayCrossing(from,to);lastRoom='';lastNearby=''}
+  else if(player.zone==='room69a'&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone='room69b';player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(player.zone==='room69b'&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone='room69a';player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
+  else if(middleEastNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleEastNext[room()]}`;player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(middleEastPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleEastPrev[room()]}`;player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
+  else if(middleSouthInnerNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthInnerNext[room()]}`;player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(middleSouthInnerPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthInnerPrev[room()]}`;player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
+  else if(lilleInnerBayNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayNext[room()]}`;player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(lilleInnerBayPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${lilleInnerBayPrev[room()]}`;player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
   else if(groundRealismNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismNext[from];player.zone=`room${to}`;player.x=54+(nx-(SIDE_W-56));recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
   else if(groundRealismPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundRealismPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56+(nx-54);recordGroundRealismBayCrossing(from,to);lastRoom='';lastNearby=''}
   else if(groundClassicNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicNext[from];player.zone=`room${to}`;player.x=54+(nx-(SIDE_W-56));recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
   else if(groundClassicPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){const from=room(),to=groundClassicPrev[from];player.zone=`room${to}`;player.x=SIDE_W-56+(nx-54);recordGroundClassicBayCrossing(from,to);lastRoom='';lastNearby=''}
-  else if(middleSouthOuterNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
-  else if(middleSouthOuterPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
-  else if((westMiddleInnerNext[room()]||westMiddleOuterNext[room()])&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${westMiddleInnerNext[room()]||westMiddleOuterNext[room()]}`;player.x=54;lastRoom='';lastNearby=''}
-  else if((westMiddleInnerPrev[room()]||westMiddleOuterPrev[room()])&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${westMiddleInnerPrev[room()]||westMiddleOuterPrev[room()]}`;player.x=SIDE_W-56;lastRoom='';lastNearby=''}
+  else if(middleSouthOuterNext[room()]&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterNext[room()]}`;player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if(middleSouthOuterPrev[room()]&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${middleSouthOuterPrev[room()]}`;player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
+  else if((westMiddleInnerNext[room()]||westMiddleOuterNext[room()])&&vx>0&&nx>SIDE_W-56&&player.y>=350&&player.y<=455){player.zone=`room${westMiddleInnerNext[room()]||westMiddleOuterNext[room()]}`;player.x=54+(nx-(SIDE_W-56));lastRoom='';lastNearby=''}
+  else if((westMiddleInnerPrev[room()]||westMiddleOuterPrev[room()])&&vx<0&&nx<54&&player.y>=350&&player.y<=455){player.zone=`room${westMiddleInnerPrev[room()]||westMiddleOuterPrev[room()]}`;player.x=SIDE_W-56+(nx-54);lastRoom='';lastNearby=''}
   else if(westZones.includes(player.zone)&&vx<0&&nx<54&&player.y>=350&&player.y<=455&&room()!=='28'){player.zone=westZoneFor(String(Number(room())-1));player.x=westWidth()-56+(nx-54);lastRoom='';lastNearby=''}
   else if(westZones.includes(player.zone)&&vx>0&&nx>westWidth()-56&&player.y>=350&&player.y<=455){const next=Number(room())+1,overflow=nx-(westWidth()-56);player.zone=next===35?'main':westZoneFor(String(next));player.x=54+overflow;lastRoom='';lastNearby=''}
   else if(player.zone==='wing'&&vx>0&&player.x<=CACHIN_BEND_X&&nx>CACHIN_BEND_X){player.x=CACHIN_BEND_X}
@@ -4619,6 +4613,7 @@ function observeDetail(){
   if(detailIsFocused())setZoom(1);else setZoom(1.7,observation().x,observation().y);
 }
 function openViewer(item){
+  window.ORSAY_ALBUM?.begin(item);
   $('detailProof').style.backgroundImage='none';
   current=item;viewingSecond=false;setArtOnly(false);chapter=0;keys.clear();$('collectionReaderNav').hidden=true;
   $('deepGuide').open=false;$('workProvenance').open=false;$('readerPanel').scrollTop=0;
@@ -4905,9 +4900,9 @@ function openViewer(item){
   $('addTrip').hidden=item.id!=='bedroom';$('addTrip').textContent=tripSaved?'✓ 已加入行程单':'＋ 加入跨馆行程';
   window.ORSAY_STUDIO?.open(item);
   window.ORSAY_GUIDE?.showLesson(item);
-  setZoom(1);renderChapter();renderReadingProgress();renderJournal();$('viewerShade').classList.add('open');$('closeViewer').focus();requestVisitSave();
+  setZoom(1);renderChapter();renderReadingProgress();renderJournal();$('viewerShade').classList.add('open');$('closeViewer').focus();window.ORSAY_ALBUM?.opened(item);requestVisitSave();
 }
-function closeViewer(){window.ORSAY_STUDIO?.clear();stopVoice();$('viewerShade').classList.remove('open');$('artStage').dataset.imageState='idle';$('artImageStatus').hidden=true;$('viewerImage').src='';if(!window.ORSAY_COLLECTION_UI?.returnToShelf())focusWalkingSurface()}
+function closeViewer(){window.ORSAY_ALBUM?.leaving();window.ORSAY_STUDIO?.clear();stopVoice();$('viewerShade').classList.remove('open');$('artStage').dataset.imageState='idle';$('artImageStatus').hidden=true;$('viewerImage').src='';if(!window.ORSAY_COLLECTION_UI?.returnToShelf())focusWalkingSurface()}
 function renderJournal(){
   renderReadingHistory();
   renderItinerary();
@@ -5460,7 +5455,7 @@ function currentAtlasZoneId(){
   const id=`${level}-${suffix}`;
   return evidence.zones[id]?id:null;
 }
-function recordWalkedZone(){captureVisitCheckpoint();const id=currentAtlasZoneId();if(!id)return;window.ORSAY_COLLECTION_UI?.sync(id);if(lastWalkedZoneId==='2-56'&&id==='2-57')room56to57Crossed=true;const firstGap=lastWalkedZoneId==='2-55'&&id==='2-58'||lastWalkedZoneId==='2-58'&&id==='2-55',secondGap=lastWalkedZoneId==='2-58'&&id==='2-59'||lastWalkedZoneId==='2-59'&&id==='2-58';if(firstGap)room55to58Crossed=true;if(secondGap)room58to59Crossed=true;let restaurantRouteChanged=false;if(lastWalkedZoneId!==id&&restaurantReturnStage===1&&lastWalkedZoneId==='2-restaurant'&&id==='2-core-d'){restaurantReturnStage=2;restaurantRouteChanged=true}else if(lastWalkedZoneId!==id&&restaurantReturnStage===2){restaurantReturnStage=lastWalkedZoneId==='2-core-d'&&id==='2-51'?3:0;restaurantRouteChanged=true}if(lastWalkedZoneId!==id&&walkTargetId)renderWalkTarget();lastWalkedZoneId=id;walkedZoneIds.add(id);if(firstGap||secondGap||restaurantRouteChanged)renderJournal()}
+function recordWalkedZone(){captureVisitCheckpoint();const id=currentAtlasZoneId();if(!id)return;window.ORSAY_ALBUM?.record(id);window.ORSAY_COLLECTION_UI?.sync(id);if(lastWalkedZoneId==='2-56'&&id==='2-57')room56to57Crossed=true;const firstGap=lastWalkedZoneId==='2-55'&&id==='2-58'||lastWalkedZoneId==='2-58'&&id==='2-55',secondGap=lastWalkedZoneId==='2-58'&&id==='2-59'||lastWalkedZoneId==='2-59'&&id==='2-58';if(firstGap)room55to58Crossed=true;if(secondGap)room58to59Crossed=true;let restaurantRouteChanged=false;if(lastWalkedZoneId!==id&&restaurantReturnStage===1&&lastWalkedZoneId==='2-restaurant'&&id==='2-core-d'){restaurantReturnStage=2;restaurantRouteChanged=true}else if(lastWalkedZoneId!==id&&restaurantReturnStage===2){restaurantReturnStage=lastWalkedZoneId==='2-core-d'&&id==='2-51'?3:0;restaurantRouteChanged=true}if(lastWalkedZoneId!==id&&walkTargetId)renderWalkTarget();lastWalkedZoneId=id;walkedZoneIds.add(id);if(firstGap||secondGap||restaurantRouteChanged)renderJournal()}
 function renderAtlas(now=new Date()){
   const dailyClosure=museumClosure(now);
   $('atlasGuideCheckedAt').textContent=atlas.guideLinkCheckedAt;
@@ -5719,8 +5714,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){captureVis
 const compactMeta=window.matchMedia?.('(max-width:620px)');
 if(compactMeta){const placeMeta=()=>{const meta=document.querySelector('.gallery-meta');if(meta.closest?.('.room-rail'))return;if(compactMeta.matches)scene.parentNode.insertBefore(meta,scene);else if(meta.parentNode!==scene)scene.appendChild(meta)};placeMeta();compactMeta.addEventListener?.('change',placeMeta)}
 showDailyAccessNotice();setInterval(showDailyAccessNotice,60000);setRoomUI();updateMapPlayer();initVisitProgress();if(!pendingVisitResume)recordWalkedZone();
-if(window.ORSAY_RECAST)window.ORSAY_RECAST.ready.then(()=>requestAnimationFrame(tick));
-else requestAnimationFrame(tick);
+requestAnimationFrame(tick);
 renderJournal();
 function handleOpenDialogKey(e){
   const id=walkOverlays.find(id=>$(id).classList.contains('open'));
@@ -5829,6 +5823,6 @@ $('itineraryList').addEventListener('click',e=>{
 $('toggleAvoidStairs').addEventListener('click',()=>{avoidDemoStairs=!avoidDemoStairs;renderWalkTarget();requestVisitSave()});
 $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkTarget();renderItinerary();renderMapSearch();requestVisitSave();$('mapSearch').focus()});
 </script>
-<script src="orsay-visit.js?v=10574cd2e8ab3f83"></script>
+<script src="orsay-visit.js?v=f302a8f0543b9e8d"></script>
 </body>
 </html>

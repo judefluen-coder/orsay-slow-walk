@@ -182,7 +182,7 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
   const escape=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const sourceId=work=>String(work.source||'').match(/\/(?:oeuvres|artworks)\/[^/?#]+-(\d+)/)?.[1];
   const sculptureIds=new Set(['16058','4813','15496','15567','15564','15645','6300','5029','16029']);
-  const isSculpture=(work,zone)=>work.objectType==='sculpture'||sculptureIds.has(sourceId(work))||/terrace-(?:1870|1880|rodin)/.test(zone)&&!['89351','9493'].includes(sourceId(work));
+  const isSculpture=(work,zone)=>outlines.has(work.id)||work.objectType==='sculpture'||sculptureIds.has(sourceId(work))||/terrace-(?:1870|1880|rodin)/.test(zone)&&!['89351','9493'].includes(sourceId(work));
   function bounds(zone){
     if(zone==='5-35')return [54,510];
     if(zone==='5-36')return [530,1890];
@@ -331,28 +331,87 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
     if(p.captionTitle)originalCaption(p.captionTitle,plateX,y+h+11,plateWidth,image.failed?'图像暂不可用 · 可按 E 阅读':[work.artist,work.year].filter(Boolean).join(' · '));
     else captionPlate(work.title,plateX,y+h+11,plateWidth,image.failed?'暂缺':'');
   }
+  // Percentage contours registered to the local thumbnails only. The viewer
+  // keeps the complete museum photograph, including the original surround.
+  const outlines=new Map([
+    ['weigeleChauchard1903','4,57 16,41 34,37 35,14 42,9 56,9 63,13 67,37 84,41 97,59 93,65 66,73 65,80 74,85 74,89 31,89 32,85 40,81 39,74 10,64'],
+    ['falguiereTarcisius','6,86 11,77 17,74 14,70 15,42 18,37 24,37 27,49 34,50 38,57 52,59 62,62 75,66 86,71 89,77 96,86'],
+    ['bartholdiLiberty1889','21,93 26,88 31,85 29,66 32,55 28,53 33,45 26,36 30,33 24,20 19,9 28,8 26,15 36,31 45,32 40,26 49,29 50,23 52,29 60,26 55,31 59,39 64,40 69,48 76,45 87,48 72,59 70,70 73,91'],
+    ['completion-16015','24,94 26,80 36,77 40,47 50,32 44,23 46,13 52,10 59,12 61,19 68,21 73,25 76,38 75,67 82,89 45,99'],
+    ['completion-6036','17,94 19,89 25,85 24,73 20,71 22,60 13,62 25,38 40,30 37,22 42,17 49,18 54,21 52,28 63,35 64,29 72,27 75,30 74,37 82,39 87,51 81,78 74,86 81,89 80,94 55,99 29,99'],
+    ['completion-8594','20,95 20,90 45,83 40,79 47,68 42,51 23,71 20,71 39,48 45,43 35,41 26,55 21,55 36,25 46,21 44,11 51,7 61,8 64,13 60,19 67,23 65,34 59,43 60,56 53,84 80,89 80,95 54,99'],
+    ['completion-6465','33,96 33,91 39,86 29,56 24,33 36,16 48,18 55,10 65,8 69,13 60,21 67,25 62,35 66,48 60,78 68,90 68,96'],
+    ['completion-5036','4,98 7,86 23,84 33,71 21,69 31,60 30,45 46,34 45,25 36,18 40,10 48,8 58,15 68,18 89,36 91,48 90,55 95,98'],
+    ['completion-8154','14,97 16,86 23,66 14,63 24,59 31,49 34,46 32,38 24,35 34,25 45,23 41,16 47,11 56,12 58,23 68,28 68,45 65,46 71,60 68,71 72,97'],
+    ['completion-16012','7,78 12,65 22,58 18,34 25,27 29,25 25,20 29,14 39,13 43,17 40,25 52,28 62,44 61,53 73,74 86,79 88,85 66,91 41,89'],
+    ['completion-175048','8,94 9,86 18,79 6,73 17,66 28,40 40,36 52,23 45,19 46,13 56,9 68,14 81,17 85,26 82,49 91,80 96,84 96,92 56,97 25,97'],
+    ['rodinGatesOfHell','17,99 17,9 29,9 31,4 71,4 73,9 87,9 87,99'],
+    ['rodinMinotaur1885','20,79 32,63 39,59 38,44 44,37 44,30 50,26 57,28 64,26 74,30 73,39 76,44 70,55 72,64 69,76 76,79 76,88 32,91'],
+    ['barriasNature1899','22,96 23,88 33,86 30,43 24,33 25,24 37,11 47,10 56,17 65,21 70,17 72,27 65,33 59,33 54,52 55,82 63,90 64,96'],
+    ['pomponPolarBear','7,82 10,68 17,49 23,32 34,26 55,25 68,20 76,15 87,15 93,20 91,25 82,29 78,37 70,44 74,73 80,76 82,81 57,82 55,55 44,58 50,76 56,82 40,82 27,62 19,75 22,82'],
+    ['review-15564','13,96 15,79 21,75 18,37 23,28 32,25 27,16 31,10 43,9 48,15 46,22 57,24 75,40 87,30 93,32 89,65 75,96'],
+    ['completion-15413','11,94 12,83 21,79 17,70 21,65 27,64 25,39 30,31 43,28 45,19 51,13 58,12 65,18 74,18 79,36 75,42 74,73 85,80 86,94'],
+    ['completion-200186','30,98 31,91 45,87 39,74 40,65 30,39 31,25 41,17 43,8 51,6 58,9 54,19 62,27 60,32 67,53 62,54 61,46 55,65 54,86 74,92 74,98'],
+    ['completion-165829','28,95 27,69 34,67 32,59 39,52 37,37 45,34 35,26 34,20 41,12 47,10 50,6 57,8 58,14 67,18 66,25 61,32 68,60 72,69 75,71 75,95 41,99'],
+    ['completion-204680','24,92 19,76 28,65 33,42 44,34 41,25 32,22 34,14 42,9 62,9 68,16 67,23 58,25 56,34 67,44 71,65 83,74 77,84 76,93 52,96'],
+    ['collection-648','10,90 18,83 8,54 13,47 24,45 28,34 34,31 32,26 38,9 52,5 61,6 68,19 70,44 85,85 42,94'],
+    ['bartholomeCryingGirl1894','15,87 18,54 18,28 23,20 39,19 48,17 73,38 74,57 83,72 85,91 79,96 19,96'],
+    ['carriesGrenouillard','5,88 5,78 12,76 16,66 25,68 31,57 35,23 42,8 54,6 60,13 59,23 67,26 69,34 77,35 85,50 83,73 93,77 97,86 75,96 29,97'],
+    ['vanDeVeldeChair','7,89 6,51 19,47 27,45 73,44 91,45 97,48 96,81 68,82 65,91 62,75 46,75 43,90 41,79 23,86'],
+  ].map(([id,line])=>{
+    const points=line.split(' ').map(pair=>pair.split(',').map(Number));
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const l=Math.min(...xs),r=Math.max(...xs),b=Math.max(...ys),t=Math.min(...ys);
+    const clip='polygon('+points.map(([u,v])=>u+'% '+v+'%').join(',')+')';
+    return [id,{l,r,b,t,clip,points}];
+  }));
   function sculpture(work,x,y,w,h,foreground=false){
-    // Source photographs remain intact: no generated substitute for the real object.
-    // A plain stone plinth replaces the misleading gilt painting frame.
-    const base=y+h,center=x+w/2;
-    const terrace=player.zone==='middleWing'||player.zone==='terrace1880';
-    if(foreground||!terrace||!window.ORSAY_SCULPTURE_TERRACE_ART?.drawPlinth({x,w,base})){
-      polygon([[x-10,base+18],[x+w+14,base+18],[x+w+28,base+31],[x-23,base+31]],'#30342d28');
-      rect(x+3,base-2,w-6,28,'#aaa596');rect(x+3,base-2,w-6,3,'#e4e0d4');
-      rect(x+3,base+1,5,24,'#c4bfb0');rect(x+w-10,base+1,7,25,'#8c887e');
-      rect(x-3,base-7,w+6,8,'#ddd9cd');rect(x-3,base-7,w+6,2,'#f4efe4');
+    const base=y+h,center=x+w/2,depth=foreground?10:27;
+    const objectHeight=Number(work.dimensionsCm?.height);
+    const small=!foreground&&h>120&&objectHeight>0&&objectHeight<=65;
+    const image=scenicImage(work,{x,width:w});
+    const shape=/image-thumbnails\//.test(image.src)?outlines.get(work.id):null;
+    const glass=small||!shape;
+    const height=small?Math.min(h,82):h;
+    const iw=image.naturalWidth||w,ih=image.naturalHeight||height;
+    const {l,r,b,t}=shape||{l:0,r:100,b:100,t:0};
+    const scale=Math.min((w-8)*100/(iw*(r-l)),height*100/(ih*(b-t)));
+    const width=Math.round(iw*scale),fullH=Math.round(ih*scale);
+    // Keep the source photograph rigid. Only the cast shadow and the
+    // visible side of its mount change as the visitor passes it.
+    const depthShift=reduceAmbientMotion?.matches?0:Math.round(6*Math.max(-1,Math.min(1,(player.x-center)/310)));
+    const left=Math.round(center-width*(l+r)/200-depthShift*.48),top=Math.round(base-fullH*b/100);
+    const radius=Math.min(w/2,Math.max(w*.31,width*(r-l)/200+5));
+    const a=Math.round(center-radius),z=Math.round(center+radius),span=z-a;
+    polygon([[a-4,base+depth-5],[z,base+depth-5],[z+18,base+depth+4],[a-10,base+depth+4]],'#1a17183d');
+    rect(a,base,span,depth,'#bcb09b');rect(a+2,base,4,depth,'#ded2bd');
+    const side=depthShift<0?a:z-6-depthShift;
+    rect(side,base,6+Math.abs(depthShift),depth,'#82786b');
+    rect(side+(depthShift<0?6-depthShift:-2),base,2,depth,'#ded0b2');
+    rect(a,base,span,4,'#50463f6b');rect(a-2,base+depth-4,span+4,4,'#554c43');
+    rect(a-3,base+depth-5,span+6,2,'#ede1c6');
+    polygon([[a+4,base-6],[z-5,base-6],[z+4,base+1],[a-4,base+1]],'#e9dfcd');
+    rect(a-4,base+1,span+8,2,'#988874');
+    if(glass){
+      const cap=base-height-8;
+      rect(a,cap,span,height+8,'#93b2b938');
+      for(const edge of [a,z-2]){rect(edge,cap,2,height+8,'#5b6b68');rect(edge+2,cap,1,height+8,'#fff6dc')}
+      rect(a,cap,span,3,'#4c5350');rect(a,cap+3,span,1,'#e4f3ee');
+      polygon([[a+3,cap+6],[a+18,cap+6],[a+3,cap+53]],'#f7fffc74');
     }
-    // A small documented bronze should not read as a life-size statue. This
-    // remains an intact photograph; its centimetre height is shown on the label.
-    const objectHeight=Number(work.dimensionsCm?.height),smallObject=!foreground&&h>120&&objectHeight>0&&objectHeight<=65;
-    if(!foreground&&window.ORSAY_ATELIER)ORSAY_ATELIER.base(ctx,x,base,w,ORSAY_ATELIER.hash(work.id)%12,smallObject);
-    const photoHeight=smallObject?Math.min(h,80):h;
-    const image=scenicImage(work,{x,width:w});showSceneImage(image,x,base-photoHeight,w,photoHeight);image.style.objectPosition='center bottom';
+    rect(a+6-depthShift,base-2,span-12,3,'#3a312c85');
+    showSceneImage(image,left,top,width,fullH,shape?.clip);
     if(image.complete&&image.naturalWidth){
-      const ratio=Math.min(w/image.naturalWidth,photoHeight/image.naturalHeight),iw=image.naturalWidth*ratio,ih=image.naturalHeight*ratio;
-      ctx.drawImage(image,Math.round(center-iw/2),Math.round(base-ih),Math.round(iw),Math.round(ih));
+      ctx.save();
+      if(shape){
+        ctx.beginPath();
+        for(const [u,v] of shape.points)ctx.lineTo(left+width*u/100,top+fullH*v/100);
+        ctx.closePath();ctx.clip();
+      }
+      ctx.drawImage(image,left,top,width,fullH);ctx.restore();
     }
-    captionPlate(smallObject?`${work.title} · 高 ${objectHeight} cm`:work.title,center-Math.min(w,150)/2,foreground?base+11:base+32,Math.min(w,150),image.failed?'暂缺':'');
+    const labelWidth=Math.min(w,150);
+    captionPlate(small?`${work.title} · 高 ${objectHeight} cm`:work.title,center-labelWidth/2,base+depth+(foreground?1:5),labelWidth,image.failed?'暂缺':'');
   }
   const originalObject=drawScenicObjectImage;
   drawScenicObjectImage=function(work,x,y,w,h){
@@ -480,7 +539,20 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
     }
     return result;
   };
-  window.ORSAY_GALLERY_DISPLAY={get frontWeight(){return frontWeight},entriesFor,nearby,clearCache:()=>cache.clear(),sculpture,baseline};
+  // Shared local cutouts for the historical exhibition study.
+  function drawStudy(p,id,x,base){
+    const work=visitGuideIndex.get(id),shape=outlines.get(id);
+    if(!work||!shape)return;
+    const image=scenicImage(work);
+    if(!image.naturalWidth||!image.src.includes('image-thumbnails/'))return;
+    const {l,r,t,b,points}=shape;
+    const scale=Math.min(11700/(image.naturalWidth*(r-l)),16900/(image.naturalHeight*(b-t)));
+    const w=scale*image.naturalWidth,h=scale*image.naturalHeight;
+    p.save();p.translate(x-(l+r)*w/200,base-b*h/100);p.beginPath();
+    for(const [u,v] of points)p.lineTo(u*w/100,v*h/100);
+    p.closePath();p.clip();p.drawImage(image,0,0,w,h);p.restore();
+  }
+  window.ORSAY_GALLERY_DISPLAY={drawStudy,get frontWeight(){return frontWeight},entriesFor,nearby,clearCache:()=>cache.clear(),sculpture,baseline};
   setRoomUI();
 })();
 
@@ -1198,9 +1270,9 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
     rect(632,332,3,25,'#e3e9d5');rect(710,329,3,31,'#4c6c5d');rect(625,359,180,6,'#536958');
     for(const x of [646,673,738,765]){rect(x,349,18,7,'#b39455');rect(x+3,346,12,4,'#dcc18b');rect(x+5,346,7,1,'#eee0b0');}
     for(const x of [346,503]){
-      if(window.ORSAY_RECAST?.loaded('seats')){
-        ctx.save();ctx.translate(0,62);window.ORSAY_RECAST.furniture(ctx,x-65,130,'bistro');ctx.restore();continue;
-      }
+      ctx.save();ctx.translate(0,62);
+      const seated=window.ORSAY_RECAST?.furniture(ctx,x-65,130,'bistro');
+      ctx.restore();if(seated)continue;
       footShadow(x-43,505,87);leg(x-4,461,42,'#455548',7);
       polygon([[x-5,500],[x+5,500],[x+24,506],[x+21,510],[x-21,510],[x-24,506]],'#465448');
       rect(x-19,504,39,2,'#83917b');
@@ -1380,9 +1452,14 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
 (() => {
   const order=['core5','west28','west29','west30','west31','west32','west33','west','main'];
   const defaults={core5:900,west28:680,west29:600,west30:670,west31:600,west32:1080,west33:470,west:670,main:3150};
-  // The guide shows two separate ground-floor belts. Each numbered boundary
-  // is a display division; neither belt adds an opening to a neighboring wing.
-  const groundOrders=[['room3','room2','room1'],['room6','room5','room4']];
+  // Only existing bidirectional side crossings. Keep cross-walls, stair and lift links separate.
+  const sideOrders=[
+    ['room3','room2','room1'],['room6','room5','room4'],['room11','room12','room13'],
+    ['room39','room40'],['room43','room44','room45','room46','room47'],
+    ['room55','room58','room59'],['room56','room57','room60'],
+    ['room61','room64','room65'],['room62','room63'],
+    ['room68','room69a','room69b'],['room70','room71','room72']
+  ];
   function createLayout(widths=defaults,chain=order){
     let offset=0;
     return chain.map((zone,index)=>{
@@ -1416,8 +1493,8 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
   const stage=document.getElementById('scene'),world=document.getElementById('world'),images=document.getElementById('sceneImages');
   if(!stage||!world||!images||typeof world.cloneNode!=='function')return;
   const layout=createLayout({...westWidths,core5:SIDE_W,main:W});
-  const groundWidths=Object.fromEntries(groundOrders.flat().map(zone=>[zone,SIDE_W]));
-  const layouts=[layout,...groundOrders.map(chain=>createLayout(groundWidths,chain))];
+  const sideWidths=Object.fromEntries(sideOrders.flat().map(zone=>[zone,SIDE_W]));
+  const layouts=[layout,...sideOrders.map(chain=>createLayout(sideWidths,chain))];
   const byZone=new Map(layouts.flatMap(group=>group.map(item=>[item.zone,{group,item}])));
   const cache=new Map(),padding=180;
   let host=null,view=null,playerLayer=null;
@@ -1509,7 +1586,7 @@ window.ORSAY_EXISTING_DISPLAY_LAYOUT=[{"zone":"-1-cafe-gare","doors":[{"x":180,"
       if(item.zone===player.zone)continue;
       // Refresh a cached room when a new part approaches the viewport, on a
       // resize, or as one of its requested images finishes loading/falls back.
-      let signature=`${stage.clientWidth}:${stage.clientHeight}:${document.getElementById('floorName')?.textContent}:${Math.floor((view.globalCamera-item.offset)/padding)}`;
+      let signature=`${window.ORSAY_RECAST?.revision||0}:${stage.clientWidth}:${stage.clientHeight}:${document.getElementById('floorName')?.textContent}:${Math.floor((view.globalCamera-item.offset)/padding)}`;
       if(item.zone==='west28')signature+=`:${Math.floor(Date.now()/60000)}`;
       let entry=cache.get(item.zone);
       if(!entry||entry.signature!==signature||entry.imageState!==imageState(entry.images))entry=capture(item,time,signature);
@@ -2354,7 +2431,7 @@ window.ORSAY_LESSONS=[
       else{active=null;requestVisitSave()}
     };
   }
-  let trip=null,tour=null,next=null,paused=null,pausedBend=null;
+  let trip=null,tour=null,next=null,paused=null,pausedBend=null,pausedArrival=null;
   const bar=$('guideProgress');
   function snapshot(){
     const target=trip?.s||paused;
@@ -2395,15 +2472,16 @@ window.ORSAY_LESSONS=[
     if(cancel===true)paused=null;
     else if(trip)paused=trip.s;
     pausedBend=paused&&cachinBendWalk?{flight:cachinBendWalk,direction:trip.bend}:null;
+    pausedArrival=paused?trip.onArrival:null;
     trip=null;status();requestVisitSave();
   }
   $('guideToggle').onclick=()=>{
     if(trip)stop();
-    else if(paused)start(paused);
+    else if(paused)start(paused,pausedArrival);
     focusWalkingSurface();
   };
   $('guideEnd').onclick=()=>{stop(true);focusWalkingSurface()};
-  function start(s){
+  function start(s,onArrival=null){
     if(dialog.open)dialog.close();
     if($('mapShade').classList.contains('open'))closeMuseumMap();
     if(pendingVisitResume)finishVisitResume(!!pendingVisitResume.checkpoint);
@@ -2415,8 +2493,8 @@ window.ORSAY_LESSONS=[
     keys.clear();focusWalkingSurface();
     walkTargetId=null;renderWalkTarget();requestVisitSave();
     const bend=pausedBend&&pausedBend.flight===cachinBendWalk?pausedBend.direction:1;
-    paused=null;pausedBend=null;
-    trip={s,zone:null,steps:[],stall:0,path:null,bend};
+    paused=null;pausedBend=null;pausedArrival=null;
+    trip={s,onArrival,zone:null,steps:[],stall:0,path:null,bend};
     status();
     $('toast').hidden=true;
   }
@@ -2469,6 +2547,7 @@ window.ORSAY_LESSONS=[
       next=tour.items[tour.items.indexOf(a.s)+1];
       if(!next)tour=null;
     }
+    if(a.onArrival){a.onArrival();return}
     notify('已到《'+a.s.w.title+'》前 · '+(window.matchMedia('(pointer:coarse)').matches?'点「观赏」':'按 E 观赏'));
   }
   function row(s,index){
@@ -2522,12 +2601,21 @@ window.ORSAY_LESSONS=[
     if(trip&&e.target.closest('button')&&!e.target.closest('#findPainting,#paintingGuide,#guideProgress'))stop();
   },true);
   window.addEventListener('blur',stop);
-  window.ORSAY_GUIDE={get moving(){return !!trip},get bendDirection(){return trip?.bend||1},snapshot,stop,advance,mapResults,showLesson};
+  window.ORSAY_GUIDE={walkTo(id,onArrival){
+    const target=stops.find(s=>s.id===id);
+    if(!target)return false;
+    active=tour=next=null;start(target,onArrival);
+    return !!trip;
+  },get moving(){return !!trip},get bendDirection(){return trip?.bend||1},snapshot,stop,advance,mapResults,showLesson};
 })();
 
 ;
 // orsay-palettes.js
 window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#656564","#7b7b7b","#94928d","#d0ccc6"],"assets/completion-content/15413.jpg":["#78746d","#818080","#949189","#b2aea7","#d3cfc8"],"assets/completion-content/16012.jpg":["#080808","#4c4c4c","#868686","#b3b3b3","#cecece"],"assets/completion-content/16015.jpg":["#473b34","#6b5b50","#827265","#968e88","#c1bdb9"],"assets/completion-content/165829.jpg":["#514c4a","#876d63","#989897","#a79b94","#a8a7a8"],"assets/completion-content/175048.jpg":["#342419","#676460","#958270","#a39d96","#bfbeb9"],"assets/completion-content/200186.jpg":["#555149","#7c7062","#958d84","#d7d7d5","#e5e6e4"],"assets/completion-content/204680.jpg":["#3e3c3a","#62605e","#a6a5a2","#c4c5c3","#cfcfce"],"assets/completion-content/5036.jpg":["#1b1815","#463e3a","#89725f","#ae9c8d","#dbccbc"],"assets/completion-content/6036.jpg":["#1d1e18","#4f4a37","#686553","#b3ad99","#d3d2c1"],"assets/completion-content/6465.jpg":["#5b5a5a","#686664","#6b6b6b","#878177","#bab2a5"],"assets/completion-content/709.jpg":["#442019","#696759","#7a7563","#89846d","#9c9682"],"assets/completion-content/8154.jpg":["#2c2927","#8b8885","#c5b19e","#c9c8c7","#e0e0df"],"assets/completion-content/8594.jpg":["#332f25","#74674a","#8b8574","#b5afa3","#d6d2c8"],"assets/completion-content/9990.jpg":["#1e1a16","#3d2d18","#4a3e2a","#916f48","#b9a483"],"assets/image-cache/0169ef5ec7481b1b98df.jpg":["#1a100b","#3c210b","#63350e","#5d4025","#896745"],"assets/image-cache/01ba862f57ddb1b56e61.jpg":["#1b1f32","#323640","#907743","#a78a41","#ab9d70"],"assets/image-cache/02d61b3d8c9960f405e5.jpg":["#24231f","#2f2c26","#3c362b","#5c4934","#827358"],"assets/image-cache/03d7b9bccefe8699e939.jpg":["#1a1208","#412a1a","#7e4828","#756b52","#b39a73"],"assets/image-cache/04a9dc76313c3142ccca.jpg":["#503f35","#56515d","#7a8785","#be9861","#d3bfa0"],"assets/image-cache/060228706efc646e25be.jpg":["#3c342d","#766152","#848179","#c0afa2","#e3e4e4"],"assets/image-cache/065ea495744105d0185c.jpg":["#2a1b09","#4e2b10","#5d3315","#683b1b","#945c2e"],"assets/image-cache/06b63ed8c0f1dfa7eec5.jpg":["#16120a","#27190e","#775f2f","#a68a5d","#c7ad84"],"assets/image-cache/072bac3f0d9b192d1e27.jpg":["#3a2f29","#5b555e","#90705f","#bc916c","#c6ac9f"],"assets/image-cache/08f45dcf2fa87a07976d.jpg":["#403927","#615d43","#7c714a","#877d5f","#ad9b72"],"assets/image-cache/099a34db998f351bbd0d.jpg":["#0f110f","#1b382b","#40604e","#7f8978","#9eb1a5"],"assets/image-cache/09c9f642f21e7bc1e4c8.jpg":["#80898a","#9db4c3","#bdb1ac","#bec5c1","#dfccc4"],"assets/image-cache/0ab28af43600e08ff1b7.jpg":["#462410","#64584e","#8b5829","#9c8773","#d3d1cf"],"assets/image-cache/0cb4d237dad9b8fbe799.jpg":["#5b5a54","#696862","#757671","#878680","#aaa69e"],"assets/image-cache/0eea4b79b7be37f0ac58.jpg":["#7c7b76","#9b9b99","#b9b5af","#d7d5d1","#eae9e7"],"assets/image-cache/0f7277cb70b9f9d309c7.jpg":["#34332e","#48453f","#5f584e","#7c7870","#a29e98"],"assets/image-cache/0f75cf51ce80a80ca9cd.jpg":["#98a69e","#b3b8b5","#bfc2bd","#cbd0d1","#e1e2e0"],"assets/image-cache/10ca7b54176ba9426752.jpg":["#6d5133","#916c42","#b9894d","#d5ac7e","#eeceab"],"assets/image-cache/122cd9603edf799b29a6.jpg":["#464f29","#565c59","#7c7b68","#a6a2a2","#e2e9f4"],"assets/image-cache/12717592fde1ab7dadfb.jpg":["#3c3122","#53442d","#827250","#9da287","#c2c7a4"],"assets/image-cache/12ac85b61efc29eb335a.jpg":["#544127","#987d4b","#c0b189","#d8cea8","#e5deb9"],"assets/image-cache/14881b8692d6cf382b3e.jpg":["#252019","#5f4927","#878270","#b6a688","#c5c7c2"],"assets/image-cache/14a4fb78513453ccc781.jpg":["#473827","#534f53","#927e6f","#9d8547","#b09f71"],"assets/image-cache/14ee43ef936485272c3d.jpg":["#272823","#4c4c46","#6d6b66","#8a857b","#afa695"],"assets/image-cache/14fd92af6ad95e09fe65.jpg":["#6a643e","#5c6a60","#93826a","#ba9a35","#9aa884"],"assets/image-cache/153cb13f9f4ad7cc132b.jpg":["#42392d","#71604a","#8e8877","#bda586","#bbc6b9"],"assets/image-cache/175c94991fb3bec5147c.jpg":["#26373f","#274863","#396582","#61715a","#618690"],"assets/image-cache/17efa8ca872915a7f2d5.jpg":["#3f2f25","#4f4139","#80756e","#d4d4d4","#ededed"],"assets/image-cache/19b0c2df309048c139b3.jpg":["#626b53","#88755c","#80889a","#a48d80","#aca1a3"],"assets/image-cache/1a211813e9b74f28e34a.jpg":["#566933","#768439","#849262","#a8b391","#b2c0ac"],"assets/image-cache/1b87783f5aa10ff70ee3.jpg":["#a16a46","#96856a","#aa864e","#bba988","#d2c9b1"],"assets/image-cache/1bfbf11fdddc562e1b14.jpg":["#5c524a","#988c7f","#aea193","#bbad9e","#cabaa9"],"assets/image-cache/1c76d2d7a7ccd924364a.jpg":["#665b55","#7c7876","#818183","#9c9087","#bfb9b4"],"assets/image-cache/1d45709eba8bbb6d19dd.jpg":["#715544","#9d8069","#bc9f86","#cfb299","#e3d0c3"],"assets/image-cache/1d5203acdad67b9ac722.jpg":["#1b1511","#4a3a32","#6f4936","#7f6755","#857979"],"assets/image-cache/1d921fc5be2a50fbb995.jpg":["#3b302d","#504b4b","#888584","#b3b3b4","#cccccc"],"assets/image-cache/20a943c4c9bca6269276.jpg":["#3a3528","#454336","#6c5f3f","#9a885d","#bea673"],"assets/image-cache/22b2216d966999c46260.jpg":["#a76e49","#d48b4e","#ada797","#ddc7a6","#e6d6bf"],"assets/image-cache/22dd1def57c2106ef7a1.jpg":["#37331a","#3b3721","#483e21","#564724","#74612d"],"assets/image-cache/22f57b29f660d3e27d56.jpg":["#2c2519","#4d4334","#87817a","#a5a2a0","#c9c5c2"],"assets/image-cache/237cbe3e7034e41d2243.jpg":["#536136","#5a694e","#808144","#969066","#a9b4a7"],"assets/image-cache/24dc18ce595c27d04897.jpg":["#4a4f3b","#596258","#706f57","#6c7b74","#868a79"],"assets/image-cache/272ac20ee5e7c0a49b4c.jpg":["#3e301a","#644716","#83631d","#a98f6e","#d1b98b"],"assets/image-cache/281db05b08c1bc1ae891.jpg":["#2b2e25","#484832","#605a52","#7c7a6e","#8e9d9c"],"assets/image-cache/28739537d6175aef7fcc.jpg":["#53635b","#647670","#878877","#919a92","#bcb9aa"],"assets/image-cache/2949e4e4550f333f3a68.jpg":["#392c20","#583f29","#67543d","#866d4f","#a99673"],"assets/image-cache/2997bc417bc43c558317.jpg":["#343434","#625c4f","#7d745e","#938b77","#c3bcab"],"assets/image-cache/2a750ea184619effd592.jpg":["#262110","#473e1d","#70673d","#ac9e75","#c2b98e"],"assets/image-cache/2ac334707e6afcccaffd.jpg":["#3c3725","#594836","#665b59","#8d7366","#989191"],"assets/image-cache/2b365abb5da6bc8154cd.jpg":["#515b4c","#746f56","#80806f","#a59877","#d1c29c"],"assets/image-cache/2bcdd4c36b77d651b507.jpg":["#392f29","#573524","#5c3e2a","#79593c","#b2946f"],"assets/image-cache/2c775e587e713363f9c8.jpg":["#302d29","#4b4a42","#715a3a","#716b5b","#c4bba3"],"assets/image-cache/2f132a8109fa563e860f.jpg":["#65796e","#77968c","#a6a285","#9db4a6","#ccc8ae"],"assets/image-cache/2fdbf59b22420adf280d.jpg":["#4b6244","#c65c4c","#758787","#ce9d6e","#c2b6af"],"assets/image-cache/2fe5afb9e8f3b3d3bc56.jpg":["#3b4565","#38499d","#838996","#908c6a","#c0b79e"],"assets/image-cache/3030a319c0f479ceb0df.jpg":["#1c0905","#37220f","#645d3f","#b0a17a","#dacfac"],"assets/image-cache/30aeff2d83b188fd1b05.jpg":["#7c5e3e","#a07733","#a17a46","#b78835","#b88647"],"assets/image-cache/31f4f58f9c1ff97bdf74.jpg":["#2f2f2f","#565656","#6d6d6d","#959595","#cdcdcd"],"assets/image-cache/324d77f07275b81f84f3.jpg":["#261706","#4e3d20","#776642","#8d866a","#c2ad7d"],"assets/image-cache/3260843d8618702e9bfc.jpg":["#1e150b","#352313","#6d4324","#785c34","#9c7857"],"assets/image-cache/3276d0438093db16851d.jpg":["#182422","#1b2623","#1e2824","#222b25","#3c483d"],"assets/image-cache/3342efb5d783bd74a0b6.jpg":["#000000","#020101","#716d68","#b1b4b0","#cac5c2"],"assets/image-cache/337a85cfeda0f32dafd6.jpg":["#3a2b14","#57411a","#6d5225","#b0a178","#e1d09e"],"assets/image-cache/340492dc1df13be28584.jpg":["#645a58","#6d615f","#796c69","#847670","#9d8f88"],"assets/image-cache/340ab1d6b6da97a41133.jpg":["#342a19","#4b6f5c","#916d39","#c29c46","#b1b39b"],"assets/image-cache/3461fd45f9036dd34bb2.jpg":["#442e23","#765c48","#917965","#bda182","#ddc4a1"],"assets/image-cache/3462204bcdd5396afa55.jpg":["#322717","#60482b","#827a5c","#bdb298","#e0dac5"],"assets/image-cache/3555262c0501f6dee3c4.jpg":["#76736a","#8e7765","#a1a49d","#b3a380","#bbb499"],"assets/image-cache/36912985bfc73959fde7.jpg":["#322e25","#433d30","#5b4f3b","#8b7052","#c7a97d"],"assets/image-cache/371ee5393c6660803432.jpg":["#22200c","#292b1a","#554d1a","#66684b","#bbb185"],"assets/image-cache/382da5f6ca5694df61e7.jpg":["#342111","#514223","#715329","#8e6d3c","#a98f66"],"assets/image-cache/3881586aff27bdc02660.jpg":["#7c7b79","#8f8d8b","#9c9b9a","#aaaaa8","#bfbebd"],"assets/image-cache/394f82c76a85cfaeed41.webp":["#2e3652","#7d604c","#7f7676","#a88861","#b1a28e"],"assets/image-cache/39d606577213022c4073.jpg":["#454733","#465a48","#6a6a51","#786a31","#a0815b"],"assets/image-cache/3a14b60128e657290e47.jpg":["#292019","#5e5042","#757068","#a49c90","#c5c3bc"],"assets/image-cache/3a16490af3cae6656c11.jpg":["#201d18","#2a251d","#604b2b","#ab8852","#c9b593"],"assets/image-cache/3a89f83dabc0770d3e48.jpg":["#8a7237","#8396aa","#ae9550","#c6b476","#c1be9b"],"assets/image-cache/3cf1773f8373fbe3128c.jpg":["#181f1d","#363329","#735f3b","#836f44","#b0936c"],"assets/image-cache/3d406be5552c13490e0a.jpg":["#1e1e1d","#403e3b","#5c5a56","#7c7b78","#979695"],"assets/image-cache/3d5ab9d1b15aed2d65b3.jpg":["#43461a","#4d4e32","#5b6310","#898259","#bbb3aa"],"assets/image-cache/3dbeb7b03697cea9613a.jpg":["#49301d","#4d4331","#6a4d36","#826d55","#b19979"],"assets/image-cache/3f1d2ec5aec1e87e74be.jpg":["#4d3825","#535557","#7b5423","#706a61","#9c7d55"],"assets/image-cache/4036f2b9fd6055c31fde.jpg":["#150d0d","#504e48","#827f78","#a1a098","#c2c6c2"],"assets/image-cache/40d9e512e778625ddd89.jpg":["#6e8481","#8aadb9","#b9a778","#aebeba","#a7c7d2"],"assets/image-cache/4350049619483f085290.jpg":["#626572","#738095","#9b9795","#909baa","#a9abad"],"assets/image-cache/4670571c3b8b07099a0f.jpg":["#3c2e27","#755443","#beb5b0","#dcc8bf","#d9d9d9"],"assets/image-cache/46bc78d3cb667af5df36.jpg":["#707162","#a68d61","#acc08c","#ddb75e","#d9cb9e"],"assets/image-cache/475b52b70b096871790e.jpg":["#5c513e","#8a6c3e","#a87830","#ae8248","#c4ab86"],"assets/image-cache/482426689481bac481e2.jpg":["#40493c","#475a5d","#72653d","#616f64","#8b8762"],"assets/image-cache/49601a3bf81a8cb8d303.jpg":["#1a1d1b","#302216","#514c40","#b9a786","#c6c5b3"],"assets/image-cache/49c2657f9ec63ae5703d.jpg":["#1b1712","#443a2e","#784e33","#64584c","#907259"],"assets/image-cache/49cff39e600e464f69c6.jpg":["#726c5a","#8b9268","#949e9a","#b79981","#c2bb9d"],"assets/image-cache/4a746f002cfd42e9f4f7.jpg":["#303e46","#526859","#847a68","#b0a968","#b3b5a5"],"assets/image-cache/4b8a2847fe7db36915e2.jpg":["#363e29","#435035","#5a5b3b","#667353","#9c977d"],"assets/image-cache/4bbc86fb27179625ac5f.jpg":["#271c0c","#3e2e12","#6a5324","#a58a4e","#c2a971"],"assets/image-cache/4bfea9f9cd10da3c0419.jpg":["#222217","#454130","#42423d","#565751","#bba475"],"assets/image-cache/4c40cfce99730a419d63.jpg":["#748b91","#84949c","#9fa7aa","#b7b6b4","#c7c5c7"],"assets/image-cache/4cd9f3e56438a9e85369.jpg":["#533c1e","#675c49","#90744a","#bd9b5a","#cab583"],"assets/image-cache/4ce1ac0424f691c75760.jpg":["#8d877e","#afb0b3","#c8c2bd","#c7c9cd","#ddd9d3"],"assets/image-cache/4d55831963ee14d77e77.jpg":["#503526","#6c3d24","#6b513c","#815a37","#8e7864"],"assets/image-cache/4dafcca0fa7fdf554ec1.jpg":["#3d3932","#644837","#885c41","#927e68","#b49b84"],"assets/image-cache/4e1c2adb9b4f75526a10.jpg":["#211414","#303039","#6e6047","#a78d63","#bba689"],"assets/image-cache/4efe6f864cd288204c20.jpg":["#3e3e3e","#656565","#858585","#c3c3c3","#f6f6f6"],"assets/image-cache/4f9a6768079a304e5112.jpg":["#181815","#4a4538","#686857","#7d7e7b","#a4a49f"],"assets/image-cache/4fff2b571f106f6f815e.jpg":["#4c4527","#68532d","#746442","#947f5f","#ae9b81"],"assets/image-cache/5000e58bb222c44a829a.jpg":["#2f2310","#3b2d1c","#735632","#93825b","#b39b6c"],"assets/image-cache/50d6aba3d0b33ebae35a.jpg":["#1b1510","#3a2519","#614221","#a1906c","#b9b494"],"assets/image-cache/519b4ee9f2dfbe899892.jpg":["#6d4939","#a06952","#a87864","#bc8c73","#caa691"],"assets/image-cache/52887c851b664cdf9d84.jpg":["#342920","#4e3b28","#5c482e","#6b502f","#826942"],"assets/image-cache/53ed7dbed26186f7b031.jpg":["#40516e","#76818a","#a1a190","#a5aba5","#bdc4c1"],"assets/image-cache/55822b0c970e3c64519b.jpg":["#61604a","#8d7d5d","#9b9b8e","#b39e80","#beb5a5"],"assets/image-cache/55f4e2d70e5d2cf9d082.jpg":["#353019","#5f5028","#64634a","#796443","#81826b"],"assets/image-cache/5612fdacd7e639df8aee.jpg":["#251e14","#2d2d1a","#433923","#555431","#897450"],"assets/image-cache/56f6ca1d707bde480989.jpg":["#392f1e","#7b580e","#6c6451","#af8c44","#d5c9b0"],"assets/image-cache/58336a1814bacb5da319.jpg":["#403913","#58522b","#9a8558","#c9b48f","#edd09e"],"assets/image-cache/5863b835f213c25a15c9.jpg":["#14170a","#1b1d12","#222319","#5e553a","#ac966c"],"assets/image-cache/58dad04c290d280e5b7b.jpg":["#18212a","#2c474f","#615651","#5c7079","#97908e"],"assets/image-cache/5a1a09acfff675cb197a.jpg":["#5c573f","#9f764f","#d9965e","#aba382","#d1c8a4"],"assets/image-cache/5a49106f378bbba25025.jpg":["#7d6853","#978368","#af956e","#b1ae9d","#cac6b6"],"assets/image-cache/5a8646377723e527fd76.jpg":["#53575c","#60708b","#9f6862","#bbae92","#caaf66"],"assets/image-cache/5aaef67de9c52a9f6092.jpg":["#4d4034","#6b4d39","#78674a","#9a8145","#a08f61"],"assets/image-cache/5b3e87ab3fbcf9365fb1.jpg":["#736e5d","#948d7a","#b1a587","#cabb95","#d6caab"],"assets/image-cache/5d63540baf0cd839bc29.jpg":["#474c51","#757b79","#7b8594","#9d9594","#b1adab"],"assets/image-cache/5d70f6399844b23d2ab5.jpg":["#3f3926","#50595b","#69583f","#626d75","#807d76"],"assets/image-cache/5e31f28c8714ee76a6c2.jpg":["#542c20","#95562f","#ab9a8d","#c8c7c1","#efefec"],"assets/image-cache/60d19e56672b0831511c.jpg":["#34342d","#45473b","#787f70","#b1b9a9","#d1d8c8"],"assets/image-cache/619b984af27843efb548.jpg":["#453926","#604f32","#7c6d4b","#8b7c57","#9c8755"],"assets/image-cache/62e9da45b5cbc093b9d4.jpg":["#6a4124","#7b7b64","#a8875e","#abad97","#f1e9de"],"assets/image-cache/651ffbc988d534beb9ff.jpg":["#573a1b","#866b4a","#ae9372","#cdb293","#dfccb3"],"assets/image-cache/6574ce9616cec68829f4.jpg":["#1e1e1d","#403e3b","#5c5a56","#7c7b79","#979695"],"assets/image-cache/65d2541090cabd8efcfc.jpg":["#938064","#aaa68a","#c0a377","#bdad8f","#bcb5a0"],"assets/image-cache/666eb0777ecc30c09efe.jpg":["#33271e","#605040","#817566","#aa9885","#ddd6c8"],"assets/image-cache/6721765a2843515d5d72.jpg":["#4b605d","#777e6d","#949985","#b2a992","#c4bcb3"],"assets/image-cache/69fd198f666b429cc84e.jpg":["#6d7d72","#b0a893","#abb0a6","#c3b8a3","#d1cdc2"],"assets/image-cache/6a5c00998e58e7866f20.jpg":["#3a220e","#572d0d","#623611","#56452e","#a3a39b"],"assets/image-cache/6abc5f651fe6b3163e3a.jpg":["#52474a","#706a70","#9e8e87","#c7b8a4","#dbd1c7"],"assets/image-cache/6c07d96c93576ae3fd84.jpg":["#6a6554","#907e64","#8b8277","#a8977b","#c4beba"],"assets/image-cache/6c183e05d687260dfed2.jpg":["#433923","#684e30","#7f5538","#8a6754","#9d7c65"],"assets/image-cache/6c8325d71019a2795bbe.jpg":["#725e3e","#817351","#9d8256","#a0a396","#c3b8a3"],"assets/image-cache/6dc81423a4052341861c.jpg":["#3a2e1f","#594427","#724a25","#766942","#988255"],"assets/image-cache/6e01c6f083a041ffe0d7.jpg":["#321e13","#433727","#624931","#885f40","#c58a5c"],"assets/image-cache/6e054e31165f140bdba1.jpg":["#38332e","#535456","#74716e","#8f8578","#c0c1c1"],"assets/image-cache/6efaa3f8ee1f80c0a39d.jpg":["#322e25","#41372a","#564630","#6a5539","#897350"],"assets/image-cache/6f5ab4259e2f6cc63d2b.jpg":["#1c2422","#3f4744","#7c8881","#98a49a","#dae6da"],"assets/image-cache/6fac4c498c3284551388.webp":["#382918","#78552a","#76716a","#c0925e","#cdbdb1"],"assets/image-cache/6fb96a9dd4f6e6b8ca55.jpg":["#514638","#597367","#8e7365","#9f9d99","#b6b0aa"],"assets/image-cache/722994827d7cbd92bba1.jpg":["#694730","#8a6745","#a1875e","#bcb19e","#e9e9e2"],"assets/image-cache/7311cc590838a088d86b.jpg":["#262520","#414e46","#645a3e","#5a736c","#90938a"],"assets/image-cache/73285cd2373e8f7cfe9a.jpg":["#33332e","#4a4a43","#695041","#79725c","#b9a480"],"assets/image-cache/74cf6f58ec2610a1a0d7.jpg":["#322a23","#514331","#6c624d","#a8856a","#c4b58e"],"assets/image-cache/74e378faa444fbed0eaf.jpg":["#000000","#090909","#454545","#a6a6a6","#fdfdfd"],"assets/image-cache/75a815e3efea3bb7e4d4.jpg":["#576c71","#8c8b70","#b59372","#909c94","#bdb7a9"],"assets/image-cache/75ea8b297c0b306aec8d.jpg":["#293820","#376e5f","#9f9a77","#d7c99a","#ede7c0"],"assets/image-cache/768063532b9930d54390.jpg":["#000000","#1e1e1e","#dadada","#ffffff","#ffffff"],"assets/image-cache/774ea8babe05484d9c97.jpg":["#3b412e","#4d4d37","#6a684d","#908972","#bdb7a3"],"assets/image-cache/77b4c64f344571b7d816.jpg":["#514735","#7f704e","#8c8268","#a59b7a","#b2ac95"],"assets/image-cache/788bd6fecff8fed38003.jpg":["#415146","#4d6e50","#737b3a","#6a7b56","#a3966f"],"assets/image-cache/7ae19dbdd35120ac28c9.jpg":["#1a1208","#412a1b","#7e4828","#7c644a","#ada17b"],"assets/image-cache/7b5feaa8d3c87014dc79.jpg":["#1a1514","#4b3b2e","#75614c","#8d816a","#b8a086"],"assets/image-cache/7be1b429e0d3f54fba3c.jpg":["#473b24","#5c4b2d","#645941","#7d6550","#98816c"],"assets/image-cache/7c0aa25e4733b923dd90.jpg":["#46341b","#624219","#59503f","#897856","#aea48b"],"assets/image-cache/7cd932e0252c378dba34.jpg":["#4b605d","#777e6d","#949985","#b2a992","#c4bcb3"],"assets/image-cache/7d596b57210f3b92247a.jpg":["#7a7552","#a8936a","#aaa695","#c8ad81","#c9c6b5"],"assets/image-cache/7d7bf8c8692ea0ab5a11.jpg":["#4d4a48","#5f6063","#777677","#8f9196","#b8b7b5"],"assets/image-cache/7d944fe7f4d5efd871d8.jpg":["#4f3d35","#685041","#786857","#95836f","#baa896"],"assets/image-cache/7e64089e5a6de71d02d0.jpg":["#516558","#62798f","#888774","#c2a780","#9fafaf"],"assets/image-cache/7f9c39de94e57e973be4.jpg":["#281e19","#41362a","#66442f","#826a47","#af9164"],"assets/image-cache/8178812538cf015e140a.jpg":["#63695a","#908a67","#8c908e","#baaa8a","#c8c2ac"],"assets/image-cache/8198fd358ddfe3233983.jpg":["#322e25","#413729","#56472f","#69553a","#887250"],"assets/image-cache/81fc290ee5b57be8a4d8.jpg":["#1d1409","#34200a","#3d260b","#4a3216","#835826"],"assets/image-cache/822b0226185041d29576.jpg":["#373737","#424141","#535353","#858583","#bfbfbe"],"assets/image-cache/82395e3785723514f54c.jpg":["#2d1d17","#5e4b3b","#7b715e","#8b7e6a","#aea48f"],"assets/image-cache/82ba4aebc6f8450717f3.jpg":["#552716","#7f4025","#915a40","#bf885e","#d4bca8"],"assets/image-cache/838f21bfea3c47d0884d.jpg":["#61412e","#996f44","#8f8483","#b39f8e","#d1c0ab"],"assets/image-cache/840ba5eeef0755dc2229.jpg":["#111007","#60573b","#a79873","#bcaa81","#ccc098"],"assets/image-cache/866b4a0ff9805f814d87.jpg":["#6e421c","#857a72","#9e7d59","#979797","#b0b0af"],"assets/image-cache/87410ba75439b9dbd567.jpg":["#343a32","#5d4026","#735432","#625f5c","#deccab"],"assets/image-cache/877dea5884b182d5c3ca.jpg":["#4a360f","#604b26","#765a0a","#a48345","#dfe0de"],"assets/image-cache/87d5564f4f1f6efde9d4.jpg":["#7a654f","#988673","#bcac97","#dad7cf","#e9e9e9"],"assets/image-cache/8866675e0f684cbc5d61.jpg":["#2b3023","#383e35","#696145","#7a7768","#a19278"],"assets/image-cache/88da5e60637196b4450e.jpg":["#334246","#3c6054","#556d55","#7a7054","#8d987a"],"assets/image-cache/8a31ac01df42e88be641.jpg":["#493a31","#7b716a","#a59685","#cbbcab","#d3cecd"],"assets/image-cache/8b8a3fafad8b0cc0d7ff.jpg":["#5e5950","#7a6854","#817674","#ab9680","#c2b4a1"],"assets/image-cache/8cbd8a3224df266eb809.jpg":["#555138","#6d6446","#76725d","#93886e","#acaf9f"],"assets/image-cache/8e1d1d789e9c6d705435.jpg":["#45403a","#525252","#746557","#a18368","#d1b093"],"assets/image-cache/90254503f9d1d1101849.jpg":["#4b3f2b","#635238","#806b41","#8c8060","#d0c09e"],"assets/image-cache/90311897a3bce9c5917f.jpg":["#766253","#9d8774","#b39b85","#c5ad94","#d4bca4"],"assets/image-cache/90385e6f12530e04fd70.jpg":["#2d1e0a","#5c4315","#876626","#977d48","#ae9e7e"],"assets/image-cache/9141871d5de170b82540.jpg":["#2c2013","#513a19","#574a32","#8a7347","#b1a470"],"assets/image-cache/91a24f1dd4c712a37873.jpg":["#282330","#352f46","#5b4b46","#555563","#818077"],"assets/image-cache/96084028501d54ec2d4d.jpg":["#3a4454","#3669a2","#63788e","#95734e","#b9b590"],"assets/image-cache/9692504f086be5bff86b.jpg":["#28282a","#43433c","#80755d","#d3c989","#d5cfa2"],"assets/image-cache/988ab812414c87d27a9d.jpg":["#474747","#656565","#878787","#b7b7b7","#e0e0e0"],"assets/image-cache/98d86593c1d3a0445824.jpg":["#332c27","#5c5545","#ad6e5a","#9f9179","#c2aa8c"],"assets/image-cache/9942cf1131068ade2a1d.jpg":["#6f6760","#989691","#a4a39e","#a8a8a4","#c4c1be"],"assets/image-cache/9c307f37ca78ef6e3da3.jpg":["#816149","#947e65","#b18e6e","#b6a492","#c9b6a3"],"assets/image-cache/9c81f6b22881b3255568.jpg":["#2b191c","#473435","#796a59","#878277","#c0b8a1"],"assets/image-cache/9e87cee5909c71d89781.jpg":["#362c24","#66503b","#8d7458","#b4aa8f","#e0d6b9"],"assets/image-cache/9ede231ff91ddc3faf89.jpg":["#473e1f","#7e6932","#9b976b","#c4bfa0","#d3d5cd"],"assets/image-cache/9edf0bed1e4d8b0f0ff6.jpg":["#645745","#976b54","#848486","#aa8c7f","#bdada0"],"assets/image-cache/a048dc1531481641af7b.jpg":["#383b3d","#797a55","#96aabe","#d3d1cf","#cedeed"],"assets/image-cache/a10c30dcfe6d1d6f979b.jpg":["#6e6150","#998565","#a1a290","#c2bc9e","#d3d2b6"],"assets/image-cache/a13b99b069cce38b0f38.jpg":["#535e5a","#667f91","#8f8e7b","#839daf","#a9b0b2"],"assets/image-cache/a2a2346c7b279ccffb54.jpg":["#392816","#5e4731","#816952","#918480","#c5b6ac"],"assets/image-cache/a3635db84c1ff38951e4.jpg":["#646c55","#849098","#a48e5f","#a2a5a2","#c0b19b"],"assets/image-cache/a41e909fd7933ad9232b.jpg":["#275c5d","#726150","#c05c29","#627f87","#c7b388"],"assets/image-cache/a5be6c4558c988d4178c.jpg":["#3b3a39","#525150","#686564","#8d8c8b","#c9c8c5"],"assets/image-cache/a69d57cbee8891740f3c.jpg":["#494322","#655b35","#7c6d48","#9b8e79","#c1b098"],"assets/image-cache/a6dd2e49e27ee5d09264.jpg":["#202019","#26231c","#322c1f","#7c5c34","#9c815d"],"assets/image-cache/a8dffea0de6e0b0dc359.jpg":["#1d1c18","#3a261b","#242f2b","#2e3932","#5a4932"],"assets/image-cache/aa416b996a0b16ae6a0d.jpg":["#5f5435","#8f8258","#a9885e","#b1afa6","#d7d4cd"],"assets/image-cache/aa7182483f0726ebb86c.jpg":["#212d28","#45534a","#677165","#8d9890","#d2d2c9"],"assets/image-cache/aa90ae1471c8fd578ea9.jpg":["#ada667","#a1adaa","#c1aa6c","#b7ae87","#bcbeaf"],"assets/image-cache/ab5b5aa9c75d79fe6172.jpg":["#010101","#090a0a","#2b2f32","#656a6e","#afbac5"],"assets/image-cache/abffa767fbbf959fce24.jpg":["#0f0a08","#261f19","#41372b","#645038","#9a7f59"],"assets/image-cache/aceb566976523bdeb6a3.jpg":["#5c595e","#887f78","#898e92","#9c968f","#abaaa6"],"assets/image-cache/acfad22f86a33b71c9c8.jpg":["#202323","#2c2f2e","#63543e","#897a5d","#ac9878"],"assets/image-cache/af424ea05226009de1ab.jpg":["#575758","#7b7770","#89939a","#b39f8f","#b2b4b7"],"assets/image-cache/b055a124eac2c39deb2f.jpg":["#585f52","#7d7455","#728190","#98846f","#a39e99"],"assets/image-cache/b1e2f119584208762554.jpg":["#1f1c16","#1c2b2b","#402a14","#60371b","#7f633d"],"assets/image-cache/b26994aba7844487727d.jpg":["#28140b","#35270f","#57340f","#6a5624","#8f7032"],"assets/image-cache/b290115e8f6a35663743.jpg":["#482827","#6c433b","#877566","#bca285","#cfc9c1"],"assets/image-cache/b29fa2e7b611083ef6af.jpg":["#34312d","#847f7c","#b7afad","#c4bfbd","#dad7d7"],"assets/image-cache/b36f452886ab69959497.jpg":["#301205","#5b401f","#9e7a47","#ab9065","#c7b08e"],"assets/image-cache/b3ad7489ebbadf45e02d.jpg":["#281f12","#3e2610","#503814","#4e4028","#8e7847"],"assets/image-cache/b3ae18c9e993dd20e14e.jpg":["#414d41","#675f4c","#747e6c","#988e72","#9db1a8"],"assets/image-cache/b439fdae5f1e8250764d.jpg":["#271c11","#2d2a1c","#2b4043","#574530","#827a68"],"assets/image-cache/b49666de242147847c4d.jpg":["#382816","#543d1f","#866742","#a68d67","#c3a77b"],"assets/image-cache/b4a31da69be179932599.jpg":["#5b594e","#776d58","#96835e","#a8a28d","#d8cfbe"],"assets/image-cache/b4a8b8aabe985b8c6bd8.jpg":["#4e463e","#5e584f","#5d5c58","#856b4f","#9c8a75"],"assets/image-cache/b4bdf99998fa5f8bd6e4.jpg":["#000000","#000000","#4e4e4e","#fdfdfd","#ffffff"],"assets/image-cache/b53e9d87c52e6b9f2285.jpg":["#625c4b","#767266","#989a92","#92aec5","#bac4c8"],"assets/image-cache/b67500582ceaba328af9.jpg":["#412523","#665247","#a19a8f","#d5d6cf","#e0e3e4"],"assets/image-cache/b67d274d305e835703bc.jpg":["#695e61","#806f70","#978782","#9d979d","#cbc8c9"],"assets/image-cache/b6ca76f4399945feeb35.jpg":["#24241f","#41392c","#67583b","#737668","#bdb18e"],"assets/image-cache/b71775da62719e7affe8.jpg":["#11110f","#272419","#613f15","#895011","#af9028"],"assets/image-cache/b771ee5557492eaec974.jpg":["#271b14","#462e19","#553d1b","#6d451f","#85671d"],"assets/image-cache/b7f3fc172215b5ea60e6.jpg":["#745732","#7b816e","#aa9368","#8a9d94","#a3ab9e"],"assets/image-cache/b801e3d94fffb61ae280.jpg":["#2d2928","#534b3b","#6b6755","#938569","#b5a989"],"assets/image-cache/bab0bb2a7a8595449a7a.jpg":["#2a2721","#413024","#5e4228","#7c6037","#9e7f53"],"assets/image-cache/bc282863172a1fb2607f.jpg":["#283531","#424f50","#676a5d","#7e7664","#9a856c"],"assets/image-cache/bcae0ef1a102e0a993a6.jpg":["#5f5d51","#736f5e","#837d6b","#b6b09c","#d0cbbc"],"assets/image-cache/bd930b6376482d0c8ceb.jpg":["#665838","#965135","#868351","#ab9756","#baab7a"],"assets/image-cache/bdd705fce246b4e357ef.jpg":["#37231f","#aa1f20","#dc2c24","#b85b48","#c1a695"],"assets/image-cache/bde8e7a51150e68ee8a9.jpg":["#4e4137","#697571","#947c5e","#849ca5","#a7b3b3"],"assets/image-cache/bedd0644c4f24521889a.jpg":["#343332","#605f5f","#acaba9","#c5c5c5","#d2d3d2"],"assets/image-cache/bfc77742921e62dcdb05.jpg":["#533e3c","#725a4f","#58626a","#76796f","#9b8970"],"assets/image-cache/bff6363646bb5a1c763f.jpg":["#242521","#413c2f","#6d3b2d","#565849","#78725a"],"assets/image-cache/c053bf79dc32bc17b526.jpg":["#423b39","#67675f","#886335","#957558","#ada183"],"assets/image-cache/c2004988e4630420fa06.jpg":["#8c5c56","#89736a","#a47265","#c48256","#ca9079"],"assets/image-cache/c3b6d8192ad3d9138f4a.jpg":["#404646","#64665d","#8e6e49","#65797b","#a29777"],"assets/image-cache/c5175f4c97650a52f352.jpg":["#667672","#889ca1","#aba49a","#b5b8b4","#cbcbc8"],"assets/image-cache/c5700473f8d7bc752dfa.jpg":["#975c24","#a6816b","#d38a70","#ddad7b","#e1af98"],"assets/image-cache/c5f3a768bfb96ed22e1f.jpg":["#3b3934","#74695d","#a9a29a","#c4b6a6","#d9cfc1"],"assets/image-cache/c71f4bd398589d5617f8.jpg":["#3d381d","#5e4b29","#97784c","#a99b7c","#c8c0a8"],"assets/image-cache/c86bbf589b74b9214248.jpg":["#0f0e0a","#3a2616","#896235","#967d54","#c39e79"],"assets/image-cache/ca38aa867a93a66baaa8.jpg":["#3a2c1d","#655345","#8a7157","#a3948a","#d3cdcf"],"assets/image-cache/cb16a8218581b15091e2.jpg":["#575048","#826d5c","#a19c91","#e1e0df","#e9e9ea"],"assets/image-cache/cb43eb9a9bc2ca287c54.jpg":["#3b3125","#634f29","#726747","#8e7846","#a29a81"],"assets/image-cache/cb6a760c79c1b16853d0.jpg":["#332d27","#5c5645","#ac6e5a","#9e9178","#c0a98b"],"assets/image-cache/cbe6d87b0853e7541914.jpg":["#19130d","#3c2e1f","#665540","#7f735f","#b8a88d"],"assets/image-cache/cd0822631eb2907c028a.jpg":["#434e5f","#676461","#686f78","#a18f76","#b8ae9e"],"assets/image-cache/cd1e29cf0847bb806067.jpg":["#52483a","#766b61","#b49978","#c5c4ca","#e6dfdb"],"assets/image-cache/cf5aa599d08a91dd439f.jpg":["#3b3734","#796e64","#aa9c8f","#cdbdad","#d6c8b9"],"assets/image-cache/d059fe0c5e41e73aa211.jpg":["#3c2a13","#3f392a","#8e661d","#a28357","#d1b57c"],"assets/image-cache/d0c79373b79ee6de3139.jpg":["#62503b","#9a753d","#957c5a","#cfb187","#d7c6a8"],"assets/image-cache/d11b82e49b7fef03fe7f.jpg":["#322d2b","#7d766b","#898986","#a1a099","#c3c7c2"],"assets/image-cache/d1ea158b667f547ecc00.jpg":["#675a36","#a2603f","#89683d","#a37f38","#b99d5a"],"assets/image-cache/d2a4ee21b00c7ef20b86.jpg":["#000000","#010101","#6c6c6c","#fefefe","#ffffff"],"assets/image-cache/d2cff4c35aa1d8dea184.jpg":["#322c25","#6f5a4e","#7e7468","#9c7c6c","#aca097"],"assets/image-cache/d30a6cfb3a2ab54f3830.jpg":["#3b200d","#604a3e","#966035","#b68e5f","#d6c3a1"],"assets/image-cache/d37240b1b070f9171854.jpg":["#463f30","#7c7775","#837e7d","#9b9694","#cbc9c8"],"assets/image-cache/d398e98dce4c4eed8ec2.jpg":["#553f26","#8a7558","#beae96","#e0d9cf","#e4dfd9"],"assets/image-cache/d3af95762bbd925ccd8b.jpg":["#675a36","#a2603f","#89683d","#a38038","#b89c5a"],"assets/image-cache/d3d64adcc1b08e9ac1bb.jpg":["#54453c","#906151","#9e9282","#cba98a","#d6cdbc"],"assets/image-cache/d583c17fffb22e8c651c.jpg":["#5c4e4c","#8b6e56","#9a7d60","#a5825c","#b09983"],"assets/image-cache/d60f4aefaf89213619b6.jpg":["#372d1b","#4a6e5b","#906e39","#c09b47","#b0b29a"],"assets/image-cache/d674f94e49a5c6e9b0e8.jpg":["#63422d","#7b5a41","#98785a","#b39576","#d3b895"],"assets/image-cache/d67ff8dfad9fe4f0601d.jpg":["#3d382b","#684f35","#7d6d55","#a79375","#bebcb1"],"assets/image-cache/d73b441a298ca10367bd.jpg":["#2b2314","#35362a","#664d21","#957f57","#d6b386"],"assets/image-cache/d7f1f62620a497024739.jpg":["#34464a","#4a5451","#4f6065","#8c8d8e","#bbc0c6"],"assets/image-cache/d91b15b213889959cd20.jpg":["#3f382e","#5f5241","#816850","#b1916b","#e8c494"],"assets/image-cache/d9cb3a7a8a2f6911fa16.jpg":["#55604c","#67776a","#928d7f","#8090bb","#c5b9c7"],"assets/image-cache/dacbf8f2c4a27f4526ab.jpg":["#7a452b","#a37961","#ca936d","#d8b69d","#e0cbb7"],"assets/image-cache/db8e3bddf5891fc59056.jpg":["#3a2e1d","#524530","#845d3d","#92876b","#b3aa91"],"assets/image-cache/dc8f97bba348c1d8c5a4.jpg":["#223631","#2e4e4e","#70644f","#9e8d57","#d7ae5c"],"assets/image-cache/dccaae846638a644bed9.jpg":["#567c8e","#87a7ad","#a1b7bd","#b7c2be","#c0ccce"],"assets/image-cache/de6701e734c5bd2edd0d.jpg":["#464735","#555644","#726a50","#778171","#8e8f75"],"assets/image-cache/dea56f1bb03048d4573f.jpg":["#312619","#645d4f","#b9b7b0","#e0dfd9","#e7e7e6"],"assets/image-cache/ded903dfc3012d14d442.jpg":["#3c3718","#564219","#6d5b36","#9f8c68","#dbcab1"],"assets/image-cache/dedc85361cb4b3cf0cfb.jpg":["#302c28","#665f56","#98866f","#a59889","#c8b59d"],"assets/image-cache/df2be122f3d099a9b3d0.jpg":["#613212","#8b755a","#b9b29c","#c0bdad","#cdc8b6"],"assets/image-cache/e0115bb10fdcdca40f8f.jpg":["#553e29","#6f6454","#9c6a48","#988e79","#c69871"],"assets/image-cache/e059ed6f52fdce2571f1.jpg":["#3b280d","#4c3a12","#684a16","#846622","#9a804f"],"assets/image-cache/e07ed5bfc201b8212595.jpg":["#2c342b","#3a4739","#525b49","#80856d","#b4c3a1"],"assets/image-cache/e1e20429ea9da2466cf1.jpg":["#48291b","#625244","#9a908b","#b5b4b6","#dededf"],"assets/image-cache/e1f3a57a97be13641f30.jpg":["#4d3e29","#535b51","#6d6549","#7f6d49","#9d835c"],"assets/image-cache/e234419c3e904bebb6fa.jpg":["#3a2c22","#574835","#685d4e","#928068","#b6a895"],"assets/image-cache/e252de13e7d620625c3b.jpg":["#434538","#56614c","#7c6e4c","#8f8c67","#c5b089"],"assets/image-cache/e27e58f472487937fc14.jpg":["#4c4c37","#777355","#8a8d8b","#a7a8a5","#b6b9b9"],"assets/image-cache/e3020fe2c833264319ab.jpg":["#3e2206","#553910","#7e5621","#a68144","#d3b77f"],"assets/image-cache/e3bf7d9ee8033a6c8f2c.jpg":["#2f2e29","#36443b","#624321","#684c40","#a3977e"],"assets/image-cache/e3e2fbc34d682150fe00.jpg":["#765e4f","#b8b6b3","#c4c6c5","#ccc8c1","#ced0cf"],"assets/image-cache/e4f1480f973de8770522.jpg":["#4a5756","#6b6d5f","#8e9c99","#babba9","#c0c5b9"],"assets/image-cache/e52f38d66ce2f6d3ecb0.jpg":["#483f3b","#776f69","#acaaa6","#e4e5e2","#f9f9f7"],"assets/image-cache/e5c1cd0c6f4e182fb834.jpg":["#161c19","#40433d","#70726f","#8d8d89","#999794"],"assets/image-cache/e66be05532e14047c6f9.jpg":["#687d93","#9fa09c","#a4abb6","#c0b2a6","#c1bcbe"],"assets/image-cache/ea6c4c217d25026b95c2.jpg":["#200d23","#3f2d39","#7b6963","#d5d4d4","#e9eae8"],"assets/image-cache/eb3c0c27b4398765dad5.jpg":["#342720","#5b4a34","#746b52","#95815f","#939d86"],"assets/image-cache/eb7852f3ef7027a96bed.jpg":["#625b56","#867e77","#a19891","#bcb3ad","#d1cdc9"],"assets/image-cache/ec2be878e572de89703a.jpg":["#5e606b","#837779","#8a97a2","#ada49e","#cfc9b8"],"assets/image-cache/ec56c13eb19152738f7d.jpg":["#64421f","#845b33","#a19582","#bdb5a7","#c1c3bd"],"assets/image-cache/ed074806d9ab3590d4de.jpg":["#2b351e","#434a2b","#606254","#989182","#b5b7b7"],"assets/image-cache/ed124cfac72659ac5f4b.jpg":["#503517","#846537","#9d917e","#b6a78e","#b5b4b4"],"assets/image-cache/edda451479dda70ccaf0.jpg":["#251a15","#4c3b2c","#816647","#928c73","#bbaf8d"],"assets/image-cache/eea3a5738496d2373516.jpg":["#7f4221","#99665c","#c89a97","#d1d0d0","#dedede"],"assets/image-cache/ef1cd92563ca8e5ce76a.jpg":["#3e5150","#666758","#7490a5","#b3a9a0","#c0c2c5"],"assets/image-cache/f00bbf9aa40e571a1573.jpg":["#656158","#697599","#b97f45","#aba38e","#d3a345"],"assets/image-cache/f02c46ad1cbbc8cae4e8.jpg":["#302d27","#5b4c42","#6a635c","#bbb0a4","#ecdfd0"],"assets/image-cache/f1a05d0fcfaf23354abf.jpg":["#342118","#53381c","#734323","#8f4913","#a16618"],"assets/image-cache/f1ebc039a5d86c4a8288.jpg":["#8e7559","#b0a890","#d0ac7b","#b1bc9e","#d6c4ae"],"assets/image-cache/f259b10cea6be475c55a.jpg":["#423a30","#675745","#8f7f63","#aba287","#d9d7c5"],"assets/image-cache/f25e2c69be51000e6165.jpg":["#383838","#706452","#808284","#a29f9a","#b0b0b1"],"assets/image-cache/f3f4d145bc20a6f9e258.jpg":["#1f1d1b","#3e271d","#4f4132","#88472c","#948367"],"assets/image-cache/f40bf55e59fb2e1ababe.jpg":["#3a463d","#5a6450","#677477","#989e87","#b4bcb9"],"assets/image-cache/f573cb02ca15f6ebc495.jpg":["#4e4130","#6f5136","#94633f","#a68542","#ae915f"],"assets/image-cache/f59327b12ad3863c4da8.jpg":["#36384a","#4f635f","#5e7c7e","#88928b","#909da2"],"assets/image-cache/f7654e96c28f8da8a6ca.jpg":["#3e3d24","#59594c","#80735f","#928f84","#b7ad9c"],"assets/image-cache/fce0de20789f9f1dd18f.jpg":["#2d301c","#504a27","#7a632e","#8c7c4a","#b7af81"],"assets/image-cache/fcfa1fdd20bd69b63f2b.jpg":["#201f22","#574e38","#837b55","#958961","#b5a87f"],"assets/image-cache/fd027f51731eebc3e896.jpg":["#070b0f","#3b3c3e","#828482","#b9b6b0","#d7d7d3"],"assets/image-cache/fe5cf437ab4e954f9bfc.jpg":["#5c5544","#89785a","#958f77","#b8b79d","#d0cfaf"],"assets/image-cache/fefc8bd3165f966b87a4.jpg":["#404a5c","#6b604c","#847a5b","#c68f44","#bf9f6b"]};
+
+;
+// orsay-temperature.js
+window.ORSAY_TEMPERATURE={"assets/completion-content/15413-2.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3eIiId3d3d3d4iIh3d3d3eIiZmId3d3eIiImYd3d3d4iIiJh3d3d3iIiIiHd3d3eIiZiId3d3eIiJmIh3d3d4iIiYiHd3d3mZmJiJl2dmiIiIiImXZmeIiIiHiIhmZmZmZmZmZmY=","assets/completion-content/15413.jpg":"d3d3d3d3d3d3d3d3iHd3d3d3d3iIiId3d3d3iIiJiHd3d3eIiZeJh3eIiIiYd4mHeIiImZmYiZh4iIiIiZmZmXiImIiJiIiZeIiIiJh4iIh4iIiImHiYiHiYiImYiZmIeJiIiZmJmZh4mIiJmZmpiHiYiIiZmZiIeZiIiIiIiIg=","assets/completion-content/16012.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/completion-content/16015.jpg":"maqqqqqrqqqZqqqpmqqqqpqaqqmJuqqqmZqqqZeJqqqZmqqqmYeqqpmaqqmZd6qqmZqqmKl4qqqZmaqJqIeaqomqqoiXh6qqmaqpmYiYqqqZmqmZmZmqqpmZqZmaqZqqmZmYiaqYmZmIiIiIiIiIiHeIiIiIiZiIeId4mIiIiIg=","assets/completion-content/165829.jpg":"d3d3d3d3d3d3d3d4h3d3d3d3d4iId3d3d3d3iIeHd3d3d3eIiId3d3d3d4iId3d3d3d3h3d3d3d3d3d4iHd3d3d3d4h3d3d3d3d3iHd3d3d3d3eIiId3d3d33ZiavHd3d3fu7u7ud3d3d+7u7u13d3d3zu7u7Xd3d3eJy7mYd3c=","assets/completion-content/175048.jpg":"iIiIiHd3d4eIiIiXd3d3h4iImZiHd3eHmImIiIh3iIeIiIiHd3iJhoiIiHd3iJl3qpiHd3d3iHfuuYiIiId4d+6oh3eIiIh37qiHeHiIiHful4d4eImJd+yHd3iIiYjs7pd3d3eJiM6Id3d3d4iIi4iZiIiIiImamZmpmZmqmZk=","assets/completion-content/200186.jpg":"d3d3d3d3d3d3d3d4qHd3d3d3d3iXd3d3d3d3mrh3d3d3d3iJund3d3d3eIiqd3d3d3d4iaqHd3d3d3eZqod3d3d3d5qqh3d3d3d3ial3d3d3d3d5p3d3d3d3d3mnd3d3d3d3eZd3d3d3d3d4l3d3d3d3eIiZmHd3d3d3eIh3d3c=","assets/completion-content/204680.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4h3d3d3d3d3iHd3d3d3d3d3d3d3d3d3iIiId3d3d3eIiIh3d3d3d4h3eHd3d3d4iHeIh3d3d3iId3iHd3d3d4h3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/completion-content/5036.jpg":"d3d3d3eHd3eHd3eJqIiId3d4iLu7l3d4iHiIrMuqd3iIiJmbu8uneIiImZq83Ll2iIiZq7msq5Z4iJm6qqu7p4iIm7u8y7uXiIiqqqqquqd4iau7qqqrp3iJm8uqqaunvLubuqq6q6ftyquqq7u7t+mqu7u7uqqouImZmZmZmZo=","assets/completion-content/6036.jpg":"mZmHeId4qZmZmYZ3d3iZmZmZhnd3eJmZmZmGiHdomJmpqYeIh3iJiKqqiIiIiKqZqqmYiJmZmqqqqYmIqZmZqqqZiZmqqZmZqqmZmpmpiZmqqpmamamZmZmaqZqZqamImZmqqpmpmZiZmaq6mqmZiIiJmqqpmYd4d4iaqqmYh3c=","assets/completion-content/6465.jpg":"d3d3d3d3d3d3d3d3iYd3d3d3eIiZh3d3d3d5mZl3d3d3d4qaqYd3d3d4qZqYd3d3d3eaiZh3d3d3d6qZiHd3d3d3mpmJd3d3d3eKmYl3d3d3d3mqmHd3d3d3eKqYd3d3d3d3qZh3d3d3d3epmXd3d3d3eZmZl3d3d3d4iIiHd3c=","assets/completion-content/709.jpg":"iImZiIiIiIiIiIiKiIiIiIiIiJ64iImZiIiInNmZmZqZmLm5d5mZmZmHendmiZmZmZibh2eZmZmZqqyZqZmZmpmqvc7smZmamqm+7u6ImZqZma7u7qmZmpmJnu7uyaqqmYic7s7pqquZmZruruuqqpmZmJqr2pqqmZmZmqqqmqo=","assets/completion-content/8154.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3iHd3d3d3d3eId3d3d3d4h3eId3d3d3h3eIh3d3d3d3d3iHd3d3d3d4h3d3d3d3d4iHd3d3d3d3d3eHd3d3eHd3iId3d3d3d3iId3d3etl4d4h47HeO13d3d4i+t+6nd3d3iI7p7rqqqaqqre4=","assets/completion-content/8594.jpg":"eImYiIiImZl4iIiIeJmZmIq4iIiJmZmZ25maiIeJmZmqmZiHiIqpmrqZmJiIiZiIyomYmImYmbrKiImHmbm829uIiZeJqa26qomZmImZvqqZiO65iJmtmbqZvriI3d7eqYiHiIiZmZm6qXd3iIiJmamYd3h3iIiJiIiIiIiIiZk=","assets/completion-content/9990.jpg":"qqqqqqqoiImqqqqruqh3iau8u7u664d5vNl4rL7sl4nd6c7Mjuh3ec3u7uh5lXd6vO7Nx3dliImruZmYy3mpiZiIiIjO7cuJl3d4iJm8moqYd3d4iZp3ipiIiIiJmInNmI7oiZmZqsyYiKiImYioiqmYmZmIiIiKqZmZmZmIiYo=","assets/image-cache/0169ef5ec7481b1b98df.jpg":"7su+7u7t7u7uzM7u7u7u7t7u7trO7u7uzLus3u7c7u66iIiLuJrsqqmHeIqZiJmauIeJi7iJ2Zqod57syYiJupiI7euoiIm6qIismIiIiIqpmIiIiIiIq6mZiZiIiJmrqqmZmIiqq827qqqYiJzMzcu7qqmIibvNzN3MzLu6zd4=","assets/image-cache/01ba862f57ddb1b56e61.jpg":"Z1VVREREREVVVVRmZUNERVVVWpmqhUVEVVWLu7uXRERVVXvMvKhERFVVbczOzEVEVVVbze3JRERVVVbdzKVERFVVVa3M10REVVVXzN3elkRmau7sy+7utXzu7u697u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/02d61b3d8c9960f405e5.jpg":"qZmIiZmIiIiIiIeYh3d4iIiIiMqHiIeJiImK64d4iZqImYnZd3eKqoiZiId3d4mamIiKl5mHiIiYd6uqqqiIiId4mZmrp3iIl4iIiIiHd3iIh3eHeIiHeIh4d4eIrbh4h3iIiIeamHiHiIiId3eHeIiIh3iIiIiImZmYiJmZmZk=","assets/image-cache/03d7b9bccefe8699e939.jpg":"mZmZmqqqrd6ZmZmZiJq+7pmZmXiYiK7uiImXe9mInt2IiIh72oee3JmZmYmqh57smZmamZ3KruypmZrtzu6+7su5zu7u7u7t7u7u7u7u7uy67u7u7u7u7Jnezu7u7u7siImZvu7u7uyIiIrbrO7e7oiIiaiau83tiIiIiZqbzO0=","assets/image-cache/04a9dc76313c3142ccca.jpg":"7u7u7u7u7u7u7u7u7u7u7u7MzMzLvMzu7mVmZWVWZ+7uZUVGZUZn7u5mZVl1RWfu7nVUV1RERe7udkVUVURF7u5lm2VVVDXu7qzcdGvmRu7unMkiO97J7u65ZiMp3Nvu7rdmNia83e7u27ucq+7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/060228706efc646e25be.jpg":"d3d3d3d3d3d3d3eIiHd3d3d3d4iIh3d3d3d4mc7Hd3d3d3ie7ud3d3d3eL7t53d3d3eIve7Xd3d3iIiqvsd3d3iIiJqs2Hd3d4iIiamZd3d3iIiImqqHd3eIiIiIqod3d3iIiIiah3d3iIiIiImHd4iIiIiIiId3d3d3d3d3d3c=","assets/image-cache/065ea495744105d0185c.jpg":"m8zMzMzMzMqs3e7u7u7u26ze7t3Mvu7srO7s3t3O7uy97u7u3c7u7L3u7u7uve7sve7u7u697uu87u7N7aq926zd65rJmqvKrN3amqqb3uqrzMqamZ3u66vMypqZru7rqrzaiZnN7uyqrNqZmc3u7Kqs2omZze7smprLiInM3ds=","assets/image-cache/06b63ed8c0f1dfa7eec5.jpg":"yqqqqqqquqy5mZmZmZmZm8qZmZmZmZmbuZmZmsqJmZu5mZmd7pmZm7mZmZvuqZmbuZmYiL6Zmqy5mYiIrIiazaq6iIibiJzey5h3iIiIje6nd3eIiIiO7qmYiIiIiO7uu7iIiIiJ7u67iIh3d4iM7piIh3iIiIju3d3dzc3d7u4=","assets/image-cache/072bac3f0d9b192d1e27.jpg":"MzMzNL3d2nY0MzMznO3bdlVEZkTMzMp2ZlXcVrvMynZ3Zsx6u7vJZpdmvrypvLlluJzu66m+6WV53u7rvN7rZmju7u267O5lZ97d7svb7mVoiKzu7r7tZXd43e7s7shlipre7ZzNypaauavNvd6cuonLvLqt3a27ebzMzc3MzMs=","assets/image-cache/08f45dcf2fa87a07976d.jpg":"yay7m8y7zLvZrMusu7y7qtmsy6zLqqqq6qvLqqu7mZnpjMurq7upmtmtzKu7vKqsu87ezcvMzcyd3bzOq6qslZqszM272rzLmaqorcu6rMyIiZdqu7mru5iZmIq7u7y8mJmqqru7y7uYqru7u8zMzJm7u8u8ze7tqrqry7ze7u4=","assets/image-cache/099a34db998f351bbd0d.jpg":"dWdmZmdmZmdkd3d3dnd3ZlR3d3d2d3dmVHd3fKZmdmZUeId4d2mmZmR4mHdpepZmZHeIqZeLyGZkd4nZd4yoVlNniahmZFdVVGRVREZEJWVVZlVERkM1dWZmVURVVEZ1dHWFhUYlRkV2dnVlVUVFVmVUZ3ZUVGeIhnZ5dlZlaJk=","assets/image-cache/09c9f642f21e7bc1e4c8.jpg":"d2d3ZmZmZmZmZmaJuGVVZhERElXKMzMzIRESQnkyMzMyIiOHmEMzMyIiIjaoMyMzIiIjOJZEQ0QzRDR5mqh3VFVVVZmZqIh4mZmaqZqqqquqqqqamqqqu6q7mJmZqrq6qZmYmqmrupiYiHmqmqqqVodnV5qqq7pnmHdmiHiGZXg=","assets/image-cache/0ab28af43600e08ff1b7.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3eHd3d3d3eHd4h3d3d3d3d3h3d3d3d3h3eId4iZiIiXeM3e7u7u7u6p7u7u7M7u3Kmp7u3t3u7sqLru7e7u7uuYqu7t7u7u65i87uy4ju7uqO7smbd6eIiHmHd3l3h3d3d3d3d3d3d3c=","assets/image-cache/0cb4d237dad9b8fbe799.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3eIiHd3d3d3d5mpd3d3d3d4mZl3d3d3d3iZmHd3d3d3eZqnd3d3d3eKqqd3d3d3d3qqqHd3d3d3iqqpd3d3d3eKqql3d3d3eJqqqXd3d3d4mZh3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/0eea4b79b7be37f0ac58.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3eId3d3d3d3d4iHh3d3d3d4iIeXeId3d3iIh6d4h3d3iJmHh3eHd3iZmYiHh4iHeIiIiIeHeId4iImIiYmHh3d3d3d3d3d3c=","assets/image-cache/0f7277cb70b9f9d309c7.jpg":"d3iIh3d3d3d3iIiYiZqHd3iIiJmpiYd3eIiZmZmJd3d3eImamoh3d3d4eYqaiHd3d3d3irmId3d3d3eaiIh4iHd3iJmIiIiId4mZmImIiIiIiZmYiYmIiIiZqIiJiJmIiJqpmYiIiJiImYiJmZmYiIh4iIiJmYiIiHeHh4h3iIg=","assets/image-cache/0f75cf51ce80a80ca9cd.jpg":"d3d3d3iHd3d3d3ZlVWeHd3d3ZmVVVXd3d3ZmdmZmZ3d3Zmd3d2Zmd3dmd3d3d2Zod2Z3d3d3Zmh3d3d3d3dmaHd3d3d3d2Zodmd3d3d3Zmh3d3d3d3dmeHd3d3d3d2Z4d3d3d3d3Z4d3eHd3d3d4d3d4h3d3d3d3d3d4iIh3d3c=","assets/image-cache/10ca7b54176ba9426752.jpg":"7u7u7u7u7u7u7d3d7u7u7e7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7tzu7u7u7u7u7t7e7u7u7u3t7u7u7u7u7u3u7u7u7u7u7e7u7u7u7u7tzO7u7u7u3d3Mzu7u7u3dzczO7u7u3d3dzczu7u7d7uzM7u7u7u7t0=","assets/image-cache/122cd9603edf799b29a6.jpg":"d3dmITMiQxVnZlYSNTEhVkRDZkZnUkdUMzRmVmZEZUJFVVVmVVVERFVWZmZmZlZWZ2ZmZmZmZleauqq8mZmYibzMu5vc2r3MiZmpmqmYmZl4mpmqqrqpiXd3d3d3eHd2d3d3ZlVVZFd3d3d3VERUZ3d4d3d2ZmZ3iIiIiImIiIc=","assets/image-cache/12717592fde1ab7dadfb.jpg":"qpmZmZmqvMuZiIiImJmpqpmaqqqqu6qpmZqqvMzMu5mYibve3e27qZiJvc3d3cupqZu8zcy7yqm6vMzMy7u6mbqszavMuqqYuru7vMy6qqmpqqu6zKqqmaqqqqvKmqqpqqmZmrqamZmpmZqqqqq6qpmZmZmry7uqmpmaqqqsy7o=","assets/image-cache/12ac85b61efc29eb335a.jpg":"qaqqq7q7u7uaqrq7u7u6q6qru7u7u7rdqrvMy7u7u+27u8zLu7u87bu7u7u7u7zsy7vLu7u7vN27vMy7u7u9zc3czczLy8293N7e3MzMzdu6693cy8zN7e7u7u7sy+7t7u7t7tzc28zN7u7u7d7qm93u7u7u7u6a3e7u7u7u7ts=","assets/image-cache/14881b8692d6cf382b3e.jpg":"3MzN3dy7u7y4iIiJmWVVWZm7iYiJh2ZqqLzLqZmYdnunrN3M24d3e7qN7t7IiYd7zbrcyoiIh3vN3NmcqZqYi6qql96b2pmrpniYqprLy5y4iZiZmZiZi7iKmZqbqJiLuHqYh3mYiIunarmXiJeIerd4qZmYiGd63M3d3dzcu70=","assets/image-cache/14a4fb78513453ccc781.jpg":"rLuZq6mqq82duHWqloZne52Zh6uXhmd7voqqu8t4h4qc3u3qd3mZqt7c2e5lup3t7ru37nbLfe7L2rzMh7he7u3Y7u7duG7u63fu7t3IeLyomu27mYmpiryM7u7t7u7u7t7u7u7u7u7u7u7d7t7u7smIaHeIiZqaury8uqvMqpo=","assets/image-cache/14ee43ef936485272c3d.jpg":"d3d3d3d3d3d3d3eHd3d3d3d3d5l3d3d3d3d3iYd3d3d3d3d4mHd3d4iIiIiqh3d3d5qqqpqpd3d3qqmIiqqHd3eZqHeKmod3d4iYd3l5h3d3h4h3eXmXd3eHiHeIeId3d4d4d4h4h3d3iZqYmImId3eaqqqqqql3eIiIiIiIiHc=","assets/image-cache/14fd92af6ad95e09fe65.jpg":"7uxO7u7pZmzu6Tjt7u12eO7rXu3uied37u6K7u5neXju7qruylVHd+3u687sp3ip7e7u7L2neJnu7shEaYd4ec7aqHiuh3iZ7uh37u53d53u2Hru7qd3meyLau7u6HaL65hX7u7lEoju3Fe87uURaO7oiO7u5CA47u7q7u7nRFk=","assets/image-cache/153cb13f9f4ad7cc132b.jpg":"h4iJmZiJiGZ2ZmeHdnd3ZXdmd3d3d2ZVh3d3h3d3ZlWJd3eId3dmaImZqah3iaqZi7uqy6qruqm7u7vMvay6q7zLu7yrmrqrzNqau7uququ7yoq6u6qqu7u7qKm7u7vMzKu5mrq6rMy8y7u8zLqrmszdzd3d3dy7zO7u7e3d7tw=","assets/image-cache/175c94991fb3bec5147c.jpg":"MiIiECEQIzQREQAgAAACIREAEAAgAAEAAAAAAAAgABEAAAAAAAAAABEAAAAAAAAARDIyEQAAAAB1hXZlQ2REZUREVEVCczNUZXNDNDNjM1VmgoRXU0EiV2VjZXeGZDJGVEJjZ5hURVVlVFNFZERkRGZBBWdkRFRFUzEDdmVVVEU=","assets/image-cache/17efa8ca872915a7f2d5.jpg":"d3d3d3d3d3d3d3iZmYd3d3d4mZiomYd3d4mZmaqZmHd3qpm7u6iZd3iqmbzMqZmHeaqZq7y5mZd5qpuqq6mal3mpmqqqqaqXeJqYmpmZmpd3qpmKqImZh3eZmYqpmZh3d4mZm8qZmHd3d5mby5mHd3d3iJq6mHd3d3d3d3d3d3c=","assets/image-cache/19b0c2df309048c139b3.jpg":"MkdkV0QzNEVFZXVEV2RFVWmIh1VVeVREaJhkOFVmczV4ZVR5ZEVTNIeHZ6qURGVEh4iHeaZUVXdoiIeImIZ4ZomZh3q3h5mIiph3ireZmYeqp3mru6qrq7vKmrusu7u7zMzNzLi8yprd3du8qaq6irzczMzbu6mZ3M3dze3Lu7s=","assets/image-cache/1a211813e9b74f28e34a.jpg":"d3d2dndnZ4h3d3d3Z3d3iXiIh3d3d3iIiIiIiHeIiIiZmpmqqpmamrvN3MzbqsiZvN7dzMzLuqq6zty8y7rcy6rOzLrNurvNu73busuqu83e7u3d7su7vMzLzd3c293d3evd3dzKy7ve7N28yqrO7rvN3u27qp28us3dzd3bqro=","assets/image-cache/1b87783f5aa10ff70ee3.jpg":"7u7u67y8y73u7u7rvLuqre3O7u7O7aqt7u7u7u7qqq3u7u7u7eqqre7N7u7sypqt7r3u7suqmq3tve7unKqarey87u6cqZqt7svu7suqqqzu3O7u6qq7rO7t7u7qrLys7u3u7sq7zK3u7e7u67vLre7u7u7uq8u97u7u7u27zM0=","assets/image-cache/1bfbf11fdddc562e1b14.jpg":"u7qqqqq6q7u6qqqqqqqqu7qqqqqqqqu7qqqqqqqqqruqqqqqqqqqu6qqqqqqqqq7qqqqqqqqqbuqqqqpmZmZvLqqqpiZmJmsuqqqqqqZmau6qqqqqqqaq7qqqqqqqpqrqqqqqqqpmauqqqqqqqmZqqqqqqqqmZmaqaqqqqqqmao=","assets/image-cache/1c76d2d7a7ccd924364a.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3iHd3eXd3d3eriqh8h3d3d6vNy32Hd3d3nN3MrYd3d3er3d3dl3d3ecrLzNyXd3d7y7q83ad3d3u6u7vNp3d3eIiauqmHd3d3d3d3d3c=","assets/image-cache/1d45709eba8bbb6d19dd.jpg":"u8y7upmZmZnMy8zMuZmZmczLvLvLqZmZzczMu8vKmZnNzMy8u8u6mc3MzMy7u7y5zd3czMzMu8rN3dzMzMzMy83N3MzMzMzMzc3czMzMzMzN3dzMzMzM3M3d3MzMu8zczd3MzMy8zNzN3dzdzMzM3M3dzM3czMzdzd3d3d3Mzdw=","assets/image-cache/1d5203acdad67b9ac722.jpg":"mt7Ly77arLqKuHd3eryr3ZuXd3d37rq6m4d3d3eLqZmKuqd3d3eJmYrO6XeIh4iImrzLuqupqquau7vL3qu9y4q7u83tusu7irq7zdt57Kqaq9yqh3i6ipqrdnh3iIi8mqhWeHd4d56KhWd3d3d3jod3d3d3d4mLmaqYmaqZm6s=","assets/image-cache/1d921fc5be2a50fbb995.jpg":"Z3Z3d3d3d3dnd3dnd3d3d3d4d3d3d3d3d3iHd3d3d3d3eIiIh3d3d3d4iIiHd3d3d3d4iHd3d3d3d3d4iIh3d3d3iYiImHd3d3eJmYmYd3d3d4iaqIh3d3d3eJmYd3d3d3d3iIh3d3d3d3eJmYd3d3d3iqqqqXd3d3eJmZmZd3c=","assets/image-cache/20a943c4c9bca6269276.jpg":"d3eJmZiIiIiHiJupmIiIh5iYvc2rl4iHq6ut7s7ZiIeZnL3t7u2Ih4i9ze7u7piIibvN7u7suYiIq73u7u26iImrru7u7sqIiZqb7u7u2oiKmJnO7uu5iYm7qb3s6ZqYiKu5nMrZmYmJmsrN3bmrq4q7zd283N3dqpvLuqu8zN0=","assets/image-cache/22b2216d966999c46260.jpg":"q83cy6qqqqre7u7tzMu8zO7ufu7sy7zL7ul77u7N3cvu2qvO7u7u7ey7u6zu7u7u7d7u7e7u7u7qu7up66mZ3uq7u4nqmZnu66u7mul4mO7tmqqc7YiJ7ty7u63uu7ztu7u7zMu7u7u7u7u8u7u7u7vMzMzLu7vLu7u7y7u7u7o=","assets/image-cache/22dd1def57c2106ef7a1.jpg":"qqqqmqmZqqm6mqqpmqqpqbqqqqmqqpmqq6u7q8uqqqurq6q7u6qqq6qqqryruqqbq7qr3Lqpm6qrqqvu66qbuZqqre7tqqupqqm+7t3Lu6mamr3u28u6uaqqq93M3MrJqqq8zczMvMq7zMyrusq8283LqqzMzN3bqqqqrMzMvdw=","assets/image-cache/22f57b29f660d3e27d56.jpg":"iIiIiIiId3eIiIiKqIiHd4iIiImYiIh3iIiIiZmIiIeIiIiamYiId4iIiaqpmIiHiIiJmqmYiIeIiJmrqZiIh4iImqqpmIiHiIiLqpmoiHeIiIuqmZh3d4iIipmZmHd3iHeKmZmYd3eIiImZmZh3d4iIiZmYiHd3d3d4iIh3d3c=","assets/image-cache/237cbe3e7034e41d2243.jpg":"zMmXaHhopTbO7ciZqTQyR8vcqbuph0iH7My6qquIq8m6q7qamoq5q765qpqpmZiq3ZeZmYmXqZvduaqoeJqHiczbmIyoqHd3u8uIiphkV4i6qYeZiIV5qNuqiMy6u97bupqt7tzN3u67ysve7dyt7tzN3N7dzd3O3dt43u7c3s4=","assets/image-cache/24dc18ce595c27d04897.jpg":"h3d3dmZmZmiHZmVVVVZlaJl3dlVVZ3h4iHZ3dmeIiGeIh3d3d2dlZ4iId5iHd2ZnmZh4iIiJmIiZmZqImIiId5qpmYqaiHiImcqYqpq5mYiYuYiYiamZiZiIiaqYiaqZiIiZqqiIipmYiZmqqYiImpiKqruqmImIiaqqq6qpmZk=","assets/image-cache/272ac20ee5e7c0a49b4c.jpg":"7u7t3u7t7u7e7dzd7u7u7t7c3u7u7u7u7u7u7u7u7u7KzuiO7e7u7riIiIjN7u7uypiIiJiKu93JmYiJ7buanLiZmL7tzdzduImZmr3tze3JiKqZm97uzNqb7u27zM3t2qze7u3M3d3azu7u7tzN3cm97u7cu8y82r3d3cvMzM4=","assets/image-cache/281db05b08c1bc1ae891.jpg":"mZmamZiZmZmZqZmIiZiIiJqqmomIiZmJqrqpmYiJmHiaqpl4l3mYeJh3d4dmmph4h3d3d2Z5mHiniHd2aJmIeKqYeIe3qamZqHd3iHZ3iImqd4d2Z1ZniKqXmIVXV3d4q5h4plZGZniql2apdmVnmZmYhmVUWJqqmZmqmHiZmZk=","assets/image-cache/28739537d6175aef7fcc.jpg":"dnZmVVVmZndlVlVVZnZmZ3eZZmd3Z2hmiJiGiHdmdmaZmXd3eHd2ZYmZiKmod3Zld2d62Zl3lmV3eGiZiHWEVXaHh5mIVzNniHiHmZVEI1aIeHeJlkMjRnZ5aImXRER4dmRnmahndXd5ZHiZmIiIl5iFiYmHeJmJmImZvMuIiZk=","assets/image-cache/2949e4e4550f333f3a68.jpg":"vMzMzNzMze27zMvMzMzN7bvMzMzMzM3MzMzMzM3Mzd3MzMyqnMzL3M3d3Ypsu7i7zd3Mq5qsyczN3du5vbuovMzMu8mdy8jMzMzM2r3Myt27u8rLmIvM3au7q8uojN7tqqq7y7uN7u3Kqqy7u97czdzMzMzd3d3czMzN3dzM3d0=","assets/image-cache/2997bc417bc43c558317.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4h3d3d3d3iKqpd3d4mZmqu5h3d4qZmqq5d3d3mqqqqpd3d3eqqqqqh3d3eKqqq6qHd3d6qqqIqpd3d5qoqoirl3d3q4eKqKqod3ebmJqquqqHeJmZmaqqmZl4mZmZmqmZmXeIiIiIiIiIc=","assets/image-cache/2a750ea184619effd592.jpg":"zMzMzMzMzMzMzMzMzMzMzMzMzMy6vM3cy7vMztuszMzLu7vN7b3czLu7u7zMzuy8zMzN3rvu7N7u3N3tmc7sq93d3eqansu77t3dysysu7vt3u7M2pq7y93t3My5msu7y8u6qpmau7vMy7uqqZm7vNy6q7qZmbzM3My7uqqqzMw=","assets/image-cache/2ac334707e6afcccaffd.jpg":"mJiJp3aWZ1epqYmod6doiZiZmqmHlniqh4iaqqmpmqmGd4maq6u8qnZmeImqq9yqd2aHmJm7q6l3eoiZqamamXiai7qZq83MeqiLupjKq9x5yaupmbmZuniaqKqquYmYh3eIu8u6mYipmbvLzMy6qbuqu8u7y6yZqqq7vMu7uqo=","assets/image-cache/2b365abb5da6bc8154cd.jpg":"iIeYqIqXiIuZeIiqmZVomIeGiby5dWeJh3h87cvId5qIeIvt65iJiouYm+3IZ5uZiayru72Ieap3i93d7cmIjonMzd3e3Km9id7d3d3Mmc6Izd3c3cyZq4jdzN3tvamqmdysvNy9uampzbq7u825mamczKury5maq7u7zMy6qZs=","assets/image-cache/2bcdd4c36b77d651b507.jpg":"3d3d3d3d3c7MzczdzLzMzrq6mb3cvMzdmbmZnNzMvM2py93N3MvN3Zmoud3czMzNqImIu73NzM2oiZiJrM3MzZiIiIiJzMzNmIiIiIiczM2ZiIiIiIjMvJmoiIiIiLu8mKqIiIiJ3t2ZqoiIiHiry7u4iIiKuaqby7qqmau7u7w=","assets/image-cache/2c775e587e713363f9c8.jpg":"iIiIiIiIiImIiIiIiHiIiIiIiIiIeIiIiIiIiIiIh3eIiIiIyYd5h4iIiIioh3i3iIiIiJh3eKeIiIiImYd5h97LmJm5iHd37rqZiLyYd5ju7uiImYmtx+7u6ZmKvN6nd3d5mId3d3d3d3iZiId3d3eL3Kq7mIqXit3e3dyr3bc=","assets/image-cache/2f132a8109fa563e860f.jpg":"h4h4Zpl5h4Zmd2ZWVXZVZVVndmdUVmZVZViFV0RFaFZlWqUlQ0SKZ2VZqFd0VatnVWmrmJqau1dUm6y4nLu7VlWqq6iau6pmVKqamJq7qHZVmYupmainZlWZi6iIqJZmZYeLlmeqhWdlaMyXR4mGZ1WLxVdFVWd3dnZUZVVXeIg=","assets/image-cache/2fdbf59b22420adf280d.jpg":"mmholsmIdoiaeGiGto6naJqYh6iY7stnioqpeYnu7GiJnNp4mu6rVnmc7WiN3jlFaJzupm1EVCRnfe6+rUZ0I2i+7u3cR4U0d+7u7t5mdc567u7u2mZU7oju7e5upc7teN7u7U6o7nqKru6pTmfuWYTsiGy+V8vIiIiXRHpoZYc=","assets/image-cache/2fe5afb9e8f3b3d3bc56.jpg":"IQAAAAAAAAAAAAAAAgAAAAAAAABGQAAAAAAAAEVSAAAAAAABVFIAAAAAA2RXZ7UAAAJ3dFR71yAAJndVWIVmUCBFViQ1dFZTVmZVVlVmdlioZ3ZmZmVVZ5VnVnZ4h7qerIVI3e7uzM68dt3M7uvdzpvJzNzNy9y9m8q7uqzLu6o=","assets/image-cache/3030a319c0f479ceb0df.jpg":"y7u7u7qqq725mqmpmZmZnMmaqZmKmZmcyZmpzJqZmZy5mZrdyqmZnMmZmt2qqpmcyZma3aqqqZzJmc3duqqqnMqZmK3cqaqsyqnMvNvMy6zKrLq6qprMvMq5u7uqmbusuKm7u7u7uYrJqru7u8zcq8maqqqrqrqcyau7u7qZmZw=","assets/image-cache/30aeff2d83b188fd1b05.jpg":"7u7u7u7u7u7u7u7t3u7u7u7u7d3u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7t7u7u7u7u3e7u7u7u7u7d7u7u7u7u7szu7u7u7u7uuq3u7u7u7u6qqr3u7u7u7szL3u7u7u7u3M3Nu+7u7u4=","assets/image-cache/31f4f58f9c1ff97bdf74.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/324d77f07275b81f84f3.jpg":"uqqru7vMy7zLq7vLu7q6vLqqq8y8y6qau6rNuYm7zKq6rLq6m7y7qrzO3e7Ny6qr7d7u7d7czKvu3Mzu7d3uu+y8u+7u7uyq67uZ3e7u3LvLqqvu7u7Lzaqru87t3t3cqau7vt3u7tyZmru7u6qqqqqpqrururqqqru7uru7u7o=","assets/image-cache/3260843d8618702e9bfc.jpg":"qZmZmZmZmZmZmZiJmZmZmZmpmZiZmZmZm7y5mZmZmZmrvLrNupmZmaqZru7tyZmZmZm97t3rmamZme7u7u7d3Jmc7u7u7u7umb3u7u7u7u2r3u7u7u7uzc3t7u7u3dzOvNzMzd7u3d7M3u7u7u3M3e7u7u7u3N3d7e7u7u7u7t0=","assets/image-cache/3276d0438093db16851d.jpg":"d3dnd2Zmd3d3dmZmZmZ3d3d3d3ZmZ3d3dnZnZmZmZnd2ZmZmZmZmZnZmZmZmZmZmdmZmZmZmZmZ2ZmZ3h2ZmZnZmZld2ZmZmdmZmZXhmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmdmZmZmZmZmc=","assets/image-cache/3342efb5d783bd74a0b6.jpg":"d3d4iImId3d3eIh3d4iHd3eIh3eGZ4h3eIiZh4h4eId4d4hWiHd2h4h2dmd4d2Z4iIZ3d3d3dmiIhneIeHmZiIiHiIh3eImIiJiId3iYiIh4iIZniYeIiHiJh2d3d4iHd4mId3eIiId3eIiHeIiId3d3d4iIiId3d3d4d4iHd3c=","assets/image-cache/337a85cfeda0f32dafd6.jpg":"u8zMzN3e7u67vN3d3u7u7rvN3d7u7u7uu83d7u7u7u7Mzd3u7u7u7su8u927zMvMmou73uvO2928zNrOzc3dzKu93LzM6929u63aibu87KyrzMmKnJ3drLvMuKqcrNzNqrupqqyszN2qq7vMzMzLzaqqu8vLy8zNq7u7vLzLy80=","assets/image-cache/340492dc1df13be28584.jpg":"mIiIiIiZmYiIiIiIiZmZmJiZiIiJmZiImJmIiIiJiIiYmYiIiIiIiJmIiYmYiIiImYiJiYmYiImZmImIiZiIiJiImYiIiYiIiImZmZiIiIiIiZiJiIiIiJiJmIiZiIiImImYmZmYiIiZmZiZmZmYiJiIiIiZmZiImIiIiImIiIg=","assets/image-cache/340ab1d6b6da97a41133.jpg":"QyM0WqmZmapRNTWKqLurq4MEeIqr3cmsmHd3qazM3O6Ziqq5rc3e7omJqJmZru7udoMzOZju7u7MhorZru7u7u7s7umuzu7u3bqK6a7uze3taXfpnu3t7LhWmqibqs7tyHaJuJu73MuHeIeYiXfEuK1FaoiDMVWEzu52WIMzN1Y=","assets/image-cache/3461fd45f9036dd34bb2.jpg":"mrvMvM27zcurzN3MzM3dy6vN3dzMzMzbq83d3czMu8ubzd3d3dzLu6vN3d3d3d3cq8zd3d3d3duru83d3d3dy6vN3e3d3e3bq83d7d3e7durzd3t3e7t25qrvMzN3dzLmqu8zMzMy7qaqrvMzMzLupmaqru7u7q6mZmZmaqqqqk=","assets/image-cache/3462204bcdd5396afa55.jpg":"zMzN3d3d3M3Kqqqrq7qqu7qru7qrqqq7uruu6qqpmavMu67tqqmJq8zK27eaqamru7fq54qpmry6mbuqmamZq7q77suqmJqry+3u3ql4qpvdzLzcmGi5ms3rqrqZmqmaupmaqqmqmZu6qqmZqZmaq7qaqqqpmqqszMzMzMzMzMw=","assets/image-cache/3555262c0501f6dee3c4.jpg":"Z2ZmZmZ3d3dnZmaIiIh4mXeHiJqaqqvLiZmru7zM3d6ZqrzN3d7u7rzMzd3d3e3dqqqqmZiYiat5mZmqqneImJqqqqqoeIiJeJmWVnhWiIl4iZmYiIirmYmpqqmYiZeKmaqquqmWeKuqi8zMqIeKu5hp3dyHiJvMl1jdu4iZrM0=","assets/image-cache/36912985bfc73959fde7.jpg":"mZmJiIiImZmJmM3MqpiamYmZvr3e7rqpmqqu7bzuurqqqq7u7Zmau7qqru7sy5mpqqqe7u25mqmaqq7u7rmqqZmqre7uubqpmKqr7t2ZuqqZqqnO24m7qpiauc3KicuqmImpy8mIuqqXabm6p4eauZdombu4d3iamIiYmZiIiIk=","assets/image-cache/371ee5393c6660803432.jpg":"uZmszNu8zLqYmZq+3cvLuaqqms7e3LmqqZqZ7u7tuaq6qYre7u3bmrusmZzM3eyq3cuYrNzs26ndy5zcvMua2cu6rcqsiavp2qms26qIiam5qb3cqYiIiamZvKq6mbiJmKm4eZmIqYmUaeqZqZmZiYNH2uqZqYmKuIq8yqqrqZs=","assets/image-cache/382da5f6ca5694df61e7.jpg":"7u7N3dzc3Lu7zM3Mzcq6q7vN7s3Mu6uru9zezuzO3uvJndzO7K7t7cu97M3urt3u683d3e6t7e7r3tze7sru7tvuzd3e2u3uvO6+3L7b3u3d7r7Lrs2+7O7urNze3Z3s7e6a2+7trezL7Yru7u683K3se+7u7uzLvN7N7M7u7Lo=","assets/image-cache/3881586aff27bdc02660.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3iIeHd3d3d3eIiIh3d3d3eIiIiId3d3d4iIiIh3d3d4h5iZh3d3d3h3iXeId3d3d3eId4h3d3d4iIiIeId3d3d3eIiIh3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/394f82c76a85cfaeed41.webp":"yZmZmZmZmZyiIRESESIiO6GJqrupq7sroqq7uqqcyzuhu6q5upmZK7Obq6q7m7ors5qrrturzDu0mpm+utu7O7O8qam8y6ortMypmqvLqTuzqqvM7u7dS7K87uzO7u5Ls97tyb3O7kuz7szb7e7uO7RVd3d3dVQ6yZmqqpqpmZw=","assets/image-cache/39d606577213022c4073.jpg":"mJeZmJirioyFd3eIdouafYeJl2eImqqeq6uWZ3mqqp6pqXVneZqZnbeYZmd4iamNloiId3m7uY2nicl3esupjKiJqLd6y6mcuJmKvImJqZuomqiu7cuprLqHit3sq6qrp5rO7u7bu7zt7u7u7uqsze7t7u7u7azN7e7u7u7uzL0=","assets/image-cache/3a14b60128e657290e47.jpg":"mpmqqpmamZmZmZmqmZmZmZmZmHd3eImZiZmYZ2ZoeZqaiZhnZmh5mZqJiGZ2aHmZmYmYZ4hoeZmZiZhmZmh5mZqJmIZmaYmZqomZmYiJmZmamJvLupqYmZqZmb2qmpiJmomYqrqZiImaiZiIiIiJmZqaqqqrqYmph4iImImZmao=","assets/image-cache/3a16490af3cae6656c11.jpg":"maqqmZmamZqIiZiIiIiIiIiIicqIiJiIiIje7piIiIiIiO7uqJiIiIiIzO7tuIiIiIju7u7qiIiIiL3u7tmIiIiIm+68mIiIiIiay6iIiIiIiIm8iIiIiIiIipmIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIqpmaqqqqqqs=","assets/image-cache/3a89f83dabc0770d3e48.jpg":"EREREBFu7u4RESISIt7u7iIhIlyX7u7uEiEivu7u7u4SISLu7u7u7od3Zq7u7u7u7u7t7u7u3u7u7u7u67q63u7u7tiIp3fu7u7rd4l3ju7u7ZdmVWju7u7shlVmbu7u7u3Iru66ru7u7u7u7u7t3u7u7u7u7u3u3u7u7u7u7u4=","assets/image-cache/3cf1773f8373fbe3128c.jpg":"7u3uy87t7t7u7dzNqt3d3d3t3e7K3Mzd3u7u7tvMzN3u3u7LmImrzu7u7KqHd4vN3u3drXd3ebzd7cvId3d3q93d2Id3Z3eJ3N24d3ZmZ2nL3aqHdmZmaLzMjJd2ZmZoqqmNp3ZmZmjNy623eKlmZ7moqGZ97oZ4uad2Znd3hog=","assets/image-cache/3d406be5552c13490e0a.jpg":"iIiIiIiIiIiIiIiIiIiIiIiIh3eIiIiIiIiHd3eIiIiIh3d3d3iIiIiHd3d3d4d4iId3d3d3d3iIh3d3d4d3eIiHd3d3h3d3d3d3d3eHd3d3d3d3d3d3d3d3d3d3d3d3d3h3d3d3d3d3eHd3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/3d5ab9d1b15aed2d65b3.jpg":"q5qru7uqmZnO3u7t7t3Z2s7bzsze7r65q+7Mypu8mZmZmYm4mYurqpuYmsmanMy6i7icy5md7rqM6Zu6iZ7sypiYjLiJnu3amZq8uYie7uucvMy6ic7u653M3bq97t3arNzcvN3d3dus3d7d3d3u66rd3t3t7e7rmqqqqqqpqqk=","assets/image-cache/3dbeb7b03697cea9613a.jpg":"3MzLu73d3t3Lu6qYvMze3Mqqu7rcy97cyqq8u7vLzszKqs3KurrOzMqqq9m7vN28yqqt2Lu87tvKmr7ZvM7svcqardvN3uvOyqqrycze267KvczLzMzbrMrN3d3MzMy8y7zu3uy8zbzMy83c3dyqvLu6zM3u7su7y7u7u8zMy7w=","assets/image-cache/3f1d2ec5aec1e87e74be.jpg":"zd3d3d3dzdvu7u7u7u7u7e7Lu7zLu6zt7qiHd4d1SO3uqJh3eZlo7e6oh3eHmInt7qd3d5mIie3up4d3RXVI7e6omFVEREjt7sqZiIiJm+3uy7mZmZmb7e7Kd4mqq7zt7sqoeKu7vO7u7u7u7u7u7e7u7u7u7u7uq6qruru7u8o=","assets/image-cache/4036f2b9fd6055c31fde.jpg":"d4iJmIiJd5d4iImYiYl4qHiIiIismXe5h4iJmL6Zd4iHiImIrpl4h4eIiIediHiXeImImJiIeId4h4iIh4iLiGiKh2d3ind3d4lmd3aKd3eHd3d2d4l4d3d3Z3Z3eodmd3Znd3erh2aHZmd3Zoh3ZodmZ3Z3eHZ3iGZ3Z3Z3d3c=","assets/image-cache/40d9e512e778625ddd89.jpg":"MzMyMyMjMiEjNEQzMzNDMiIiMze7YiMxITIinu7UERESIiTN3eshEjMyJr3e7SEiIzMmzu7sIiITIzTu7ukiESIjI87uxCIhMiITXuplUzIzMkRal1RlMjMzRGllVWVjNCM0VWVTRWVDIzNFVFJGZ0QzMzVUU0ZnREM0NDVBJGc=","assets/image-cache/4350049619483f085290.jpg":"ZVVViHd5mHpEQ0VVVXiYikRERFVVZ3eKRERFd1Rmh4tUQzV2RVaIeUMzNFQ0Vnd5RERERFREVmhENERERURFaFNDNERUNDNHUzNEQzNENFZDMzNEVERFZ1M0VEVVVFZoVERVVVVmZmhTNFVWVmZneWVGd2Zmd3iLh3iqqqmrurw=","assets/image-cache/4670571c3b8b07099a0f.jpg":"d3d3d3d3d3d3d5mqqod3d3d73d3tzKd3d367zu3Mynd3fczd3dzLd3eMzM3dzMt3d5zMzN3cyHd3jMzM3cynd3d6zNzdzId3d3e97d3Lh3d3d3rczcuHd3d3d6u7ynd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/46bc78d3cb667af5df36.jpg":"yJnqmcucy+vujumZq77u6+7e7bvs3u7u7u7u7u7u7u7u7u3u7u7u7u7u6s7u7u7u7u7pzO7e7u7u7u3u7c7u7s3bvMu6y+7u7su63Mqo7u3u2svb6qre7O7s29zcnL7c7svNzqze7uvbu7vIm8zK2smWZmVnWczO3JqIpniJma0=","assets/image-cache/475b52b70b096871790e.jpg":"7u7u7u7u7u3u7u7ty+7u7e7u7u3u6+7t7u7u7u6s7u3u7u7tyr3c7e7u7urLrszt3u7L3u2c3e3u7u7u7qzN7d7u7u7uyszc3u7u7u6q3sre7u7u6sq6q97u7u3Myb6c7u7u7M26vL3u7u7srJzcvd7u7rvLnc3N3u7u3Nys294=","assets/image-cache/482426689481bac481e2.jpg":"d2VUVodlVWZlVERXiGdUVmRVh67dqnRWZonKvrzellZVi7ztmaqnVmVs7YWKzelVZoWnh4h7pVZ5xmiImHuWRnq2Z4mYeVVFWMhWjLdURVVYhUq8y5REVVVVbe7ut0RWZ5ir3u23NVW8y8us3KqXZru8zcvLvMypu8zd7cuqu5k=","assets/image-cache/49601a3bf81a8cb8d303.jpg":"h4iZmHd3d3eHeJmId3d3d3d4mpl3eId3d3q6qXd4d3d3jeqpeMmHd3eb26l5q8d3eZzcqYma2HeJvd24eYmpd4jM3tu8map3iIne7u3bzHeHiK3u7d3dh3eIrK3d3M3Jh3i6msy5m7mYmYmZmImbuZm6mZmZmZupmaupmZmZm7o=","assets/image-cache/49c2657f9ec63ae5703d.jpg":"iIiIiImZmYiHiL7rmZmYiIiM7u6oiIiIiJ7u7riIiIiIi+7syZiIiIiL7u3piIiIiJrO6riIeImImZmrmIiIiYiIiJqHh4iIiIeHiIeoeIiImHeIiKqrmYmZiIiImaqqmph4iJiczMyZmYh4mLzMu5mZmXiIvd2riZmZd4i8zKs=","assets/image-cache/49cff39e600e464f69c6.jpg":"MzIzVFllVlVkQ0S4vXZ3d5iHVdvaiZu7mql3d8u5qaqImqc0rZu6qbyqqbqtrNuN3auKeoztzavrzaqavOnLqu3dy4u4l5vM3uy8ird5q9zMu8yazIfOzdzeuqmal9rcze6aq7uaqrrJzbvM2KrIib27ua25p7mpvtzJfKl4mJk=","assets/image-cache/4a746f002cfd42e9f4f7.jpg":"dmZ3ZnZmZ1V4d3l4mXd4d4iHeIiZmXi6i6V5mZmaWJtnlUeLrO45qYeVR3vu6zWpeddWnu7pRWVox5ruzOcxIqvHbt7utmUkq4Vb7pZMaUaJZUiHZWppeGZmVrZWVVdmdphEdVVVVWZ2q3SGWId3d3d3l1WaqHh3d3Z4d3d3eXY=","assets/image-cache/4b8a2847fe7db36915e2.jpg":"iamZmszduruImIiIrMu5q5moiIiJmqm7iJiZiIiaqamZmamYiJmqqpmKupiIiaqLqYmpmamJqYq5iJmampqpmamaq7qbm7mYqZmqmpmLqZmrmZmKmXd4iaupmpmad2Z5u6mIiZmZiImqmYiJqpiIeLqZiHiaiIeIupmIiIiIiIo=","assets/image-cache/4bbc86fb27179625ac5f.jpg":"7u7u7u7u7u7u7u7u7MzM7e7u7u7u7tzN7u7u7u7u7s7u7u7e7u7u7u7u7u3b3u7u7u7uy7q+7u7e7u7Lmrzt7czN7u6KzNzbzMy8y6q6jdvLy6uoq5icy7u9qImrmau7u6qZmaqqq7u7uqmZqqq7u7u7u7qqqru7u7u7u7u7urs=","assets/image-cache/4bfea9f9cd10da3c0419.jpg":"iIiImJiIiIiIiImZmYiIiIiIjNy7mIiIiIiM7u6IiIiIiIi+2YiIiIiIiIq6iIiIiIiIiIyIiIh3eIiIjYiIiHd3d4iNiIiId3d3iJyIiIh3d3eIzIiIiHd3d4juiIiIiIiIiOuIiIiIiIiL7IiIiId3iL7umIh3d3d3rMuHd3c=","assets/image-cache/4c40cfce99730a419d63.jpg":"mZiIiHd3d4iId3d3dmZmeIh3dmd2VmZ4d3dmZlRGZ3dmZmZVZVZmeHdWZVVVZmZodURFVWZmVUZkVDVXZVRWZlRERERFVFVXM0RFVERVU0ZVZEVURHdlVod1RFVmeIiId3d3dnd4iIh2d4d3d3d3eHd3d3d3dnd4h3d3d3d3d4g=","assets/image-cache/4cd9f3e56438a9e85369.jpg":"zd3dzNzN3dzd7d3c3d3dzNxmVVVEVVXc3Mqqu7u6mN3dqru8zNzM3tyqq7zM3d3d3cu83N7czN3dzN3d3LvL3d3d3N7u7u7d3e3e7N3u7t3tmu7uzO7u3u287u7u7u7d7u7u7u7u7t7e7u7u7u7u3dzd3d3d3Mzdze7t7t3d3dw=","assets/image-cache/4ce1ac0424f691c75760.jpg":"iIiIiZiIh4iYiImZiIh3eIiIiJmIiHiIiIiIiIiIiIeIiIiIiImJiIh4eIdmhnh3iIeHh2eGeHdomIiJmqmZiWaZhnd3d3dnZ6mYd3d4mIlVmXVnd4iYeGZ4dTRDRVVmd4h3ZlRUREWIiIiIiId3ZoiIiIiIiIiHiIiIiIiIiIg=","assets/image-cache/4d55831963ee14d77e77.jpg":"7u7u7u7N3M7u7u7u3Lu6ve7u7u7cmanN7u7u7t2Jmszu7u7uvJiazO7u7u6ru5vM7u7u7azMu7vu7u7rq9y7u97u7uqpvLu77u7u6Zmsu7vu3N3pmbzLu+7Ly9mZvMu77szLuavMzLzdzLvKu8zMzNysq6qrzMy83c3Mu7vMzMw=","assets/image-cache/4dafcca0fa7fdf554ec1.jpg":"nJeZmKvMvM6oZ6mYeKqs7phZibqJqZvtmoaKvInJm+2XaJq7l7q8y4VImqq5m9zdl3mru8mp3e56m8zNyaje7Zmszdyrqu7uqKy7vK3e3u2Kq6u8ve7e7Jqqu7zd7u7suYq7ve3eze3bvc3N7s297N7u3e7u7M7c3u7u7u7u7t0=","assets/image-cache/4e1c2adb9b4f75526a10.jpg":"3Ou6h4h2ZnjM3KiJqYdVV8usiImJl2Zmu7qIiJmIZmfKuoiZrpdEV6uomezetzNHqZjO7e2lRFeqiL7u7oVUVsyaru7udVZWzLqs7uy5dne8mYneyay5ZuiZiN7Ke9y5p4mZzrqZzcuHeIm+2pqs3Id3id7Ku6q7h3d67rmsuJo=","assets/image-cache/4efe6f864cd288204c20.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/4f9a6768079a304e5112.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d5iId3d3d3d4qqqXd3d3d3qZupd3d3d3epu5h3d3d3d6qrmYd3d3d3mZmZh3d3d3eIiJqXd3d3d3iImYd3d3d3d3iZd3d3d3d4mJh3d3d3d3mpqYd3d3d4qqmal3d3d3d4iIh3d3d3d3d3d3d3c=","assets/image-cache/4fff2b571f106f6f815e.jpg":"q8u7u7u7u5q7u7u83cqqmru7u83e2ruqzLu73e3bzMrMy7vd3tvNy7y6rN3ey93LvMvM3u3M3bze7d3d3Mzcy97u3dzMzMzK7tzMzMzMzLrczMzMzMzMyrzMvMy8zMu6vMvMzLzMy7u8y7vMvMzMzbu7uru7zd3eu7u6qrvNzu4=","assets/image-cache/5000e58bb222c44a829a.jpg":"m87LvLu7mZi+7u7tq7qpmM7u7tvKqqmY3u7u7tu7upjO7u7u3bmqqM3u7u7Nqrmp3t7u7suZqbre7u7ty6mrys3u7c3aur3bzd7arbzMvdq8zMmKmpnLu73MuYmrq7rM3u7KeIvMqarNy8qby7uZqpm97u7u7u3LirvM3tzNzLs=","assets/image-cache/50d6aba3d0b33ebae35a.jpg":"3d7tupmZunfdu825u7iah9uZrLubuYuHu83cuqnMqpfu7duaurvMl7vu3azKu8mHu87tytu6upe6qrvruqqquLqqu7q7u7zIzJvMubvLvKrNjJu6u7q97pqaq8yaq8vOuJm7nZucur66rN29qZmJ25u8vqm8uauprbqsysy7u6o=","assets/image-cache/519b4ee9f2dfbe899892.jpg":"3u7tzu7u7u7u7uvN7u7u7u7e7u3u7u7u7u7e3N7s3u7e7u7s3u3O7t7u7uze7s7d7t7u3N3dzu3u3rma3Mze7O7Oyqvd3dzt3t7d287tve7e7u3szu2s7s7e7uzO7c7u3u7N273czu7e7u7t7u7e7t7u7u7u7u7u3u7u7u7u7u4=","assets/image-cache/52887c851b664cdf9d84.jpg":"u7vLuqqZmZmrvMzLqZmIibvLzLu6mYiJu7vMzMqpiIm7u7zdy6mZibu7u7zLubqZuqq7u7u5u5msuZq7u6q7mZuqqbyrqauZm6qZqp2ZmZqZqpmprZmZqpiamamtmJmZiKuZqqyomZqJq6qrremJmYqpzL3O7JmZq93e7t7tuqs=","assets/image-cache/53ed7dbed26186f7b031.jpg":"ZmZ2Z3dnd3dmZ3Z3eHZ2d2iHZ3d3d3eGd4dmd3Z3d3d3d1Z4h2Z2d3dmNnmYZmd3ZkQ2d4l2Z3d2VCR3qWZmdnZlIliXZnd3d3VDRoVWd2ZnZDM3Y0RWdmUzIzZe4zNWczIkNTaTMzZzIiEzMzMzNmMiITIjMzM1YzQiMzQzMzQ=","assets/image-cache/55822b0c970e3c64519b.jpg":"mIiIiIiIiIqGZnZmZ3dmaZd3d3d4dmZ6qIeImIiIiIqXZ3eId4iIirqqmZiIeImL27uqupmZmZuoqZe8mIiIm7yImLzNzMzd3bu8zM3e3M3Lu8zMzczN7svMzMzczMzMzMzMzMvMzM3MzMzMzMzMzdy8vMy83MzNy7y7zMzMzM0=","assets/image-cache/55f4e2d70e5d2cf9d082.jpg":"qYiZiaiIqaqamZqrqavbqrqpiaut3buquqvLu+7cyZq6m+7u7u7Luruq7u7uvcuqrLqu7u6uuIibupzOy63IZ6qprMqru6d4qqmaqprdiIiJqZipm5iIiJmZmam8mIiIuqmZiLuamZnMzM3Jq8zMzbu8zKmazMzMqqu7u7u7zMw=","assets/image-cache/5612fdacd7e639df8aee.jpg":"mZiImZiJiaq6mamIiImZqrzLmZmamaqpvLqZmKqYqZrMypmZmZjMurupmqmarN3Ju6q7uZrM3ZmZq6maqr3biqqpmYmc3cuamZmImb3t2qqZmIiZzKq7vJmYiZvKqru7mZmavarJqqqZiYnKmcmqmamZmambqZmZmZmaqqrLvLs=","assets/image-cache/56f6ca1d707bde480989.jpg":"3u7d3u7czd3u7u7u7u7u7u7u7d3u7u7u7pmYmJqrqu7uqZmZmaqq7u6YmZmqqpnu7neIiJmpm+3umJmYqYrd7u6pmqu7mb3t7suby86nue3uqZm6vdmo7e6Jiaq3eZzt7oiJmZmqmu7u7u7u7u7u7u7u7u7u7u7u7u3Mze3Mze4=","assets/image-cache/58336a1814bacb5da319.jpg":"6Vzu7d3JdWjune7t3cy1Wu7u7u7rzLdr7u7u7uvMt4vd3d7u28zLzM3t3u7Nze7czM3u7c7u7M3Nzu7uze3Lu8vO7u7t3Lu8qb7u7uu6qqu5nu7uy7zay7qd7u7uzuzdqazu7u6p3O2qrO7u7unc3KzM7u7u7szMvMzu7u7u7d0=","assets/image-cache/5863b835f213c25a15c9.jpg":"iIiIiIiIiImIiIiJmIiIiIiIiN7qiIiIiIiK7d2YiIiIiInu7YiIiIiIiM7piIiIiIiIvcmIiIiIh4i8yYiIiIiIiKy4qYiIiIiIjJiIiIiIiIiJiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIg=","assets/image-cache/58dad04c290d280e5b7b.jpg":"dmZkRUVSVollUzJFMzMzR2VTMRN4Q0VmZGMhFquDR4Z2dEM33FVYllRmVDfbeHVWVVVURsmnZVVlRFVVRVeph2VGVVVFU3V9dVVVVVVVVY11VVVWVFRVm3ZFZVVUVVScdleGVVRURYyFZURGVFRGipl2VGiFVUd6mLpmapVmaHo=","assets/image-cache/5a1a09acfff675cb197a.jpg":"zMzMzMzczMvLu6vMvLu7u8u5jO6ru7u8y7uO7ru7u7vLvKitzO7Lq8vNyZ7e7uqry+7ZiZ7t66vO7ux4ruq7u97b7L7c7u7s7u27nc3u7u3u7tq7ze7t7e7u7qrO7s3t7u7umc7uze3u7u653u7u7e7u7u3u7u7tzc3d3d3d3uw=","assets/image-cache/5a49106f378bbba25025.jpg":"h2dnd4iIl3mYZ3ZneZmHeJh3Z3eJmIiIqZmHeJmKqpqqrKiLqJ3am9yryazarbmL7d7u7t3u7d7N3LvNy8rM3rzJq8y7yqqru6msqsuqmZrMysurzMzLy8yqqqzN3d3Nqpqr3N3d3c2rm87u7t7d3qus7uzOy827vM7u3s3d3N4=","assets/image-cache/5a8646377723e527fd76.jpg":"7c3u7u7u7u7czu7u7ulntt3ovu7uoRFB7uZ4ZWcwMzBVZGMyIiSLYDRCEEpFrd7TmnlkR8ZZveapu8lqyiSHd8mr23vYIzh0m7nLick0Z6a7qKisiDXNjKq53KbEJZidzLqmi1M0aYue51zGhEiam+hHu0nDRqtcVJqUNkR5iKw=","assets/image-cache/5aaef67de9c52a9f6092.jpg":"zMzc3c3d3O7u7u7u7u7u3e7u7u7u7u7u7u7uuZ3u7t7u7u6rvu7u3u7u7svO7u7t7t7bu7vO7u7teZq7u7zu7e58qqu6uu7u7n2rqqm77u3ujqupqsvu7u6Lq7y7q87s7qq8u7u7vtztu7u7u7ut7O2rvM3cu7zc7Kqry7rLus0=","assets/image-cache/5b3e87ab3fbcf9365fb1.jpg":"qqu7u7u7zNy7u7qqqr3c3Lu7yqqavN3curvKqqm83Ly7u8qpiLztnLu7y6h3rMusu7y5iHe7zMy7u8mZh8zMy7u7upmIy8y7u7u5mom8zLvMzMqbiqvMvMzMuqqZq8u7zdzLq7vMzMzNzMzMy8zMzMzMzMzMzMzMvMy7zMzMvMs=","assets/image-cache/5d63540baf0cd839bc29.jpg":"UjMzIiIjRWZWd3Z4d3d3Z0V3d3iXd4dnVndmV5hmd2dndmWaqoZ3ZmZ2ZZqplmdndnd2mqmXd2dmd3aKmYd3Z3d3ZnqZh3dnZndliop3d2dmd2WZiXZ3Z1V3dqh5d3dnRph4mImIiXVGiHmHeHeKZUWJmHeJeJhUYiIREiIiEhU=","assets/image-cache/5d70f6399844b23d2ab5.jpg":"Z0NDIjMzNERHczMzMzNERURDM41zRURVZkdEuVR4V1VlVmZmZohqdmZlaJl3mriWd3d5mpmqiYiJmZmamaqKmbvLy5qYnKqpvNu7mpq8qpmqq7uquZu7qZm7vM26vLqZmaq7zKzLupmYmbzbzLu6mpmqu8u6qqqqiJq6qamqqpk=","assets/image-cache/5e31f28c8714ee76a6c2.jpg":"d3d3eId3eIh3d3equYiIiHd77u7u7riId3zu7u7uyIh3feue7N7IiHd9667qvtiId33Znuq+2Ih3fMiO6J3YiHd87L7rvdiId47u7u7u6Yh3ju7u7u7piHd+7u7u7umId37u7u7u6Yh3ju7u7u7qiHee7d7czOmIiIiHiIiIiIg=","assets/image-cache/60d19e56672b0831511c.jpg":"iIiIiIiIiIiIiIiIiHiIiIiIiIiIh3iIh4iIh5uIeIiIeIiIipiIiImKmJiIiIiId3h3h4iHd3h3d3eHeId3eHiHeIeKh3d4eJd4iImHd3d5eIiIi5d3d3h3eIiIiIh3d4eIiIiIiHeIiIiIiJiIiHiIiImImJiIh3d3iIiIiIg=","assets/image-cache/619b984af27843efb548.jpg":"vMzMzMy7y8y7zMzMzMzLzLu8zMzd3MzLqrvMzN3MzMuZqqq8y7zLupqruqquy7uqqru6uq3Kqpmqu8zLuqu6maq87dy7q7upqrvsu8ya3KmZu8686qzcqZq7ut7tzMupmqu77bqqqqqqmZqpqaq7upqqqaq7vMu7mavKvcuru7o=","assets/image-cache/62e9da45b5cbc093b9d4.jpg":"iIiIiImZmqqJmrmIiZmZqoqruYiImZq7jqrqmZq97MuNh9iaqpmcuou925iJmZu6mauYiImZnKmZq4iIiZmcqZmrqqmZmcypqrd3d3d3jLm6p3d3d3eLysqYh3d3eKrKze7u7u7dzMnu3t3MzN7cys3u7u7u7t3cmYiIq83u7u4=","assets/image-cache/651ffbc988d534beb9ff.jpg":"qrq7u7qruqqs3c3d7d3cuq3d3t3d7tzLrd7u7e3u7cut3t3d3d3dy67d7e7d3u7Lru3d3e3d3cyt7t3e7d7c3L7d3d3d3t3bvt3d7e3O3du9zc3t7c7uy73d3d3u7u7brN3czN7e7sut3dy8zc3dy6zd3czNzMzLvLzMzLzMzMs=","assets/image-cache/6574ce9616cec68829f4.jpg":"iIiIiIiIiIiIiIiIiIiIiIiId3eIiIiIiIiHd3iIiIiIh3d3d3iIiIiHd3d3d4d4iId3d3d3d3iIh3d3d4d3eIiHd3d3h3d3d3d3d3eHd3d3d3d3d3d3d3d3d3d3d3d3d3h3d3d3d3d3eHd3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/65d2541090cabd8efcfc.jpg":"qqu6qqu7u6mpqrurvN25iJmq7u66qqqqmZm7qImYmZmIibuoiIiIiZmaqpqZmZia3uzN7u7u7Lu7vM7u7u7ty7u7u7u7u7qqu7rNypqqmZmqqqqpmZmaqsyZmqu6qqu7u7u7vMzMy6rLvO7tyrzLuru7vNy7zMy6qqu8zMzMzMs=","assets/image-cache/666eb0777ecc30c09efe.jpg":"q7ururq7u6uqqqqqqquqq6qpmqqqqrmrqqqqqqqsururqaqqqr3su6uZqqqqvMuaqpiqqqu8uZqZmYiIq7u6mZiKqIq7upmJmIu6mqqZmYqpiZmZmZmZiqmZmZmZmZqbqZmqqZmZmZqqmaqpmZmYirupqqmZmZiKu6qpqaqZqqs=","assets/image-cache/6721765a2843515d5d72.jpg":"3bqZqqvd3KqVinaJne7tulVWdniqzty6YzRomYu9u6pkNFmqvMy6qWdmaaq7u5mqiHeJqZmqqZmHd4mZmImpmYdniJmYiqmHd2eIiIh5mIdTN4iYiIdniGM5eJmIl2iJVmmZmHeXeHhTiZqYmYZ6y0WZqZqoeImZeaqqqqmJiJk=","assets/image-cache/69fd198f666b429cc84e.jpg":"h3moeHiIiJlli4iGZ3iImYismYiIiIiZiKyYiYiHh5mI2oiIiIiImZqoioeHd4iZuYiIiIh4mJm4d4iId4mZmqh3iIh4iJiqiXd3d4eIiKuYh4iIiIiKuol5iHiZiqu7iJipqqqrurq7qqqaqququru7qZmaqqq6q7u6qqq7u7o=","assets/image-cache/6a5c00998e58e7866f20.jpg":"iqq6q6qqqpiu7uy97e7d2b7tqZrN7u7qrtl4iJ3u7uq+qKqYju7u6r6pu7qe7u7qvtm7qq7u7uq+6bq6zu7u6r7rm7re7u7qvu2qrN7u7uq+7sze3u7u6q7u7u7u7u7qru7u7u7u7uqu7e7e3u7u6p3t7t3d7u7Zi7u7u6u7u6g=","assets/image-cache/6abc5f651fe6b3163e3a.jpg":"iImZmqiJmZiZqqq7hmiJqZmbzMhVeKqpmJmrpVaJqal3eJmGeIqbqXeJmZmIiZqYd6qqmZh3mpmGm6mamXiYmHeKe7qbiIiYiJh8y6yZmIh3d3zKnJmpiXl4jMeKqrqZuZmcqtuamqm5zL7MuZmImZqqqqmamZmZmZmZmZmZmZk=","assets/image-cache/6c07d96c93576ae3fd84.jpg":"zMy7u7vMy7vMzLuqu7u7u8zN3Mu6u7zMy62s26q8y7zJjL3LmYibu7eMzbmHZmebloy8uXdndquHnczbdmd6qpiburqHVmaaqIqpqnd3hmq4ipmoZ2h2e7l6qpZ3Zmabu5qqZnd2ebvLu6l2Zneru8u7upiJq8u7y7u7u7u7u7w=","assets/image-cache/6c183e05d687260dfed2.jpg":"7u7u3N7u7u7t3u6piK3e7t3d6suYiLzuy82865mYre67vL3uvOqt3qu7ze7N3aq9q7u8zt3cqLy7q7zdzcvKnLq8vd29yrurq7zN3L3bu6yty83Mvdy7rM7bzdu97dqr3czt3Lzty6vMzu7t3d3Lzb3u7u7u7u7uze3u7t7e7u4=","assets/image-cache/6c8325d71019a2795bbe.jpg":"3Mubusze7u62mnV3i83u7qeqpmVZ7t3uyqqne5ruyu7IqnZoae28zquqpnVc7avOupqqeK7dy73Kmpqqzc3cvcqYmqvNzLu+yqqqq8zN3u66u7zL3u7u7qmqqqvMu8zeqqmZqa3u7t26qpmYm87u7qqqmYic3t3uzMyqqqze7d4=","assets/image-cache/6dc81423a4052341861c.jpg":"q7u7uqq7uZirrNu7uqq4aKq+7O7ruaebqa7d3O6pmbu5ve667qmaurrO7sqcvMu6ys7tm93rzumqve7N6+6u2qqbzd7rzuzbqK672+7u7tyomZvN3u7u26qYmc7uzu7LqZmqzuzM3bupmavO6pmqq6mZrM7pmqmaqaqrzLqZmZo=","assets/image-cache/6e01c6f083a041ffe0d7.jpg":"u5qazNzLu7u7qpvs3czM27uam+qszM3bq7qc6Zze3cysy7zprM7NzN7L7ums7u7c7u7u6a7s7MvO7uu5ru7sut7u7rid7cu73u7u2Jmuu7rd7u3Ynu7Nu729zKmb7N3Lq96qmprLzKuazMmZmu27q6zMuKiZvq3qmqmImJnsztk=","assets/image-cache/6e054e31165f140bdba1.jpg":"ZmZmZmZmZmZmZmZmZmZmZndmZmeGZmZmZmeWbMZmZmZ3d5qu2XaXZmd3d+7sunZ3d2Zn3dx2dnd3d3jty3ZmZ3d3ee7LdmZmd3d33rh2ZmZ3d3aexmZmZnd3d5ypd3d3d3d3iId3d3d3d3eZmHd3d3d3eJmZh3d3d3d3d3d3d3c=","assets/image-cache/6efaa3f8ee1f80c0a39d.jpg":"mZmZmZmaqqqZmZmZmZmZmpmZma3ZiZmbmZmZq8uJmZyZmZmc2omZrJmZmIm4iZnMmZmIeIiJmdyZmHd4h4mq3JmZiIiYiKvcmJmZmImJvMyImImpiqmsy4iIeIiIq6vLiIiIiImZm7uImIiZmqmZmpmZqZq5q7qqu7u7u7u7u7o=","assets/image-cache/6f5ab4259e2f6cc63d2b.jpg":"ZmZmZmd3d3dmZmZmd3d3d2ZnZnd3d3d3d3ZmZ3h3dnd3d3dnd3d3Z3dnd2ZmZ3Znd2d3dmZmdnd2ZmZod2Zmd3ZmZ4mHZ3Z3d2Z3h2ZmZmd3ZmZlZmdnZ2ZmZmVmd3ZndlVmVWZmZnd2Zmdmdnd2d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/6fac4c498c3284551388.webp":"y7vMzM3e7u7bve7N7u7u7umb7qqs7u7tyZzMqq3u7u6XjbzGbO7u7lZ6vtQ+7uzuAGUpxU7uqe4AUgrnbu6a7kRnfLaL7t7ue6jckirsvt7ut3yhGt67rnvsrdIs3t7sjuu+0jzt7u6s6a7Xfu2+7M7t3d3e7d3t7u7u7u7u7u4=","assets/image-cache/6fb96a9dd4f6e6b8ca55.jpg":"hWmph3d2Zmhmm6qYd2VVaGm6uYmrumZnaJqququ8p2hli6u7y724iWRom8uru6h5dplqpmh4q3qJq3yVZ4iIm5h7jJerubu8qYqHq7m5iZqpibqqdnZmeZiJunZVVmZ4l4mpdWZmZnmYq8p1dmd2eZzby4Z3d3d77ty5qZmZq60=","assets/image-cache/722994827d7cbd92bba1.jpg":"eImqzIzrd3eIearMvut3d4iKu8vu2Yd3iIq8y+7bh3eIis3c7eyXd4iavMzs7qd3iJraq+7uuIiIq9qr7u25iIis663uyrqIiKrbzsuqzKiKu+vey6q8qIrd3t7Kqb65it7t3e3LzbeLzt7t3c3suIre7u7tzMypiu3u7e7sq6g=","assets/image-cache/7311cc590838a088d86b.jpg":"hUREREZ2VFaFRrrENpdFeIVI2aM2qFh4hEeXozapiZiEeHmjNJe5mIW5djVkiNl4h4d3uKR3u3eYd3ind4ipeJl6eJd42ah3Vnd4h3eYh3hGd3h3d5iHeFdnd3d3eId4h3d3d3ipiJmoiIiJiaqqmLqYqpvMu7uru7u8q8vLu8w=","assets/image-cache/73285cd2373e8f7cfe9a.jpg":"iYeHhlVVVmeId3d4ZmmrvIh3d4h2aHmHh3d3mYqrnJaHd2eJiLu854h3Z3qZ7piHiGdni6nMp3eId2apqd2oeIiHd7ju7IiIdmeJmO65iIiKmLqI3ZmJiJqJvIismYiIid26qc26mHiJ3LuojMvIiIm7mIjNvMyYmamqmJqZmJk=","assets/image-cache/74cf6f58ec2610a1a0d7.jpg":"it3d3d3dzM2c7d3d3d3d7r7d3d3c3d3u7t3M3d3b3u687Kze7evty7zsjO6tyqiIvO2N3Jmqmomr3ay6mpqqm5rNqbh4mKiam7u4qYiYqKuZm7mImJipypmbu5m4iLrKqqvMqbh4icru3My4qIiay67u7LmamKu6vu7u2piIrKk=","assets/image-cache/74e378faa444fbed0eaf.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/75a815e3efea3bb7e4d4.jpg":"ze7d3e7d7O6nRX3d3d3bzoZUVp3Jq8vOZVuTWYV5lp5kRmZ3dmZmenZ4eIZneszOhnd2Z1Z97d52YyNGVWzu7lVCAjRWir3eZVMkZpdpvt6qYyNUeJrN7u64IjWZrc3uh3hjN4mczd6IiGQ2iYm83oeIiGWIis3eiaqbqKq83u4=","assets/image-cache/75ea8b297c0b306aec8d.jpg":"7u7d3d3MzMzu3d3d3czMzO7d3d3dzMzM7t3d3dzMzMztqZl1Z4iZzN5kZ1AAMBbM3XMmIEQUCMzdwyRWQ2h7zN3biGdwKKzM3d2meIeau8zd3cqaqru7vN3MzLmbu7u7zLu7uYu7u7uqqquoeaq7u6qqqqmaqrq7qqqqqqqqqqo=","assets/image-cache/768063532b9930d54390.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/774ea8babe05484d9c97.jpg":"uqqpqqq6qruqmaqqmpmru6mYm6mqq7u6upmqqpmsypqpiZmpmIqqqamqqaqpmquqmqqqqqmZmqqqqqqpqZmamamZmZiZmZmamZmYiImZmampmZiIiZmZqpmamIeYmZmqmZmYiIiJmYmJmJmZmZmYiImZmZmZiHeHmZmZmZiIiIk=","assets/image-cache/77b4c64f344571b7d816.jpg":"mau8zLvLu7qJqb3dy8yZu4m6y8yrzMq7qojLzLzMvMupm8vMu7rMvKmbzMzLq8y7mpq8zMysu6qZmrvMu6u7qqqru8zLu5qpqrirrcu8mqqZubupu7uaq6q5u7uZzKmrmaqru7u8uaqKurq7u7zKqYq6u8vLvLqam7q7u7u7u6o=","assets/image-cache/788bd6fecff8fed38003.jpg":"ipqHuGiYdniJeJjIZpyYl5l4qpd4q5m6uYfJh2adurvHeLqHiHzM28aIm6d5jMvdxou7loybt7unnbmYy7ynebqbuombzZhmu8u4eWvLZmfNzddne7l2Zru8xndq3saHq72Xd2i7qoeby3d2ZszLdWmqh3ZnvMyGiayah4i7vLc=","assets/image-cache/7ae19dbdd35120ac28c9.jpg":"mZmZmqqqre6ZmZmZiJq+7pmZmYiYiK7uiImXe9mInt2IiIh72oee3JmZmYmqh57smZmamZ3KnuypmZrtzu6+7su5zu7u7u7t7u7u7u7u7uy67u7u7u7u7Jnezu7u7u7siImZvu7u7uyIiIrbrO7e7oiIiaiau83tiIiIiZmazO0=","assets/image-cache/7b5feaa8d3c87014dc79.jpg":"m7u8y6uquZq7zMzMypqYiavMzM3MmaiZmJq7u7yqupqanMqbyqu5uZqJqMy7qYeaeXipy6iXd3h4mHeXmHd3d3eHd4iIiql3d3d3eZebund3eHeHd5u6d3d6iHd3mqp3iIqHd3ebuneZqpmZmZiHd5mIiIiZmZmZmZmaqpqZmZk=","assets/image-cache/7be1b429e0d3f54fba3c.jpg":"q7u7u6u7u7urvaq6q7u7u6u+urqru7y7q8yqqqu7vLqr3Kq7u7u8uqvKq8zMzLy7q6qru73NzLqpqLu7vN3Mysupi7u8y8zKqql6u8y5zLqauqu7uqrMypq7vMzKu9zKmrzNzMzbzLqJvM3NzcrLupq9zMzNyrzLzM3M3MzMzcw=","assets/image-cache/7c0aa25e4733b923dd90.jpg":"zM3d3d7u7u283d3dzO7u7b3d3dzM3u7tvM7e6qvN7u283u7Ki93e7bve65mZrN7uu97JiYmZvu27zKqIiaqs26rLqoiJua3sqsrLiZmpvNy6zMuZmarNzLvLqqmZqt7cvdq7qpmqrdzNysqqqarNy+7uyqqqqqzL3su7u7uqu8s=","assets/image-cache/7cd932e0252c378dba34.jpg":"3bqZqqvd3KqVinaJne7tulVWdniqzty6YzRomYu9u6pkNFmqvMy6qWdmaaq7u5mqiHeJqZmqqZmHd4mZmImpmYdniJmYiqmHd2eIiIh5mIdTN4iYiIdniGM5eJmIl2iJVmmZmHeXeHhTiZqYmYZ6y0WZqZqoeImZeaqqqqmJiJk=","assets/image-cache/7d596b57210f3b92247a.jpg":"qaqYeIupiImruWZmZ4d4eLupiImZiImZqpmZh3eIiImZmZiLmpqqiauq293t7u7su8zt7u3d7u2qzMzN3Nzu7e7u7c7u7u7ty73dqq3u7u3t3ey8u6qYnLu7zMy6mIh4q8ze7u7dy6nMuryp3Lzcu7u5rczeuYu7zNzO3e7KzN0=","assets/image-cache/7d7bf8c8692ea0ab5a11.jpg":"ZndmZmZmZmZ3d2ZmZmZmZnd2ZmZniHZmd3ZmZ4mphmZ3dmZ3mZl2ZndmZmeamHZmd2ZmiZh4iHZ3ZmeJmGd3dmZmd5qpZ2ZmZnd3qql3dmZmZnqqqXd2ZlVnqWmpdmZ2VXmFeYhmZmZViZiJmIZVVlZ4iJmZl2ZmVVVVVmZmZmY=","assets/image-cache/7d944fe7f4d5efd871d8.jpg":"upqZmau8zMuqqqqqq7u8u7uqu7uqqru7uqu7uqqru8u6rKmqq7u7u6qrmpqrq7u7uruJmruru7u6qomZu6u7u6qqqpq6q6u7upmambu7zcu6mpmaqqqsy8uJmpuqu7ury6qpqqqqq8u6u6q7qpmry8u7uru7ubu7y8y8u7y7u6s=","assets/image-cache/7e64089e5a6de71d02d0.jpg":"mIh2d4mJl3mHZURmeJmGaJY0ZVV5q6dWZlS92H7apkVVI73Mju2lNnZEvOuu3IhmdXl8lnu4mbrKhUYTZTIl69tSMyMyIiN65UEjMREjMmnGVDRRIiNDjIgyNDQyNEOoVEZKQjMzI2mrc3yiIzIkrqsjJrIjMyS+mERDNFREVr0=","assets/image-cache/7f9c39de94e57e973be4.jpg":"iImZmomZqruYiaqd7rzuzJiKqbzpia7KmJqqyLiZvLuYiZqouau8y6iKqrmrrcvcmImrurnN7Myorrq8urq83JnOu7y7uIrumd3cqrqoec2qy8yauYl5vbuqu83ZiXi7vKzO7uqKmO7M7u7u6o3L7svM3t7tvt7u3cvKq97t3dw=","assets/image-cache/8178812538cf015e140a.jpg":"maqpdme8lmd3q6t3h5u6qYd3eXmrp7vKq5eIeLy6mamt2qmqmau7q7q6u7u6y6qqzLq8y6u5qoi7u7u5m3aJutyoqXaat3mszNqZiovLiImYnN7u7u7u2Jqr3u7u7t7uiHZ3eZqqiZmHd2d3iIdnd3dmZmd4iIdnqId3iIh4h4g=","assets/image-cache/8198fd358ddfe3233983.jpg":"mZmZmZmZqqqZmZmZmZmZmpmZma3ZmZmbmZmZq9uJmZyZmZmc2omZrJmZmIm4iZnMmZmIeIiJmdyZmHd3iImq3JmZh4iYiKvcmJqZmImJvMyImImpiqmsy4iIeIiIq6vLiIiIiImZm7uImIiZmqmZmpmZqZq5q7qqu7u7u7u7u7o=","assets/image-cache/81fc290ee5b57be8a4d8.jpg":"qqq7u8zMzMuru7urvd3dzKu7uu7r3czMu7up7uzd3Mu7u7ru7NzMy6u7ubzLzMzLq6qYiJi8zLuqqIiIuZzMu6uYiIiJicy7q4iIiIiIvLuqmJiIiIisy7uoiIiIiIu6u7mIiIiN2qu8uYiIiIvZu83dmIiJvcqa7u7uqqmaqpo=","assets/image-cache/822b0226185041d29576.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/82395e3785723514f54c.jpg":"qqqqqqqqqqqqq6qqqqqqqqqruqqqqqqqqqu6qqqqqqqqq7qqqqqqqqqruqqqqqqqqqu7uqqrqqqqq8zLu7u7qqqau7u7q8y6qpmpiZmbubq7qZqaqpu6uqqqqpqqm7q7qqqqqqqaqqqqqqqqqpqqmqmqqqqpmZmZqqqpmZmZqZk=","assets/image-cache/82ba4aebc6f8450717f3.jpg":"u6qqqqqqqqvMzMzMzN3czO3u3d3M3e7e7e3MzLvM3t3e7Mu7u7ve7u7rzMzMze7u7uvM3u3u7u7u697s3u7u7u7q7uze7u7u7uve7u7u7u7u7M7u7u7u7u7t3u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/838f21bfea3c47d0884d.jpg":"3e7u7dzO7u3c7u7uvc7u6Mze7u3M7u6my97u7tvu7ofK3e7u7u7smd3u3u7u7sq87ezO7u7tvsjMze7u7czeyru8ze7rze63yau83eq83qfIqpqJmJqtlqiaepnLp3jItpiqWuzahYmbx8xc7th2WryXq73txodnvui7vN3Id3Y=","assets/image-cache/840ba5eeef0755dc2229.jpg":"vM3d3u7t3dzN3d3d3d3d3d3u7u3d3d7uze7e7N3d3d3M3t7t3dzd3dzd7u3d3d3d3bre7d3d3d3My83M3d3czMy7m8zMzMzMzMuqqbzMzMzMzLqruqmrvMzLmpqqmZq8zLuqqqqqqrzLu7u6q7urvMuqqqqqqpmad3d3d4h3d3c=","assets/image-cache/866b4a0ff9805f814d87.jpg":"d3d3d3d3d3d3d3d5h3d3d3d3e+3ut3d3d3eO7u7od3d3d57u7ul3d3d3fu7u13d3d3d77u6nd3d3d3nu7od3d3d3ie7emHd3d3fN7u7sd3d3d5ys26x3d3d3yHzHfnd3d5zsve3e2nd3iHd7p3d4d3d3d3mnd3d3d3d3eId3d3c=","assets/image-cache/87410ba75439b9dbd567.jpg":"qYmInuntmIuGZ4zu7u5lWYh4eOm+p3ZYqpiL7I28d3iXd27OyI3JeJd4bs3uveppmHZ57u7s62mGVYze7ezreXZWyrzczOyJh2rL3bus7GmGfau7urvaaHaqyrvLy9x5d7ecvKvMy6qLh2unaLhWe4d2VmVWeGZoqZiImIiImZs=","assets/image-cache/877dea5884b182d5c3ca.jpg":"6HeIiIh4iZrrZ2VWd3d3ee52Z3Z3d3eL7qqXd3d3irvu7uuIh3ebvO7u7XeZzMus7u7uze3dy8vu7u7uy7y83u7u3u7u7u3e7u7u7u7t7dzu7u7u7u7u7u7u7u7s7tzM7u7u7tze7d7u7u7u7s3O7u7u7u7u7t7u7u7u7u7u7u4=","assets/image-cache/87d5564f4f1f6efde9d4.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3eZmaqqd3d3d6u6u7p3d3d3m7qquXd3d3eKuqu3d3d3d3qqu6d3d3d3erzLt3d3d3irq7u6h3d3eru6qqqnd3d5u6qaqpd3d3i7uqq7d3d3eKzd3cqZh3d3eIiIiHd3d3d3d3d3d3c=","assets/image-cache/8866675e0f684cbc5d61.jpg":"iJiIiImZmZmHiIiIiIiJqZh4iIiZeJmZiImYiImYdmiHiZmpiYiYiYZmeZmJh2d4lmdmZ5h3iZmWdnd3iJmpqYZ2Zod4mpu5mZd3mIzLu9qZqYiLqrrLypmZibmqvczamZnuyrzdvNqaqazbmbu8upu7mqmZiImJm7u5iZmIiIk=","assets/image-cache/88da5e60637196b4450e.jpg":"eph3d3ZmZ2enipqFVWaLh5dUmnVGVYp4MjrMY0R5iXh3WN7lRHdmZ4ZXrbdFdVVmhmVpiomWVFeHeYmqdqlWRneZl3ZVmpVmh3iVVlRVVUXXeYdVRVR2WUV2l1RGhVRXRomIpTSIdURURUVEZ3dmVWVVVVWoiGZVZmZlV3eJd3c=","assets/image-cache/8a31ac01df42e88be641.jpg":"qrqaqpq6q7qau7qpuKqquYqrvLiIeZq5iZqaqZlqqrmJZoq6mpupmZmXe6mJq6mZ7d3u673e7u3MzMy7u7u8zIiIiIiHd3d3d3d2dmdmZmaIiIiHeId4iIiHiIh4d3d3h4d6qpqXiHeIiIqampiIiIh3iHmHmYeJiId3d3d3iJk=","assets/image-cache/8b8a3fafad8b0cc0d7ff.jpg":"3bqYiamcuqqqmYiamKmpmpqad6l4m6qKmZhmzsqZmpqZh4nNyYmpepiLzLzMuHqJh5zLu7u7qZqXnMy8y6qqioiLzM3KqpmJqXvMy7qaiJmHi8y7u7mauqmc3Ly7qZupuqzNvMy6iqqpq8zLy6mamZqry7u6qKiImZmJmZmYiJk=","assets/image-cache/8cbd8a3224df266eb809.jpg":"mIiJmZmZmaqXiImZmHd4iKiImZmIiIiZqYiJmYiImaq6iImZiImaqrqYiZmZmqqqqZmZmZmZmaqpmZqZmaqqqqmqqaqpmqqrqqqZmdy6qruquryq3MqquqqpmqvMuqq7qruru7u6ururvKq6q7uru7zM26vLu7uru7vczNzdzMs=","assets/image-cache/8e1d1d789e9c6d705435.jpg":"d3d3d3d3d3d3d3d3d4mHd3d3d3d4vKd3d3d3eczMl3d3d3ebzc3Zd3d3d6y9zcp3d3eLvLvN2nd3d3vMzN3el3d3i8y7zO6nd3iqzM3dzYd3fLu8zMzNd3esvLu83c13etzu3u7u7pd3vd3d3d3dl3e8zMvMzcuHd3d3d3iId3c=","assets/image-cache/90254503f9d1d1101849.jpg":"7t3dzdze3e7cy6qZmb263szMupmqvLrOy8u7qarMus7Ly8uqm8yqzsu7zLuay6rNy7u7u6u7qr3Lurqrq7uqvMu7qpmru6q828uqmJu7qr3KuqqYiZqq3tzMzMy6qaqs3M3d3dzMurzd3d3e3dyrzO3d3u7u7srO7u7u7u7u7c4=","assets/image-cache/90311897a3bce9c5917f.jpg":"zMzMzMzMzMzMzMvMy8zMzMy7y7u7u8zMzMzMu7zMzMy8zMy7u7u7zLzMu7qrurzMzLy8yqy7zMzMzMzMzLu8zMy7u8y7u7vMy7u7u7u6u7zLqqrMy7qqvMu7u8zMu7u8zLu7zMzLvMzMy7vMu7u7zMzMy8zMzMzczMvLvMzMzMw=","assets/image-cache/90385e6f12530e04fd70.jpg":"zMzMzMzMuqzLu7zMy8zMvcy7zMzM3d7dzN7czMzdzM3M7u7s3d3Mze7u7u7u7u7u7u7u7u7svu7u69rO3u7d7u7syu2+7uzu7u7Z2q7urO7u7uvZneuc3u7u7uma65vM7u7u3u7rmZvu7dzd3Nqqq+3dzMzMu8zLy8uru7uru7s=","assets/image-cache/9141871d5de170b82540.jpg":"7u7czMy7y83t7u3dzMzMq9u83e7u7Mus7d3r7u7uy7zu7tru697brO3dqru8qqu8y7qpmpqpqqvLupiaq7m7q9y7mKu7mLqr3cynqqqYqZrMy6iru5iZq7qqmKqqmJqrqZmZqqqZqqu6qqmqmpqrq7qaqZmZmZqr3MzMy7u7u8w=","assets/image-cache/91a24f1dd4c712a37873.jpg":"h2eYdndmZ3lmaJl2ZlZGZ3ZoqpdmdlVndonLl3d2VWd2d6p4eHZmV3Z4iWmZdVVXdneZaKhlVVdlh5holVVVV2SXmWeWVVVXZJeZZ5ZVVVdkh4lmllVVV2VoiGeWVVVXZWeIZ3ZmZmeHd4lndmd3eIZYmXd3d3d5uXeIZnmZiZo=","assets/image-cache/96084028501d54ec2d4d.jpg":"AAA2UAAAAAAAWaq6AAAAAACrrOwAAAAAAO7u3gAAAAAAPu7ucAAAAAAO7u6URBAAAAjsvXVFQwAARdhVVEREACBFxkRURVQx5DRWVERFZTNkNCNUNEVUVIV0nGQ0VVRE63eu7jVkNEXuqtme3chDRe6966ztzoRF7u7szu7u6lY=","assets/image-cache/9692504f086be5bff86b.jpg":"3u7u7u7u3dzu7u7u7u7u3e7u7u6r7u7M7u7uqHfu3czu7uyqh57d3O7u7Kqomt7s7e7rq7d2bezu7piKt3er3O7aeIdnd97s7ul4mGdnvL3u2ImYZme8vcyneIdmd5y9iaqpiHZ3eb52iJiYh3d5vneId3d3h3d4d3d3d3d3d3c=","assets/image-cache/988ab812414c87d27a9d.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/98d86593c1d3a0445824.jpg":"u6qqq+u6vLy6qqq87LuqvJqHmp3sq7qripmrru6aqsqpmYme7r3ryqqqm97uzbvKqrurvu7eusqJm+zu7uuYqHiK7O7u53iIeJndzu7od4mImsyt7th3eoiYy7zuiHd5mYjcvO6Zd4mZmMy97Il4iauYzKzpiIiJq6rMrOl5qIk=","assets/image-cache/9942cf1131068ade2a1d.jpg":"d3d3d3d3d3d3d3h3d3d3d3d3eIiHd3d3d3d5iJh3d3d3d4mIiHd3d3d3iJeIh3d3d3eJh4eHd3d3d3h4h4h3d3d3iIiHiHd3d3eIiIeId3d3d4iId4h3d3d3iYiIiHd3d3d5h4eIh3d3iHiHh3iHd3mZmIiZmZiHiImIiIiImZg=","assets/image-cache/9c307f37ca78ef6e3da3.jpg":"u73u7u7u7dy7vu7u7u7d3bu93u7t3czNu77u7u3dzMy7vu7e7dzczLu+7t7u3MzMqHmpqqqozdy4iJd3iqnd27m5yIebq83bu7vt18rOzMvM3OqrrO7c28u665ibvc3bu7u7y7u7u7u7u7u7u7u7u7u7u8u7u7u7zLzMzLzMu7w=","assets/image-cache/9c81f6b22881b3255568.jpg":"iIiIiZmZmJmIiIiImYiIiIiIiIiYiImZiIiIiZiIiZiIiIiJmYiJiIiIiJmZiImZmqqpmamIiZmYupmZqYiJmaq4qZvJd4mZmKnJmsl4iZmZmImZmYiJmYiJmZmZiImZmZmZmZmZmZmZmZmZq7upmZmZmZu7u7u6mZmau7uru8s=","assets/image-cache/9e87cee5909c71d89781.jpg":"3LqqmZmqqqvMupmIiIiJmty6mZioiZmZzLqZmcqZmYnMuZiJqZmZmdypmJmoiZma3LmZyamIiJncu6mrqqmYiczMqquruZmJ3NyrqKqqmIrM3LuomqqIibvMqpiqqpmZqqqaqauqmry6qpqqu6qZ3pqpmamYmazezM3t3e7u3c0=","assets/image-cache/9ede231ff91ddc3faf89.jpg":"uqqZmqqqmZqXd3Z6qZd3eJh3iLvMyomIl5qKvdzMvLqovarO3czMyqi8vN3d27zcmcu8zc3cvMyp2qzM3My8zKq6m8zdy7vcqrmaq727qsy7qZu9zry6u8uqq7u8zMy628u7zLvM3u3t3c3ey93u7t7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/9edf0bed1e4d8b0f0ff6.jpg":"3LzcqmZndlnJqqqoRVVVOKvu7uhVeHY33u7t7bWMuXnu7tvcs0rait7pl9ucqrmLp4mq3d3aqquZiZq968unmaiZmrzMy6c5uZqpzsrKuou5qZnM28y6nLqpiM7cvLybyZiIvLu6qp3rqpuqmaqZrOy6qquauqqd7by7uqu7u74=","assets/image-cache/a048dc1531481641af7b.jpg":"AAEREREREAARIiIiIiIiETRDMzMzMzMiMzMzMzREMzNEREVlVVV4l0RVVmVWaImZZnd3d3d4mZqIiIqpqYmZmcu8u7y7u5mpu67LvNvJmYeXZ3ZmhmZ4VHZWh1RFRERWmFeIZRERERGZZldnVERENIlmR3h3h4YzZ4YzM0Znd2Y=","assets/image-cache/a10c30dcfe6d1d6f979b.jpg":"y6q7y7u7u7y5iImqmZmarKmoiaqZmZq8qqiKqru6u7y6qJq6qru7vLqpqqqqq7u8u7qKqqqqu8ypqoq6qru7vLmaiqqru6u8yqmJi7upqqzLu5l3l5qarN3MmYiHiJqszMqZqHh4iavLu6qqiImJm8q7uqyYmZmszMu7vJqqq80=","assets/image-cache/a13b99b069cce38b0f38.jpg":"MxEAERMlUyI0IzESIUNmM2ZnVFRDVGY0ZmZ3ZlVlVVZUaXd3dqaGRFVqlmeYlVVEdnqYmHiHh4Z4iaq6qnaHl2V5p4aJh4eYZ4ioh4mVd5hVepqoiJVEVpeavLh2dUVVt3iZplNTRWc3iJqEQjJVRTQiJSAREkQ0AAACIAERM0Q=","assets/image-cache/a2a2346c7b279ccffb54.jpg":"qqu7zMzcyLu7vMzM3czIurzMzd3dzci6zM3d3c3cybq8zczM3ezJury8zN3d3MmbqauszNy8uppnzHecy7y6imVnVWd3eGVod6qImYmId2iHzpu7zMyqeavezLu8zKp4vu7by7vMqXe+7tu7u8ypiK3ty7usvJmZrdu7uqu8mZg=","assets/image-cache/a3635db84c1ff38951e4.jpg":"mHd3d3d6eXd4Z3ZmVmhmdniHZ2Z4Wnh2mYiHhruNrYmJqZiYu92tm4d2h2W9zKzLfKyqq83LjMzu7M3c3dyLy6vMvu3OvO3ciYmJu9m8vc2HeJaavO6r7Idmh5erqszul4Z3h3y4vu6od4Znas7u7oaJh3iKzu7umYmYmqre7u4=","assets/image-cache/a41e909fd7933ad9232b.jpg":"7u7u7u7u7uvu7u7ult7u6+7u7nIXnu7b7u7u0Vtu7tvu7u7qrr7uzO7u6uvJ7uvN7u4iQ1lSbM7u5TRTNEQs3u7jRFMjRBa+7qIzIiNDAA69ojIiIgdQLr7iIBMhrIIa7ukzQxE1V0Ht7WRDNULM7uvu5kRXYcvu6+7kZ3djzu4=","assets/image-cache/a5be6c4558c988d4178c.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4h4h3d3d3d3h4iHd3d3d3h4mId3d3d3eIiIh3d3d3d4iIh3d3d3d3iIh3d3d3d4h3eXd3d3d3iHd3d3d3d3iIh3eHd3eIiIiIh3d3d4iIiId3d3d3iIiIiHd3d3c=","assets/image-cache/a69d57cbee8891740f3c.jpg":"upmZmZmZmZm6qt2YmZmZmKq77bqZuqqqu7zd3d3NzMzN3d3d3c3d3c3czN3d3d3dvNzMzd3Mu7u8zNzcu8zLu7zM3d3Lu7u7zMu93dzMu7qqqqq83MzLqru6qqrMzMy6u8y6qrzMy7m8zMuqrMzLubzd3Mu7zLu8vN3d3c3dzNs=","assets/image-cache/a6dd2e49e27ee5d09264.jpg":"qZmZmZmZmqqYiIiIiIiIiYiIiIiYiIiJiIiImpiYiImIiIi+7siIiYiIiN3OuIiJiIid7u6YiImIiIvu7JiIiYiIiJzamIiJiId3d4iIiImId3d3iIiIiYd3iIiIiIiJiHeIiIiIiImId3d4iIiIiYiId3eIiIiKuqqZmZmZmas=","assets/image-cache/a8dffea0de6e0b0dc359.jpg":"d3d3d3ZmZmdmd3ZmZWZlZ2Z3Z7y2VVVnZ3ZozddVVWd3dmfu6VVmZ3d2Znq4dmZ3dnZ3eJmId3d2d3d4iIh3d3d3d4iIh3d3h4ioeIiIh3eoh5h4iIvIeJmJuIiIvbiIiIvJiImZmYmIm7vMu6mZiJu8zMze7bmZu7vM3d7sypk=","assets/image-cache/aa416b996a0b16ae6a0d.jpg":"VkiFVnV4iIhkeYiEVoiImXeJiHVXiImZiHiadEaIiIiHeKt2eIdniIiIuZd4h3eImqq6mIiHd3jtzMu6qqmqqt7u7t3MzM3d7u7u7czLu8zu7u7uu8y7q+7u7u7MvMvL7d3e7t6pvMzu7tzu3tu9zO3d3d7u683dvM3N3e7u7cw=","assets/image-cache/aa7182483f0726ebb86c.jpg":"iJiZiZiYiIeIiImImIeIh3d3h2d2d3ZmZ3Z3d3d3ZmZndmd3d3ZmZnd2Z3d3dmZmd3Z3d3ZmZmZ3dnZmZmZmZ2d2ZUVUVVVWZmZVVVVVVmVmZ4ZndmZmVnd3d3Z3dmZmiXh3d5d2ZmWXd3eYl2ZmZod3iYd3ZmZmd3d4dmZmZmY=","assets/image-cache/aa90ae1471c8fd578ea9.jpg":"iZmYh3iIiImJmZiXd3d4iYmpiIh3h3eJiZmIiIiIiJmIiIiIh4iIrGZndmZ3mr7cVmVVVWd73d1mZlVmeL3e7VVmZVZX3e7uVWZWZmze7u65hlVmve3u7u3ZVore7u7u7u7dze7u7tzu7u3e7u7c3e7u7u7s7u7t7u7u7d3u7tw=","assets/image-cache/ab5b5aa9c75d79fe6172.jpg":"d3d3d3d3d3d3d3d2Vnd3d3d3d0VVNnd3d3d1Z3d3d3d3d3d3Z3ZXd3d3ZzNDZkd3d3dlRFJGVnd3dmZXU1Zmd3d3Z3d1Zmd3d3dnd3d2d3d3d3d4h3Z3d3d3dnh3dnd3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d2d3d3d3c=","assets/image-cache/abffa767fbbf959fce24.jpg":"iIiIiIiIiIiIiIipmIiIiIiIiKmIiImIiIh5rZiIiIiIiHieyIiIiIiIia7IiIiIiIiJzuiIiIiIiInu6oiIiIiIie7bmIiIiIiJrbmIiIiIiImZiZiIiIiIeJmZiIiIiIh3d3eIiIiIiId3iIiJmaqoiIiIiKzLqrqIiZmau7s=","assets/image-cache/aceb566976523bdeb6a3.jpg":"iIeHd3d3d4l2ZmZmVWVVWId3ZmZmVVVoiIhmeHhnZmh3d3d3d2aHeJiIh2eIiHeJh3eHd2d3d3h2Z3d3d3d3eXZ3eId3d4iJdnd4iHd3iJlmd4iId4eIiXd3d3eHiIiJeJiIh4eJiImZiIiIhniIiZiIiIiHeIiJqZmImZqJmYo=","assets/image-cache/acfad22f86a33b71c9c8.jpg":"u7zN7d7t3Myqq7zMzczMu6qrzLzM3My5q5q7u8vM3KeXiJmZmYqamXd5e7mYeHiod4qrmHeXeId3i6y3Z5h2ZneciuZnp2Znd4uJp2eXZmZoi7ipZoZmZmebd6hmhmZmZpqGl2h4dmZmmoZ4iYuWZneKdrzciqhpiamKyKvMzNs=","assets/image-cache/af424ea05226009de1ab.jpg":"dnd2ZWZUVVd4RWVXZlVFZ3ZFZlhlVVRYZUdnh1VERGhld2R1RWZmWGZGlWVVZnh3d1VWdlVmdmd3dmeHZneIdmeHdniYd3d3eIp3ibyHdmiYeXiZmYh3Zod3iZqayoepZ5iJmnu73rl4qIipm7zu63eXic3e7t26yZdUaKvM27w=","assets/image-cache/b055a124eac2c39deb2f.jpg":"RDJEREVWd2czM0RGZlRVZXlVRVhYdTRDmXVEV2iFVUSHhkRGiFVVRVVVVVepZniaE1ZlWKqVeZhHmqh5maNFVKqYqImag1mZqqqImrt4qpm7qpeby6zLu5mGaK3cvMy6eYmaztzt7Lt4nNzNzLm7vJrLzczMzLzLu7u8y8zLqss=","assets/image-cache/b1e2f119584208762554.jpg":"zt3bZmZmZmfe3cplZlVlZu7e62VVVVVW3t3biZhlVVbe3eqqqWVVVt3d3d3LhUVW3czL7u5kVVbdy5i+7nVVV9uYiYvciFVnyYiIiMyIdmi5iImIi4iHeKiIiIiIiIiJqIiIiLyYiImoiIiM7uurzd3Lze7uzMu73u7u7u7u7Mw=","assets/image-cache/b26994aba7844487727d.jpg":"3u7u7s3e7MzO7u7u7s3sqt7e7u7u27qbzu7u7u7sqpu83u7u7uutrave7u7u2qq9m7q97u7Kmc2ZmJrLrd7pzZiZmqq8ztmtqqvN7svuqayqq+7u7O6prJqrzu7t3pmsuty+7d3OuZu6zc3c3Lzbqpmtze27u87Lq7y8zM3d3cs=","assets/image-cache/b290115e8f6a35663743.jpg":"d3d4mZmHd3d3eJmZqruHd4eJqqqqqrh3ibuqq93Lu4eL27vu7Ku8t57by97sq+3InrvLu8u97cqOvMy6vN3My5687Lu8zcvbnr3su7zsu8qN3u28vczLyIvu3czMzMqniO7My8y8q4iIrdurzMrJh4iJu7vM3JiHiIiIqrqIh3c=","assets/image-cache/b29fa2e7b611083ef6af.jpg":"iIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIh3iIiIh3eIiIh3iIh3d3iIiId3d3d3d4iIh3d3d3d3eIiHd3d3d3d3d3d3d3d4iIiHd3d3d4iIiIh3d3d3d3d3d3d3c=","assets/image-cache/b36f452886ab69959497.jpg":"7u7sq8zLzMzu69y83cyrzO7s3c7tzKzs7uzu3u7brNzu7u3u7rmryu7cu+7uyqqt3cve7u7rzd7LvN7u7t3e7t3N3d3u7bvM3dzN3O7cvd3Luqq87d7Mzry6q7zd7tzurN3d3M3d3u7e7u3e7e7u7t3e7d3u7u7u3u7e7u7u7u4=","assets/image-cache/b3ad7489ebbadf45e02d.jpg":"3cu7u7u7u6rty8zMzMu6me27u929uqmt7ru73My6qb7ey97bzKqpzu7c2+vMzLm87u2q6sy8yaru7KjMy6u5qu6ruay7q7mq6py5usyquqrom6qrzL3MmemZmru7ru266YiKzOua67u4mIrt7cvtrLmKq87u7d7czsq83d7tztk=","assets/image-cache/b3ae18c9e993dd20e14e.jpg":"ZEQzM0NHh1hURERFZVd3eaeJmamZqXiJl4iIiId3d3mYiIiIiIiIiZyZmJiIiIh5rMy7yIiHd3i8u6y7uYh2Z6mImZqruId4l3iaq7qoiIiHiq3MyqiIiXd5y926h3d5dmesu7qId2dmZoy7qYiIh3eYd2Z4qXZ3iamJl4q6mJo=","assets/image-cache/b439fdae5f1e8250764d.jpg":"mc2oiZm8ppqJzJmamazJqrvcuqqqrN3dzdzMzdzM3My7u6rNqK3aubqrus2YjdmIuqqqzbi9x5ibvc28l63XqnaZuZZ4eHE2md2Xdnh5U2eJqodWh4RVZ4iIh3dncAZoiIiIh2egBYmIiZmHZ2AHmZmJmZu6mIqqq7u7u7u7u7o=","assets/image-cache/b49666de242147847c4d.jpg":"3u7u7u7u3cve7u7e7u3Mu93u7u7u3MzL7e7u7u7d3dzu7t7u7u7d3O7u7u7t3u7d7u7u7uy+7u7e3c3d3Lze3szMy8zMqs7uuqy6qqqqve66qqqqqJq8zcy8zL3Yi8zLzdzN3duczMzMzMzczLvLzLvNzMvMy7u8zMzMy7vMy8w=","assets/image-cache/b4a31da69be179932599.jpg":"qqqqq6qqqqupiqiIiIiIiamquYiIiIiJqqu5iIiIh4mqu7qIiId3eKq7uod3d3d4qru6qIiIiImqq6qru7zLurmqqru6qruryqqaqqqqqqvKqaqqqqqqu8qqqqqqqqqrypmZmpmZqqreyrqpmZmqqu7cqqmZmaqq7u7cvLu7u7w=","assets/image-cache/b4a8b8aabe985b8c6bd8.jpg":"eIiIeIiIiIh4iIiHiIiIiIiIiIeIiIiIiIiIh4iIiIiIiIiIiIiIiIiIiIiIiIiIiIiId4iIiIh4iIh3eIiIiHh4eHd4iIiIiYeId3iIeIiKqIh5mZiImLurmZuZmKq7697rmKqr6d7t7umYia7qzu7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/b4bdf99998fa5f8bd6e4.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/b53e9d87c52e6b9f2285.jpg":"QzMzMzMyMzUyEiEiERERJDISISJBETETMiNiR3MkdBNlV3VmdVRURWY0VVREVVREVDZER1Z4dESZmYd2ZmZlaKmYmah1VVaJmZmqqYeHeZq6q6qqqqmampiKmZhzRaqqiIiZhlM0mruHh3ZlVUWaq4dmVVVkeqqrdkRWVVebuqs=","assets/image-cache/b67500582ceaba328af9.jpg":"Zmdmd3d3d3ZmZ2eJmJmIdmZpmph5mXh2ZmuqmKh3d3Zme6mZh3d3dmZ7qpl3d3h2ZmmrmHd3eHZmaImYh3eIdmZomZmXd3h2Zniqqod3iHZ3eJqqh3eIdmZmiZl3eIh2Zmect3eIiHZmZ563d4iId2d3nKeIiImHd3eKmIiImHc=","assets/image-cache/b67d274d305e835703bc.jpg":"qYiZiIiZmYuXZ3dmd3d3aZdmdmd3d2dpl2Z2eIiHdlmXdmeIiId3aZiGd3d4iHZ5qIeId3h4h3qoiIh3d3iIiqiIh3iHiIiKqIiIiImIiIqoiIeIiZiIiqmJmHiZmImrqZqoeJmYmJu5mZmIq4mJm6iIh3iaiIiKqpmJqZmaqZw=","assets/image-cache/b6ca76f4399945feeb35.jpg":"mZmZiImZu7uHd3iIiZjLu+6Xd3iIuYiI7ph4mIi6mZnumHnqiZmZme6YebqImZmX3Jd3eKrL2Yfch3d3mbqZq9yod3eZmqyqq6d3d4mpqImLp3d3ecmIiIq3d3d4h4d4iKd3eId4h3iIh3eJuXiIiIe5i9yneIiYiHiIiIiIiIg=","assets/image-cache/b71775da62719e7affe8.jpg":"iIfu7rd3d3eHd+7ux3d3d3d37u63d3d3d4eL2Xd3d3d3uHipd3d5d3e8d4u3d3yHd4l3eth3edl3eNh46HiN3Hes6njqer7aet7reNx77qp4rul77oru2a7qh3vu7u65jsd3d37u7qeOl3d3eO7ueXl3d3d37ul3eHd3d3eomHc=","assets/image-cache/b771ee5557492eaec974.jpg":"7u3t3MzMy7vuiN3dzLzcu+6Ine3Kre7t7oic7KzLzNvsuIiZnL3MzOzYiJib3dy77ciIjL3u3MqdqZmO6+zuy6yZmYqZye7trImZiZnq7e2ZmamJmcm8zYmaqYmZqaq7mImYmZmZq7yqiIibmZmru7uZmazKmbu6qZmZrOua3Ls=","assets/image-cache/b7f3fc172215b5ea60e6.jpg":"3t7t3d3u7u7u7u7u7u7u7u7cqqvLqqzu7ZiHd4Z3eO7uiId3h4iI7u6Id4d4h3fu7pdWh2Z2Z+7umWV4d2Vo3u6Yd2Z2dmbO7oh3d3Z3dt7uh3dnh3dm3u6Ydnh3Zmbe7pmHd3d3d97uu7u7y8vM7u7u7u7u7u7u7t3N3d3d3d0=","assets/image-cache/b801e3d94fffb61ae280.jpg":"iIiZiqmZqZmIiImIvamZmYt5iIiaeJqZmneIh4iIiJmql3iXiIqXiJqHeamIiZmrm4eKu7qZmquZmJq8uqmHmXiIibyqmHd3eJiImqmYd3d4mYmImYiIiHi5nIh3iIiHeLqrh2d3eJh3uquYdnd3iHaqq6mXd3eIh5mruqeIeIg=","assets/image-cache/bab0bb2a7a8595449a7a.jpg":"qZmpmZmZmZmYiIiIiIiIiKiIeIiIiIiIqIiIiriIiImoiLmb2oiJmamZrL3sqZmZqZnO7u7uyqqpmtzO2u7qqqmr7u7d7u26uqzd7t3u3sq6rMvN7u7uyrqsu93M3e7bury9zd3M3su7u+3c7N3d27zdze3d3d3dzM3czN3t3d0=","assets/image-cache/bc282863172a1fb2607f.jpg":"qqqrdoasmryYqJdmhmuaq5iZlWiHeZiqmIl2ZmaIiJmoiHZWVniJmpmIdlZVWImaqZd1VlVWeqq6l2RVVVZou7uVVVRFVVi8zJZlQzU2WKy6h1VDM1dYq8qGdjNFdmi7u4Z3VEZlWKuoh3hmZ2Vpm5eHmYd4h3l5mJeZqZmXank=","assets/image-cache/bcae0ef1a102e0a993a6.jpg":"mZmYiJmZmZmZmZmZmZmZmZmZmZiIiIiIqpmqqqqpqqqqqamqqqmamaqpqaqqqKqZqqmaqqmJqqqZmZqqqZmqqpqZmpmZmquqmZmZeZmZqqqZmZh5mJmqqZmYiYmYmZmZqpiIiIiZmZmqqYiIiZqZmaqpiJmaqqqZqqmImqqqqqo=","assets/image-cache/bd930b6376482d0c8ceb.jpg":"zMzt3N7dzd3Nze7u7u7e7szN7u7u7s3svs3N7u7uve68zM7u7u7N7rzMzu7u7szevcq+7u7u296bvMzd7d7u7Zqqvc3czO7cqsuszezu7syqzczszu7u7qnNq+vO7u7uve7ty+3u7u697u27zu7u7rzu7Lq+7u7uzN3t3e7u7u4=","assets/image-cache/bdd705fce246b4e357ef.jpg":"7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7pru7u7u7u7uq8ru7u7u7u6Zit7u7u7u7pmq7u7u7u7tqpmZzO7u7tyqvKqr7u7uvLvLu7ru7u6svM26u+7u7qu8zsq77u7sq7y6urru7smru7mZiqzuyruqu8vMuuyqq7q6mpqpw=","assets/image-cache/bde8e7a51150e68ee8a9.jpg":"yqqZibvKiIvJmYhnhlZ2eZmYl2mqmXd5m7mHZodmdnibyZhoZnd3eJupqGREVGZ5qpmZUyIjRnm6mZhiIiJGaerNuGIiMlZp68zIUiIyZmnqvMhSIjJmaemruVIiM2ZpuamYUSIjZmnc3cuCEiaqm+3e7u3Krd3e7u7u7u7u7u4=","assets/image-cache/bedd0644c4f24521889a.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dnd3d3d3d3d3d3dnd3d3d3d3d3d3d3d3d3d3d3d3d3eHd3d3d3d3d3d3d3d3d3d4h3d3d3d3d3d3d3d3d3d3d3d3d3d3eJmZmZmZl3c=","assets/image-cache/bfc77742921e62dcdb05.jpg":"eJiZh5rMu8p4mImZmsy7u3iZqImay8vLiKmKuJq928uIqZq7rbvLu3eZm77dq6u6i7qIrNipyrqZqHaJ6KZ5u5pUZ3ZDdkm6tjVVMzNGJbqZVEIjNFQnupl2QzRWREjLh3iYiIhlWMuIiamZiJmJ3HiZmpqZmZvbeJqZqZqJits=","assets/image-cache/bff6363646bb5a1c763f.jpg":"iIiKis2aqqqIiIqJzZqZmYiHmqyempiIiIiJrKyrmZmIh67uyImJiIiH7u7pmZmZiHzrue6oeKuIjrd3etmYqoiOd3d3l4qqiHl3d3d3eJqXd3d3d3d4m5d3d3d3d3eal3d3d3d3d4iYd3d3d3h4iJh3d3d3d3d3mYiIiId3d3g=","assets/image-cache/c053bf79dc32bc17b526.jpg":"7uru7u7u7u7u6e7u3u3cu6ZpZlVURFZplltWZmZmVnmGa2ZmZ3VlaJZrZnZ5ypuLt4pmeZu8mIq7q4iqzNzc27y8mJmcu6ru7tyqiZusq7vt3Zmqu6yruu3rndzarKq77cu9vdq6qZvt3by8zK6bquvt3uyZnrqr7u7u7qm+u8w=","assets/image-cache/c2004988e4630420fa06.jpg":"7dzN3u7u7u7s3d3e7u7u7ezc3u7d7u7s7Nzu7u3u7u7cvO7uvN3u7MzM7O6JzM7uzdyqqqmcvO7M25uqq+7ezNzKzqqu7u7r7su+7d7u7Nnu7d7u3Mrau+7u7tvMu+7d7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/c3b6d8192ad3d9138f4a.jpg":"yodmV1VEVVbbiGZFVURUVt2odmRERVVWzdhmZFVVV3bN3XZWZ2Z3d3isxneLeHU0ZWqMqbl1REZ3eKynVVVWZ3eJmKl5u7zMiJmb6szM3NypmIjGfe7u7eqYZnZp7u7u7tnMhneu7u7u7u7Ld3va7u7u7u7tqIit7u7u7u7u7Lw=","assets/image-cache/c5175f4c97650a52f352.jpg":"VlVmd3dmVVVEREVFVERERERERERDNVVERERVVVR4REVVZ3ZohnlUVWZndpqniHV3d4dpqquHeImYhpqquodomHiImZrJh3iHd3dWmMiHh3ZVeGWJqYeYeGRnVrtndXdlZIZnp1ZmZmVVh4h2eHZVZWZ1ZmVmZUV2VFVFVVZURWc=","assets/image-cache/c5700473f8d7bc752dfa.jpg":"y7zczMzMu8zdzN7u7cu83t3e7u7u7u7u3d7u7u6u7u7t7u7u7r7u7t3e7u3e7u3u7d7u7d7u6s7u7u7t3u7u7u7u7u3u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/c5f3a768bfb96ed22e1f.jpg":"iXiJh5m7qZiJeZmIibu5iJmZiYmJqqqImZmImYiZqpiamIiZmJmqqJmIqqiZmZmpqYm92JqqmanMmM7piamZme2Gi4mIqZmZd2ZqeYiamZl3ZmeIiJqpmZm5mZmIm6mZmqqZmpmZqqqJmpqqqqqqqnmqqqmZqqqpiaqaqZmZmZk=","assets/image-cache/c71f4bd398589d5617f8.jpg":"qrqqvMrNy6urq6qt2+rbm6qqu6ve2uqquqqqur3Ny6u7qqvOvsvMu7qqq7uqvdu9qqqqqqqqqru6uqqqqqqr3ru72qqquqvt3sq7q7zrqt7u7u2q3uuqze7u7Krd66rO7d3tu83Kut7u7u7r7u687u7u7u7u7u7u7u7u3u7u7u4=","assets/image-cache/c86bbf589b74b9214248.jpg":"7u7u3d3e7u7u7u7u7u7u7u7u7uyr3u7u7u7u3Oye7u7u7u7s7q3u7u7u7u3u3u7u7u7rrO3e7u7u7sisqI6u7u7siJuIrHjeynd3d3ervu6IzHd4eL7u7ovqd3d4nu7ujuh3d3h5zru8mId3h4jNqoiIh3eHeIy6h4iHd4iIiro=","assets/image-cache/ca38aa867a93a66baaa8.jpg":"zM3dzN3sybqrvMzM3dzJqru8zN3d3MmqzMzczd3NyZqpq4vM3Ly6mmaqZ7zLvLqJd+2HjMu8uopkVlVneHhmaGZVVVZVVUNHiLyZqpmJd2h33pu7zMyqeZjOrLvMzKp5qt7Mu7zMmni97uvLvMyaeL7u7Mu7zKl3vu7bu7rMqXc=","assets/image-cache/cb16a8218581b15091e2.jpg":"d3d3d3d3d3d3d3iczKh3d3d3eb3d2nd3d3ebusvbh3d3d63Ky9uXd3d3nMrLy5d3d3esy8zMd3d3d6u8zMyHd3d4iaq6qoh3d4iImZmoiYd3iIiZqqiJl3eIeKmZmIu3d4h3mZiIm5d3eIeJmIirh3eIiImYiJmHd4mIiId4iHc=","assets/image-cache/cb43eb9a9bc2ca287c54.jpg":"q6q7vMzLu7qqqqqqqru7uqu7qYiamqu7vLmJmampibu8qazd3uuZmrzJve7u7KmJvbir3M3uqYm9yartzu7bqs3uvO7u7urLzu7bze7u3MvO7rqbze3Mys7u6rzazNy6zd3c2ojNzcrN26mZq83cy7zbiKvMvMzKupiJmqqqu6o=","assets/image-cache/cb6a760c79c1b16853d0.jpg":"u6qqq+u7vMy6qqq87LqqrJqHmp3sq6qripmrru6aqrqpmIme7r3ryqqpm97uzbvKq7urzu7dusqJm+zu7uuYqIiK7O7u53iYeJndzu7od4iImsyt7th3eoiYy7zumHd5mYjcvO6Yd3mZmMy97Il4iauYzKzqiIiJq6rMrel5mIk=","assets/image-cache/cbe6d87b0853e7541914.jpg":"u6qZmrmZmYjLu6mbzJmZiMu7uYicuZmZzLyou7vLmZm8zKnMyqzKmbzLiau6isyqvLuaq6uJu7u7qqrMzIiqqruoibu8iamZq6mau7uJupqqu7qqqpq6qqq7qqmaqqqqqquqm6qaqqqqqpiaqomaqrqqqIqpd3ipu8qYeId3iIg=","assets/image-cache/cd0822631eb2907c028a.jpg":"hmZmZlZmZmaHZVd1RERDNWVFW6ZVVERFZVZ8dmZlVVaZh6daqph5iqqqVWiruarNy7pEVIvLze7LyUV0beze7bqoRWRK683uqaZWZVa7vM2IhmZlZZmqu6mYuVVUZ3iJyaqqh1QzNWm6uYeah3Z4m7mZmZitqpmby7q6qqmaqqs=","assets/image-cache/cd1e29cf0847bb806067.jpg":"7u7u7u7u7Ibe7u7uyXd1Vu7NyYd3d4Z37Zd3d3d3mHfoVVVVZmaJp+ZERFVVZ5mp6GZmVWaYeKrrdWZlZ4mau+yVVVZniJu67LdmZ3iZm7vsyaiZqpmrquu5mImqiZmZ66mYiaqZmpnqmYiZmaq7vOmZiaq6qqqq6qqqmZmqqZk=","assets/image-cache/cf5aa599d08a91dd439f.jpg":"u7uqqqqqqqq6qqqqqqqqqqqqqqqqqqqqqqqqqqqqqaqqqqqaqqmZqqqqqpmqmJmqqqmqiIiHiaqqqamHiIh4qqqZmIiZmHiaqoiJmpmImJqqiKqqqpmJmqqJqqqqmZmZqpmqqqqZmZqqmaqqqZmZmqqqqqqpmZmaqqqqqqqZmZo=","assets/image-cache/d059fe0c5e41e73aa211.jpg":"mavd7e7d3dmZnN3t3tzM6Zmc7u7u7u3pmZ3u7u7u7umZne7u7t3u6Zmc7u7u7u7pmZzu7u7u7umZnO7u7t7u6Zmc7u7e7u7pmZzu3tze7umZne7dzd3u6Zmc7t6+7u7pmZvu7u7u7umYje7u7u7u6Zd97u7u7u7piHiIiIiIiJg=","assets/image-cache/d0c79373b79ee6de3139.jpg":"vMy5m7vN3e673Lu7zM3d7qzNzcvN7am9vd7u673Jmryr3u7ZmqmZvNvLyqqaqZrMvru7upmZq7y6zcu5mqqqvevM7cu8qpm97svu3LvLzMzu3e7u7u7czO7u7u7u7tzu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u4=","assets/image-cache/d11b82e49b7fef03fe7f.jpg":"d4iJmIiJd5d4iImYiYl4uHiIiJisiXe5h4iJmL6Zd4eHiImIrpl4h4eIiIediXiXeImImJiHeId4h4iIh4iLiHiKh3d3mnd3d4lmd3aKd3eHd3d3d4l4d3d3d3Z3eodmd3Znd3erh2aHZmd3Zoh3ZodmZ3Z2iHZ3iGZ3Z3Z3d3c=","assets/image-cache/d1ea158b667f547ecc00.jpg":"vO7e7uvLuZzN7u7u7c2pvO7u7u7N7u7r7u7u7t7t7uzu7u7u7e7u7u7u7u7u7urd7u7u7u7u6rzu7u7u7u7ty+7u7u7u7u7t7u7u7u7q7u3u7u7u7tnu7e7u7u7rqu7u7u7u7u2t7u7rnu7u7u7u7u7u7u7u7u7u7u7u3u7u7u4=","assets/image-cache/d2a4ee21b00c7ef20b86.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/d2cff4c35aa1d8dea184.jpg":"q7qqqru7uqqqq7qru7qqqaqqu7u6qqmImqqqqqqYh4iIiJmpiHiIiHiIiIiIiIiIiIiIiIiIiInMqZiHmZmaqs66qpe6upu6qpmYh5mZmZmZmZiImZmZmZmqq7u6qZmZvMupms3cy5ndypma3d3d293KmZrd3d3dzduqve3u3dw=","assets/image-cache/d30a6cfb3a2ab54f3830.jpg":"u6qqq7qqqpq7ze7t3e7bq87t3d3d3e7r3u7MmpiKvezuy4qbuqu97e7JeXvd13rt3sp5i93oeuzeuspqvtzs7M7L6py+y7zszrmtmp2JzezOt2rXnbu77N7IiNyt7r3t3uy87t7u7uzO7u7u7u7u687u7u7u7u7svu7u7u7u7co=","assets/image-cache/d37240b1b070f9171854.jpg":"eIiIiIiIiIh4iIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJiIiIiIiImpmYeIiIiIiJqqqIiIiIiIiImYiIiIiIiIiamIiIiIiIiImYiIiIiIiIiJiIiIiIiIiYmIiIiIiImZmpiIeId3iZmZmHd3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/d398e98dce4c4eed8ec2.jpg":"iIibmZmYiIiIiJyqmZiIiIiInJupmIiIiYibvLmYiIiJiZu8yZiIiJmJm7y5mIiIiImbzLmIiIiImZzMuIiIiIiZm8y5iIiIiJmazLmYiIiIiZq7uqiIiIiJq7u6qIiIiImru7u4iIiIiJq7u6iIiIiImru7qoiIiIiqu7y7iIg=","assets/image-cache/d3af95762bbd925ccd8b.jpg":"vO7e7uvLuZzN7u7u7c2qvO7u7u7N7u7r7u7u7t7t7uzu7u7u7e7u7u7u7u7u7urd7u7u7u7u6rzu7u7u7u7ty+7u7u7u7u7t7u7u7u7q7u3u7u7u7tnu7e7u7u7rqu7u7u7u7u2t7u7rnu7u7u7u7u7u7u7u7u7u7u7u3u7u7u4=","assets/image-cache/d3d64adcc1b08e9ac1bb.jpg":"ze7u7u7tzbrL7L7u7u7rqru7ze7tuZq7qrm767q4ibu8rpnriKqIiq3Nhnh4nLp3zbmJm5eM14jbmLu6qoqpmbqay7y7q7q6uavLy8vLu76avbmbvM7u7qusmZu77smqvKqKqb2qqpm7mZq+63eZmsupq+7uqJqay7qrvdrLqqo=","assets/image-cache/d583c17fffb22e8c651c.jpg":"7uvO7qre7u7u7bzeyr7e7u7e3M25nMzenZm829uquqzsiqq8yrvKmsqO2au8u5m8yr7YvM3KqqzbzMi9vO7t3tu8qcy77e7uzLyKzKzu7u7sq3rMre7u7u3He8293u3u7rerzb3t7u7u7srNve3u7u7u7M2+7eze7u7u7c7u7u4=","assets/image-cache/d60f4aefaf89213619b6.jpg":"QyM0WqmZmapRNUaKqLurq4MEeIqr3cmbmHd3qazM3O6Jiqq5rM3e7omJqImZru7udoMzOZju7u7MhprZru7u7u7s7umuzu7u3aqK6Z7tze3tanfpnu3u7LhWmqibqs7syXaJuJur3MuHeIeYiXfEuK1FaoiCMVWEzu53WIMyN1Y=","assets/image-cache/d674f94e49a5c6e9b0e8.jpg":"7t3d3d3d3d7t3MzMzMzMzd3MzMzMzMzN3MzMzMzMzM3dzMzczMzM3d3dzMzMzd3e7dzM3Mzd3d7t3d3czN3d3e3d3dzMzd3d7d3d3czc3d7u3d3dzM3d3e7d3dzMzN3e7t3d3czd3d7u3d3d3d3d3u7u7t3d3d3e7u7u7u7u7u4=","assets/image-cache/d67ff8dfad9fe4f0601d.jpg":"iIiImZmIiHeYeIm6qruYiJiIiIuqu6iYmYh3d4vMypmZmYeLvM3Licvbrd3d3buZzMzczLvJiam7urzdy6ubqty6q93LzMzKvcu7zqvNzMm8u6aezty8uMuol87u2ZmYqsvM7c3qh3d3m8zM3bqXd4i9y7u6mHhnqby7upmZiIg=","assets/image-cache/d73b441a298ca10367bd.jpg":"u7q8ypiIiIi6mZmtqrqIiMuYid7u7qiZmIiZ7u7smqqIi+7u7u2qmYiu7u7u3d6piI7m3u7bzJmIdnvu7uzLmZl2bu7u6pmZh2Vt7u7JmZmXZpnu7GeZmbuspr7pdmmqu853fNyprMzbzJiN7tzu7t3M3N7u7u7u7u7u7u7u7u4=","assets/image-cache/d7f1f62620a497024739.jpg":"dmZmZmd3d2hlVVVVVWZmZ1VVVVdVVWZnZWVUWGVWZmd2ZVVXdoVoV3ZlVndmdVZXZVVVd2ZVVVZlRERWZ2VFV2VEREREVERXZVREVFVEREZlVEREREREVmVVRERFRFZXdVVERVVlVVZlVVVVVWVVV3VVVVZVVVVXhmZmZmZmZmc=","assets/image-cache/d91b15b213889959cd20.jpg":"iIiZmZiIiIiIiImZqZmIiKqqqqqpmZiIzc3Ly7qqmYi8zMzLuqqpiJq7zMy7qqmIiau83dzLupqImbzd3Mu7qpmZmsu6u7uqmqqpmauru7uru6maq7vN7cvMzLzu7u7u3e7u7u7u7u7e3u7u7u7u7s7O7u7u7u7uzuve7u7t7u4=","assets/image-cache/d9cb3a7a8a2f6911fa16.jpg":"MRAAAAAAABEyEAABAAABEkIQABIhEREiUyEQABJCIiN2UzIjIlUzNJh4dmdVZ2h4y6uZiIiszKncuph2Z3iIiLuaqZiId3Znupu6mYh4dmeYmYiIiHd3Z5mJh3mHdniImYmYiHiHd4maiImYeHiHeJh4iZiIeIiImHeHiHd5iIk=","assets/image-cache/dacbf8f2c4a27f4526ab.jpg":"u97dy6q97N673ty7u87szMze27u73uzMur7u7u7u7cy6zszMzN3uzKrOzMzMze67qs7MvLzM7ryqzsy7zMzuzLvezMu7vO7Mze7My7u77szu7t3MzM3uzO7u7d3d3u7M7u7tzd3u7szu7u7d3e7uzO7u7szb7u7M7u7u7u7u7u4=","assets/image-cache/db8e3bddf5891fc59056.jpg":"u8qZqaqqqru6qZmpmamZq8uauqu7yqmrzLqrvc3cyYvcuqy6rLqZi8y6q7yrupmazcqtmrypmavezM3py7iJvd3d3Oms6aqc3c7u7e3pmqvczOzNvKqrqsve7t7u7LurqZiIvbqqqqqpmZi8qZmaqqmZmaq5mZmauqqqqru7u7s=","assets/image-cache/dc8f97bba348c1d8c5a4.jpg":"h1Zldmd2d3hUIiNEMkI0VmRENr7tgyRWVDSO7u7rI0VUVM7u7u6TNmRG7u7u7pJWZEje7u7uQkZkOO7u7u4zNlRH7u7u5ERHZGju7u7kRFeHaM7u7rZFR4h3ju7ad2VWh5d6mnZYdniGd3m6hliHaIhpmreEVWd5mYqql4VnZ3k=","assets/image-cache/dccaae846638a644bed9.jpg":"ZVZFVmQ1ZjZlNVRGZmRlJGZGVVRWd3QkZmZ3ZnZVQzVmd2eHZ3h3ZmZmZ2ZlZjVVVTRUQyEBEBFTRVVWVUVkVWVVZlZWZkREZUVVVVZlMzNlRERERVUzElQzREREIQIwQyRFRUQxAAJUNFVEVTIAFGRDVVVURDNGd1VmdnZlZnk=","assets/image-cache/de6701e734c5bd2edd0d.jpg":"u6mru5iImquHeIiHeHeIi4iHeId4mqmah3d3d3iImZqHeId4iZiJq5maqZmYmZmrqZq6mamJibupmaqZqXiZupqYmYiauqmaqYiYmZmqqYmqmZiZqruXiJiIiairy7iIh4iZiIvMqoiId5iIisyqqZmIuaipzLmpqZrMzLrMy7s=","assets/image-cache/dea56f1bb03048d4573f.jpg":"iIh3d3d3iIiIh3d3d3d4iId3d3d3d3iId3d3d3d3iYh3d3d3d3iaiHd3h4iJmZiId3iImZmZd4h3d5mZmZh3iHd5iZmZp3eId3qqmZmXd4h3ibupead3eHeKiqp5qHd4d5h4qnmph3h5l3eamamYiGqYiJmZmYiIeIiIiHd3d3c=","assets/image-cache/ded903dfc3012d14d442.jpg":"vLu7u7qqqrur3Lu7u7qru7zMu7u7u6u8zdu7u6qqq8y7u7u7qqqrzbu7q7zMyqvNzLuru7vu3N3Mu7ut7e7u3d3My7zd7u3cvc3dy83u7cy827qr3O7uzM3MurzN3u7MzMy83N3d7czMzM3cze3dzM3MzM3MzMy7u7u8zcu7u7s=","assets/image-cache/dedc85361cb4b3cf0cfb.jpg":"ipqrqZmZmZiKuqu8uqzd2oqqqqqplpmoiqqZiaqYirmLuoeJqpmZuoqpqombqZiIipianc2pmIiKmIiKp6qYmJqqmHeHnamWm7uXh5i6qZeKqHeIl5mquYl3h4moqrvKrHmXu6nbu7m7rLirmqvMuazMyZqqu7zJmqu7u7qqu7k=","assets/image-cache/df2be122f3d099a9b3d0.jpg":"qaqqqqqqqryYmZmZmZmZq5iYmau6qZmbmIic7typmauYiK7u7tmIm5iJzu7u2ZmbmIne7u7pmauoie7u7smZq6iJnO7siZmbqImq7u2pqpqpmanO7LqpmqmpmYvpmqqbqamZqsmqqpupmZmZqqqqm6mZqZmZqqqbuqu7uqq7u7w=","assets/image-cache/e0115bb10fdcdca40f8f.jpg":"u73czMu7u7y7qZy7mLu7zLyu7qmaqqu73d7s7cmpmru+7u3u7cm9q7u77u7snO6pmaru7u7N6YqXud7u7urcu97s7u7u7qiKvu7u7tzu6auYnu7u3u3u3Jis7u3u7u7tl73u6omMu7uZ3ezXd5q7vLyqnbmpvMzLuqqqnt3N3Ls=","assets/image-cache/e059ed6f52fdce2571f1.jpg":"3u7dzN7u7t3e7tzd3e7u7t7u7bvLzu7u3u7tzO7O7u7M7uzL3uzt3d3t7Mve683N7u7u283svd7u7u7u3u7e7svN7u3e7t7t7d3e7N7uvt7u7u7u3u7Nze7u7t3u7t3t7u2ru87u7Mzu7u7uy+7ey+7u7e7s3N3c3d7dzMzN7u0=","assets/image-cache/e07ed5bfc201b8212595.jpg":"d3d3h4eIiHd4qHiIiId3d3iId3h3d3d3iZiHh4eId3eZmIiHd3d3d5mZh4h4d3d2mZmHeHd3d2aZmZd3d3d3d3iZl3d4dmd4Z3eHiIl2eKp3d3d4upiaqniId3iqmruamqiHeJl3qZmKl3d3iXeYiXh3d3eId4iIeId3d3d3d3c=","assets/image-cache/e1e20429ea9da2466cf1.jpg":"d3d3d3d3d3d3d4vJd3d3d3d3jdp3d3d3d3u8y7h3d3d3e6qquXd3d3d7qqq6d3d3d326qrt3d3d3fLqqund3d3d8qpmad3d3d3mqmpmZh3d3eYqqqqqsd3d6eeqpmI2Hd3p4t5d3e4d3d3e3d3d7d3d3d6d3d3l3d3d3h3d3d3c=","assets/image-cache/e1f3a57a97be13641f30.jpg":"q8zMurzuzMuqu7zMvN3Ny6q83Lu8zO7cq8u96rze7tyr25ztzs3u3Kq6vK7uvM7drdyqnNq6zNy7yoea2Kes3MuHZohUZ2vLyFVmZlVXWdu6ZlVVVWVZzLuXVFZ3ZWnMyqmYmZqHaty7mbqampqb3Muqmpuqmqzcy7uru7yrq9s=","assets/image-cache/e234419c3e904bebb6fa.jpg":"qqqpmZmJmqmZmZmZiJqaqbqpqrupmpqpqaqrqry6mqmsqrqpq7qaqau6u7q7qqqqqqqry7qquqqam8q7urq6qqqaq7vJubqqqqqru8mpqaqZmqq8uZqqqqmZmru4icqqmZmZq6iImaq6qqqbuZmZq8zKmZmZmZmZ3ciZiJmaqqk=","assets/image-cache/e252de13e7d620625c3b.jpg":"vLy6q8zMzN26yqmLzMzd7amsuZrKurvdqqzuzcmIiJq7vd3d2Wd3iNzays3Fd2Z43qrOyrmYZmjpiru9vqirnOl4uZu7u+2sqHeaiKu7zc2GdVqZmIzN3YeGi5mHi77Nl3e6mnmpm9yYd5h7iZdYmqeIhZt2hWeLuqunq7iYmaw=","assets/image-cache/e27e58f472487937fc14.jpg":"qXd3d2VEN4iKhmZmVEM0aIl2ZmZndFZ3iIaHZmeHdoeIhodWeIdnZ4iYdmZ4dmZmh3h2ZmZlZmWYiYdmZmd3dqmIp2Znd3d3upiId3h3d3e7qYiYeIiIh7upmamJiImZurqqmYiIiJq7u6qpmZqZqsy7q8upmpqqy7maqqvLu5k=","assets/image-cache/e3020fe2c833264319ab.jpg":"ze7ovc3uvMze7uqLzOy93d7u7qisy9zdvu7u2+7K7ey+7u7u7svt7s7u3u7u3u7u3u3d7u7O7u7e7e3O7u7u7d7u7u7u7u7s3u7u7u7u7uze7u7u7u7u7N7u7t7e7u7d3u7u3d7u7s7u7u7czu7u3e7u7d3u7u7sze7u7u7u7ts=","assets/image-cache/e3bf7d9ee8033a6c8f2c.jpg":"qYmInuntiIuGd4zu7u5lWYd4eOjOp3ZYqomM7I28d3mXd27Ot43JeZd4bs3uveppmHZ57u7s6mqGVZze7ezreXZnurzczOuJh2rL3bus7GmGfKu7urvaaXapyry7y9x5d7ecvKvMu6qLh2unaLdViod2V2VWeGZomYiImIiImZs=","assets/image-cache/e3e2fbc34d682150fe00.jpg":"d3d3d3d3ZmZ3yZmZh3d3dne6mpmXd3d3d5l3eYd3d3d3eXd6h3d3d3d5d3qXd3d3d3iqvd26l3d3ebzu7u7rd3d5h3mamIh3d3l3eJh3iHd3eHd4iHeXd3eHd3eHd6d3d3d3d4d3iHd3d3d3h3d3d3d3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/e4f1480f973de8770522.jpg":"y7qpqZiaqquomIh4ZnZ3iZiIh3h3dVaJiIiHZnd3eHiHiIZVVldmaIeHZFRGVGd4h4hkZFVWdlZ2ZkM1d4dEd2RjRERWZWdVdWNEV3Z3eGd3iIiHh3iZmoeJiJiId4mKd4eJiIiIiIp2iIiIiJmZmoeIiIiImYmJmZqZmZmZmao=","assets/image-cache/e52f38d66ce2f6d3ecb0.jpg":"d3d3d3d3d3d3d3d3d3d3d3d3iXd3d3d3d3eJd3d3d3d4mIh3d3d3d3iYiId3d3d3d4iIiIiHd3d3eIiIiId3d3d4iIiZiHd3d3eIiZmIh3d3d3iIiIiHd3d3iIiYiHd3d3eIiJmIl3d3d4iImZmXd3d3iIiJiId3d3d3d3d3d3c=","assets/image-cache/e5c1cd0c6f4e182fb834.jpg":"d4h3iId3d3eHeIiIiHd3d4iIiIiId3d3iIeIiYd3d3eIiIeHh3d3d4iHZpqIl3d3d4d3d4iHd3d3eHd3eGZ3d3d3d3d3dnd3d3d4d3d3Znd3eIh2d3dmZ3d3iGd3d4Znd3d3ZmZ4h2Z3d3Z2Znd2Znd3dnd2ZnZmd3d3d3d2d2Y=","assets/image-cache/e66be05532e14047c6f9.jpg":"q7us2pmYiIiYh37riHd2Zoh2ruuId2VVdmauxpd3Z3dURGsjZEMAADQ0VndVEAAAVWeJm6YSAhNmd4d3dDIjNDR3d3ZWVVRFQ2d3ZXZ3ZmZ3d4d4YhSHh4iIh3QnZVVmiJh3VqyDVGdliHdpiHVWhzWHZ5h1eIeHVXeJmYiIiHc=","assets/image-cache/ea6c4c217d25026b95c2.jpg":"d3h3eWZ3d3d3d3dnZ3d3d3d3dmZmd3d3d3d3Z3Znd3d3dnd3dmd3d3d3d6l3d3d3d3d3d3d3d3d3Z3Znd3d3d4dmdmd3eHd3h3Z3Z2Znd3eHd3Z3ZmZ3d3iHdmZmZ3h3eKmampiZqnd3iruqqpmHd3eLu7qqqod3d7q7u7u6qXc=","assets/image-cache/eb3c0c27b4398765dad5.jpg":"l3d3d3iId3iIiGZVZnZneIiZqpqIeJmZl4ic3d3bm8yHiYvN3du83Zqbqs3e7t3du7qrvM3e7t26qbrMzN7dzLq6qrzcy7nLmamLu6yZqb2Zqquamqmqq6mZuqmZqaqamImaqaqpqYmpmZqqqqmKmZmIiJmZmpqaqZmZmqqru6o=","assets/image-cache/eb7852f3ef7027a96bed.jpg":"iId3d3iIiZmIiIiIh3d4iYiImZmId3iIiIiZmZiIiIiImZmZmYiIiYmZmYmYiImYiJmZiImIiIiImZiIiZiIiIiJiIiYiImIiImJiIiIiIiIiZmJmImYiIiImJmIiIiIiIiYiIiIiIiIiJiIiIiZiIiIiIiIiZiIiIiIiIiJiYg=","assets/image-cache/ec2be878e572de89703a.jpg":"RERTNDM1RTUzM2MjMjdURVVUdEVERVVWVneFdVVWVWZmd5Z4dmdlZ2Z2hmV3VWZ4ZneFZmqIZniZeXh4d6qjZ8mpmry6qqiJqruru7mImqqpqpq5nViLqpaqmGaYVXu6Zpq4dYlniqmGmcupqZmoeGZnqqqpmImYdmWamZiIeJk=","assets/image-cache/ec56c13eb19152738f7d.jpg":"iId3iJh3d3eId53u7tp4d4eL7u7u7sh3eM7u7u7u64eK7u7u7u7ul43u7u7u7u7Ynu7u7u7u7uie7u7u7u7u6J7u7u7u7u7oje7u7u7u7ueM3u7u7u7ut4ne7u7u7u6HeK7d3d3u6nd3id3d3d2Xd3d3ir3cqHd3d3d3d3d3d3c=","assets/image-cache/ed074806d9ab3590d4de.jpg":"iKmZmJmIdlSZmJiJmIh1QpmZmImZh2E1mJqqmZmJh3iZmKuZmZmYmYiImqqZmYiriJqomYm4ebqHi6iZmHd6unZ8yJqYZ3qpVWnbu7l3eJllZoyKyXd4mWZUeqi7u7qZd3eIh3q6qYiIiHZViqqpiaqpiHm6u6qZqYiYibu7u5k=","assets/image-cache/ed124cfac72659ac5f4b.jpg":"d3d3eYd3d3d3d3fN6Xd3d3d3eO7Ld3d3d3d63uuHd3d3d3vu7cd3d3d3fO7e7Jd3d3d93O7u6Hd3d43O7u7sd3d3jt7ezu13d3et7u7O7Yd3qt3u7d7rd4nd7O7s3emHnMzu7czt67ie7e3d3e7s24re7u7u7u3KiIirzN3LqYg=","assets/image-cache/edda451479dda70ccaf0.jpg":"qay7vLu7u8u7uru6qpm8yaqs3e7brHdlmqzd7u7dureavd27rd3My6u82piK3cuXrMu5uZu8upiLu7y7qsy7uqzd7by6zLvMmby5qrqYmaqZmamqvKmImJmImprL2pmIiImZmrupmYiIqZmZqZiZiZqaqqqqmYmqu7zd7d7e3d0=","assets/image-cache/eea3a5738496d2373516.jpg":"d3d3d3d3d3d3d3d3d3d3d3d4mZqql3d3ee7u7u7u63d43u7u7u7up3e67u7u7u6Xd7npmZqofZd3yed3eMmuh3fI67u86p6Hd7jnd3fHfod4uOd3d7d+h3mo53d3qH2Heojnd3d3fJd3eed3d3d6p3d6x3d3d3ind3mHd3d3d3c=","assets/image-cache/ef1cd92563ca8e5ce76a.jpg":"IRESESIhAAAyMyM0QhEBADI0REemMhEQRmRHarp0MyFphoh5u6UzMmaXuYeoyUQzdoibl5qnZER2ZnuWeYplVId2aIqZqoZll3d4mruruXaHd4mqusy7pRAleqqs3KiFNHeJq92oh2VlRVaamYdmVFVVVmZmZUREM0VVVVRVVEQ=","assets/image-cache/f00bbf9aa40e571a1573.jpg":"FABL0AArfJIEEUzAMiucohYofuPrJ2ZCBkh907s3roIXUVzCeYq+shhxImHu7ty0Kqze1O7u7uXsne6+7u7u5+1HuO7u7u7ny3mqrN7u7ueqt4iYnu7u6LzHiIiO7u7o7sZnd3zu7uq8pmd2eOy5zImXd3Z42YiJh3dWZneId3g=","assets/image-cache/f02c46ad1cbbc8cae4e8.jpg":"d3d3d3d3eIh3d3eIiIiIiHd3iImpiIiId3iIiaqIiIh3d3eJqoiIiHd3d4qqiIiId3d3mqmIiIh3d4maqZiIiHd4mZqqqYiId4mZmqqpiId3iZmaqqqId3eJmaqqqpd3eIqqqqqqmHd4ipq9u6mZh4iLu73Mu7qYiJq7vLu7u6k=","assets/image-cache/f1a05d0fcfaf23354abf.jpg":"2qq7u8vLmZmZmrvMy+ypuqmqu8u77tvcqavMvMzdvNypq768zMzMu5mZrr7u3LzOmZmszu7LzM2ZmZrO7u3czJqZmr7u7MvMmaqavu7u3O2pqaqr7u7u7ZmZqpvu7t7rmJmt7e7u7uuZms3c3O7u7pmt3dy83u6+qr3M3d7e7u4=","assets/image-cache/f1ebc039a5d86c4a8288.jpg":"q5qpmqqZmZmrqaqqqqqquay7u6upmZqpq5mYqqqZmrmrqpqaqqqqurqrq6mqq6q6qqq7q7zNu8qqmrzNu7vcuquLu87t7d2qqq3u7t7u7tqr3u7u7u7u6ru+7u7u7u7qru7u7Zmt7uqu7u7u2rvu6q7u7u7t7s3avu7uvtuquro=","assets/image-cache/f259b10cea6be475c55a.jpg":"mZmph4rbqImZmImInruXmZiZiajdq8ybmZiMqKuqy7uJqa25rMu7vLuruom+zMqqmqu6qpu6q6isvLvai9yru6y7m8t5zbm7vZuqp2mKmKibmpmaeYiIl5qamruJiZmIq5m7mpmazKuqmaqamrybvaqpvLuqu6u7zMzczMzLu8s=","assets/image-cache/f25e2c69be51000e6165.jpg":"d3d3d3d3d2Z3d3d3d3d3Znd3d3d3d3d2d3d3d3d3d2Z3eJmZmZmHZnd6h3unebdmd46nd3d712Z3rqd3d3vYZneOp3d2euh3d46Ha6Zo6Hd3jYdpp2jod3d7d3iHd7dmd3t3d3d3p2Z3d3d3d3Z3Znd3d3d3d3d3d3d3d3d3d3c=","assets/image-cache/f3f4d145bc20a6f9e258.jpg":"fbvs7Km5moiu7u7qmrmZqcre2+2qqpiqiK7t7smZuKuIju7smImXeYeOyr6qqXd6iJ2YjbiHd4iLzJiMqHd4d43KmYu4d3d3jNmIibd3d4eJyYiIt3h3h3epiIeoiHeHd5h6d5mZeZd3d5h3iZh6d3d3h3d3iJl3d3eId3eLuHc=","assets/image-cache/f40bf55e59fb2e1ababe.jpg":"MyI0IiIiM1VDI0MlUhM0VVQ0VEZjE1NERUVmZWM0RHRmd2dmZVZ3iHd3eHd3h4iIiHeIiIh3mIiYh3eIiHiIeIiJiHd3d5l4mZmJmIiIiHeZiZipmYd3eIiaqpmZmXeJd3iYiJiIiIh4qIiYiYeIiHq5iYmZiYmqeIiZqqqZmZk=","assets/image-cache/f573cb02ca15f6ebc495.jpg":"7t7s7e7u7uju7u7u7u7u6O7u7uzu6d7o7u7u7O7uzuju7u7N7syd6e7u7N3uy7zqzu7s3e7Lu+ne7uy93svK6d3t673erdvq7u7srM7u7uvt7u7M3u7u6e7t7uze7u7p3e7t7M3e3und7u7rvM3Nud3u7tu7upiKzN7LqqqpiIk=","assets/image-cache/f59327b12ad3863c4da8.jpg":"d2ZmVVRFVVWIh3ZlVERERYmXdmZVRERViYh3dlVDNEV4eYZVRDIjNHqXVERDMzMzmHZEVURERDV2d3ZmZENERFRmZmRVVUNFVWVWVURERHZmVVVmVVRUVmZlVUVVVTM1dmZVVVVlI0VlZmZVZmM0ZHdmZVVmZUNFZmdmaIh3Zac=","assets/image-cache/f7654e96c28f8da8a6ca.jpg":"iaqqqqmZmpqImZmJmIiZmZiJiIeIeJiZmIiIdFiIiJmYiIqFWImIqqmJiod4iYq5qZmaiIiZmsqpmpqZmpqaupmrq6qqqZmqm8uruqu6rLeavLu7urust5nM3cqWqK2nmcy7yZlZrKmZtpu7mnurmamGTMqZu6iZmZmbupu7qqo=","assets/image-cache/fce0de20789f9f1dd18f.jpg":"usrO29upzLq53Ky73KncutntzKzNqe7Lye27rZu57pvK27y7mrnriuyqvLuaqc2avKq8u5up3suKmbvbu6vM6nmavNu3nd3qh6rO7ZrN7up3u87prM7u3Xi7zey9zd3d7Kq67tve3O7u7Lq63u3b7e7u7e3ezN3d7u7u7u67zcw=","assets/image-cache/fcfa1fdd20bd69b63f2b.jpg":"zMu8zMzM3e3Lu7u7vLvM3cu8y76sy8zdzMy7h5zMzM28u+yHe8vMzaqrynd7zMzNqJmpdmjMzM2oiJd3d4zMzZiId3d3eLzNl3d3d2dne7yHd3d2dneKq4d3d3d2d3iah3d3dmZnd3iHd3dnZ2d3eIeHd3d2d3d4qZiIiIiIiIk=","assets/image-cache/fd027f51731eebc3e896.jpg":"d3eIeHd4iHeId4hmdmaKh3Z3doh2ZmaHd2eIiHZ5hod3Z4iIdXh1Z3dnd3dld3Znd2eIeHV4dmd3Z4d4dXh2Z3dniIh1eIZnd2eIiHV4hmdmd3d4dnd2Z2dniIiGiId3d3eIiIZ4h3eIeIiIh3iId4h4iIiHiId3h4iIiIeIh4g=","assets/image-cache/fe5cf437ab4e954f9bfc.jpg":"y7uruqqqqquZmZqpmZmZmaqZqrqZmZmZqqqrupmZmZmqq6q6qpmZmrqrurqrqqmau7u7uru7u6q6u7u6q7y7q7q7rbqrurqrqbmeuqqaqZq6qp2qqpqamZqqnbqqqpmoiambu6qaiZiYqZqqqpqamamqqrqrqpmay8vLu7y7zMw=","assets/image-cache/fefc8bd3165f966b87a4.jpg":"7u7u7u7u7u7u7u7u7u7u7t7u7u7u3t7u7u7u7u7czu7u7N7u7uze7u7bzu7ZW73u7rmbdSKbu+7uqYkiI2ru7u6pmSNlTb7u7qmaabt8qe7uVZ26q7ju7u6Xm+qZt97u7req7Hbude7uiHrOhdu07u7qqe7u7u7u7u7u7u7u7u4="};
 
 ;
 // orsay-studio.js
@@ -2546,6 +2634,8 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
   };
   const modes=[
     ['lines','构图','三分网格','看主体离哪一个交点最近，再看看画家在哪里留下大片空白。网格是比较工具，不能据此推断创作意图。'],
+    ['course','五步细读','从观看到对照','沿着五个问题读画。'],
+    ['thermal','冷暖','寻找冷暖交界','用红、蓝两通道的差值标出偏暖和偏冷的区域。小点取自数字缩略图，灰色与中性的区域留空。颜色感受还会随周围的颜色改变。'],
     ['tone','黑白','拿走颜色','把色彩逐渐抽掉。原先醒目的两块颜色，现在还能靠明暗分开吗？'],
     ['blur','眯眼','先找大形','把笔触和细节暂时藏起来。最亮和最暗的形状还在引导你看同一个地方吗？'],
     ['crop','取景','收窄画框','拖动滑杆，从两侧遮住边缘。留意先消失的细节，和它带走的空间感。'],
@@ -2562,8 +2652,9 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
   function experiment(item){
     const palette=window.ORSAY_PALETTES[imageUrl(item,1700)];
     const study=studies[item.id];
+    const sample=window.ORSAY_TEMPERATURE?.[imageUrl(item,1700)];
     panel.innerHTML=`<div class="studyCaption">观察实验 · 只作用于当前图像</div>
-      <div class="studyModes">${modes.map(([key,label])=>key==='palette'&&!palette?'':`<button type="button" data-mode="${key}">${label}</button>`).join('')}</div>
+      <div class="studyModes">${modes.map(([key,label])=>(key==='palette'&&!palette||key==='thermal'&&!sample)?'':`<button type="button" data-mode="${key}">${label}</button>`).join('')}</div>
       <h3></h3><p></p><div class="studyTools"></div><button class="studyReset" type="button">恢复原图</button>`;
     const tools=panel.querySelector('.studyTools');
     function select(key){
@@ -2584,6 +2675,37 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
           let useGrid=false;
           tools.firstChild.onclick=e=>{useGrid=!useGrid;mark(useGrid?grid:study[2]);e.target.textContent=useGrid?'回看构图线':'切换三分网格'};
         }
+      }else if(key==='thermal'){
+        const blocks=Array.from(atob(sample),v=>[v.charCodeAt(0)>>4,v.charCodeAt(0)&15]).flat();
+        tools.innerHTML='<label>只看明显的色差<input type="range" min="1" max="7" value="4"></label><p>橙点偏红　·　蓝点偏蓝</p>';
+        const slider=tools.querySelector('input');
+        slider.oninput=()=>{
+          const dots=blocks.map((v,i)=>Math.abs(v-7)<+slider.value?'':'<circle cx="'+(i%16+.5)+'" cy="'+(Math.floor(i/16)+.5)+'" r=".125" fill-opacity=".84" fill="'+(v>7?'#ff712e':'#4cbbff')+'" stroke="white" stroke-width=".03"/>');
+          layer.innerHTML='<svg viewBox="0 0 16 16" preserveAspectRatio="none">'+dots.join('')+'</svg>';
+        };
+        slider.oninput();
+      }else if(key==='course'){
+        const steps=[
+          ['画面里有什么',item.short||item.question],
+          [item.focus?.label||'目光落在哪里',item.focus?.note||item.question],
+          [item.chapters?.[1]?.title||'艺术家做了什么选择',item.chapters?.[1]?.text||item.question],
+          [item.chapters?.[2]?.title||'放回它的时代',item.chapters?.[2]?.text||item.short],
+          ['再看一眼',document.querySelector('#acrossTime p')?.textContent||study?.[1]||item.question]
+        ];
+        tools.innerHTML='<div class="read-steps">'+steps.map((_,i)=>'<button>0'+(i+1)+'</button>').join('')+'</div>';
+        const marks=[...tools.querySelectorAll('button')];
+        const show=i=>{
+          marks.forEach((btn,j)=>btn.setAttribute('aria-pressed',String(j===i)));
+          panel.querySelector('h3').textContent=steps[i][0];
+          panel.querySelector('p').textContent=steps[i][1]||item.title;
+          const focus=item.focus;
+          layer.innerHTML=i===1&&focus?'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="'+Number(focus.x)+'" cy="'+Number(focus.y)+'" rx="9" ry="9" fill="none" stroke="#fff6bb" stroke-width=".6"/></svg>':'';
+          if(i===2&&study)layer.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+study[2]+'"/></svg>';
+          tools.querySelector('.pair-study')?.remove();
+          const pair=document.querySelector('#acrossTime .pair-study');
+          if(i===4&&pair)tools.append(pair.cloneNode(true));
+        };
+        marks.forEach((b,i)=>b.onclick=()=>show(i));show(0);
       }else if(key==='lens'){
         tools.innerHTML='<label>左右<input type="range" value="50"></label><label>上下<input type="range" value="50"></label>';
         const [x,y]=tools.querySelectorAll('input');
@@ -2785,6 +2907,808 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
 })();
 
 ;
+// orsay-life.js
+// The original world remains the collision plane. The glass, overhead fixtures,
+// moving shadows and the near rail use a continuous horizontal coordinate.
+(()=>{
+  const sky=document.createElement('canvas'),paint=sky.getContext('2d');
+  sky.id='lifeLayer';sky.setAttribute('aria-hidden','true');scene.insertBefore(sky,sceneImages);
+  const weather=document.createElement('label');
+  weather.innerHTML='窗外<select id="season"><option value="clear">晴朗</option><option value="rain">巴黎雨天</option><option value="snow">冬日飘雪</option></select>';
+  $('ambience').querySelector('label').after(weather);
+  const plate=$('season');
+  let lastKey='',looking='',since=0;
+  const rect=(x,y,w,h,c)=>{paint.fillStyle=c;paint.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const triangle=(c,...a)=>{paint.fillStyle=c;paint.beginPath();for(let i=0;i<a.length;i+=2)paint.lineTo(a[i],a[i+1]);paint.fill()};
+  const hall=/^(groundEntrance|groundAisle|terrace\d+|wing|rodin|middleWing|middleSouthWing|westMiddleWing|tower\d|lille[12]|seine[12]|terrace5)$/;
+  function skyLine(origin,span,t,z){
+    const open=hall.test(z),field=z==='main'||z==='west28'||z==='room5'||z==='room6'||z==='room39';
+    if(!open&&!field)return;
+    const night=scene.dataset.light==='night',rain=plate.value==='rain',snow=plate.value==='snow';
+    const cap=z==='terrace5'?218:z==='groundAisle'||z==='groundEntrance'?131:field?75:98;
+    paint.save();paint.beginPath();paint.rect(0,0,span,cap);paint.clip();
+    const offset=Math.round(origin*.56);
+    if(rain||snow)rect(0,0,span,cap,rain?'#224f7954':'#e1f1ff4a');
+    if((open||z==='main')&&!night){
+      for(let j=-1;j<10;j++){
+        const x=j*226-(offset-t*3)%226;
+        rect(x,23,99,3,'#fffde341');rect(x+12,19,61,4,'#fffde331');
+        rect(x+105,36,110,3,'#fffde34a');
+      }
+      for(let i=0;i<4;i++){
+        const x=(span+130)-((offset*.32+t*20+i*31)%(span+150)),y=29+i%3*10+Math.sin(t+i)*6;
+        for(let j=0;j<5;j++)rect(x+3*j,y-Math.abs(2-j)*(1+Math.sin(t*3+i)),3,2,'#26384aab');
+      }
+    }
+    if(rain||snow)for(let i=0;i<span/4;i++){
+      const x=(i*137+.5*Math.sin(i)*55-offset-t*(rain?67:15))%(span+16);
+      const y=(i*73+t*(rain?234:28+i%16))%(cap+18);
+      const u=x<0?x+span+16:x;
+      if(snow)rect(u+Math.sin(t+i)*9,y,3,3,'#fffff1db');
+      else{rect(u,y,1,6,'#e8f1ff9c');rect(u-2,y+6,2,6,'#e8f1ff8a')}
+    }
+    paint.restore();
+  }
+  function depth(origin,span,station){
+    const near=Math.round(origin*1.14);
+    const brass=station?'#b79458':'#ae8c59',dark=station?'#233337':'#372924';
+    const pitch=station?473:586;
+    for(let x=-(near%pitch);x<span+pitch;x+=pitch){
+      const u=x+28;
+      // Cut through the top of a steel arch or the lower lip of a canopy.
+      if(station){
+        triangle('#18282bce',u-93,0,u+93,0,u+60,9,u+33,25,u+13,49,u-14,49,u-30,27,u-59,10);
+        rect(u-15,0,30,44,dark);rect(u-11,0,5,43,'#867453');
+        for(let j=0;j<3;j++)rect(u+5,6+j*13,4,4,brass);
+        rect(u-18,43,36,5,brass);rect(u-15,48,30,5,dark);
+      }else{
+        rect(u-36,0,72,8,dark);rect(u-25,8,50,4,brass);rect(u-16,12,32,6,dark);
+      }
+      // Near corners only. Keep all doorways, controls and labels clear.
+      if(station){
+        triangle('#141c205c',u-110,620,u-60,599,u+25,599,u+49,620);
+        rect(u-53,604,119,16,dark);rect(u-52,604,116,3,brass);
+        rect(u-44,599,99,5,'#605443');rect(u-44,598,99,2,'#ccad71');
+      }
+    }
+  }
+  function footprint(x,y,origin,dim){
+    const bright=Math.max(0,Math.cos((origin+x+y*.42)*Math.PI/144));
+    const drift=Math.round(Math.sin((origin+x)/197)*15);
+    const opacity=dim?.3:.18+bright*.14;
+    paint.save();paint.globalAlpha=opacity;
+    triangle('#151326',x-15,y,x+15,y,x+drift+13,y+9,x+drift+19,y+21,x+drift-2,y+27,x+drift-21,y+18);
+    paint.restore();
+    visitorLayer.style.filter='brightness('+(dim?.94+bright*.12:.89+bright*.26).toFixed(2)+')';
+  }
+  function paintLife(t){
+    const still=reduceAmbientMotion?.matches,z=player.zone,chain=window.ORSAY_CONTINUOUS_ROOMS;
+    const scale=Math.max(.01,scene.clientHeight/H),span=scene.clientWidth/scale;
+    const origin=chain?.active()?chain.offset()+camera:camera;
+    if(!span||!isFinite(span))return;
+    const x=player.x+parseFloat(canvas.style.left||0)/scale;
+    const y=415+(player.y-281)*205/339+17*studyScale;
+    const seconds=still?0:Math.floor(t/65)*.065;
+    const key=[origin,seconds,z,span,plate.value,x,y,scene.dataset.light,!!liftRide,!!stairWalk,!!cachinBendWalk].join('|');
+    if(key!==lastKey){
+      lastKey=key;
+      if(sky.width!==Math.ceil(span)){sky.width=Math.ceil(span);sky.height=H}
+      paint.clearRect(0,0,sky.width,H);
+      if(!stairWalk&&!liftRide&&!cachinBendWalk){
+        skyLine(origin,span,seconds,z);
+        depth(origin,span,hall.test(z));
+        if(!visitorLayer.hidden)footprint(x,y,origin,scene.dataset.light==='night');
+      }
+    }
+    const id=keys.size||stairWalk||liftRide||cachinBendWalk||window.ORSAY_GUIDE?.moving?'':resolveInteraction()?.work?.id||'';
+    if(id!==looking){looking=id;since=t}
+    const quiet=!!id&&t-since>2000;
+    if(scene.classList.contains('contemplating')!==quiet)scene.classList.toggle('contemplating',quiet);
+  }
+  // One red beret follows a circuit with pauses at the same works every lap.
+  // Adjacent rooms use the same clock, including during split-screen captures.
+  const itinerary=[
+    ['groundEntrance',401,525],['groundAisle',2630,2240],['groundAisle',1950,1480],
+    ['core0',650,510],['core5',507,709],['west28',78,228],['west29',180,306],
+    ['west30',246,419],['west32',269,575],['main',1230,1580],['main',2540,2860]
+  ];
+  function encounter(zone,time,pixel,viewerX,still){
+    const s=still?0:time/1000,stage=Math.floor(s/17)%itinerary.length;
+    const [room,a,b]=itinerary[stage];
+    const draw=(x,y,appearance,facing,moving,extra={})=>window.ORSAY_PEOPLE.draw({
+      x,y,appearance,facing,scale:studyScale*.94,step:moving?'walk':0,...extra
+    },pixel,pigmentShade);
+    if(room===zone){
+      const second=s%17;
+      const run=Math.min(Math.abs(b-a)/53,10);
+      const pos=Math.min(1,second/run),x=Math.round(a+(b-a)*pos);
+      const reading=second>run+3&&second<run+7;
+      const y=477-Math.round(14*Math.max(0,1-Math.abs(x-viewerX)/87));
+      draw(x,y,'beret',pos<1?(b>a?'right':'left'):reading?'down':'up',pos<1,{leaflet:reading,bow:reading?2:0});
+    }
+    if(['core0','core2','core3','core4','core5','coreC0','coreC2','coreD2','coreD5'].includes(zone)){
+      const center=zone.startsWith('coreC')?300:zone.startsWith('coreD')?500:430;
+      const tick=s%19;
+      const sidestep=Math.min(1,Math.max(0,(tick-7)/1.65))-Math.min(1,Math.max(0,(tick-13)/1.65));
+      draw(center+116+Math.round(sidestep*70),458,'guest7',sidestep===0?'up':sidestep===1?'down':tick<13?'right':'left',sidestep>0&&sidestep<1,{leaflet:tick>9&&tick<12});
+    }
+    if(zone==='main'){
+      const time=s%20,photo=time>6&&time<10,x=2730+Math.round(Math.max(0,Math.min(1,time/4,(20-time)/4))*110);
+      draw(x,467,'guest10',time<4?'right':time>16?'left':'up',time<4||time>16);
+      if(photo){
+        pixel(x+11,427,11,19,'#20303d');pixel(x+13,429,7,12,'#a2c1c8');pixel(x+14,441,7,5,'#e4ae80');
+      }
+    }
+  }
+  window.ORSAY_LIFE={paint:paintLife,encounter,quiet:()=>scene.classList.contains('contemplating')};
+})();
+
+;
+// orsay-time.js
+// Time walks are local studies. Only the existing guide can bring the visitor
+// to an anchor. Motion in the historical layer never writes a modern checkpoint.
+(()=>{
+  const rail=document.querySelector('.room-rail');
+  if(!rail)return;
+  const places=[
+    ['orsayNaveArchitecture','中央雕塑通道','0 层','大厅的穹顶下，列车曾经开进巴黎。'],
+    ['room28ClockArchitecture','28 厅钟窗','5 层','从钟针后面望向塞纳河。'],
+    ['campanaClockArchitecture','Café Campana 钟窗','5 层','在餐桌与行李之间寻找时间的刻度。']
+  ];
+  const periods=[
+    ['1900','万国博览会','奥赛站启用。建筑师维克多·拉卢把金属骨架藏在石立面后。','电力牵引让列车能驶进封闭的大厅。这里将地下站台和上层候车空间画在同一幅剖面中。','旅客和行李分走不同的路线。斜坡、升降设备把街面和地下站台接起来。'],
+    ['1930s','干线时代的尾声','站台的长度没有变，列车却越来越长。这座车站快要追不上铁路的变化了。','1939 年起，奥赛站主要服务近郊列车。眼前的车厢描绘的是转变前的年代。','从拥挤的站台看回大钟。旅客曾在这里等候开往法国西南部的列车。'],
+    ['1986','美术馆开馆','车站变成美术馆。保留下来的大跨度穹顶，与新加入的低矮石墙之间，留出了两种尺度。','盖·奥伦蒂负责内部设计。分隔展厅的墙体也让雕塑有了安静的背景。','过去，时刻表催促旅客离开。如今，长椅邀请人们留下来。画面中雕塑的选择和摆位为示意。']
+  ];
+  const clocks=[
+    ['这扇钟窗属于临河的立面。站内另有一座装饰华丽的金色大钟。','从钟后望出去，罗马数字是反向的。街上的人看到的才是正面。','1900 年开站。眼前的高处视线是对建筑的想象，旅客通常从下方进入。'],
+    ['塞纳河沿岸的屋顶，像一把标尺，让人感觉到这面钟有多大。','站台在地下，街面以上的钟却是全城可见的时间标志。','想象一下，赶车的人抬头看钟，与我们站在钟背后看巴黎，视线正好相反。'],
+    ['站房改建后，原来的时间装置成为观看城市的取景框。','请留意钟针划过天空的位置。玻璃的亮度让细窄的铁件也很醒目。','这里以开馆初期的材料和展具作空间推演。今天的餐厅布置没有被倒推到 1986 年。']
+  ];
+  const sources='<a href="https://www.musee-orsay.fr/en/node/283773" target="_blank" rel="noopener">奥赛馆史 ↗</a>　<a href="https://artsandculture.google.com/story/LgWBxC6S6xQA8A?hl=fr" target="_blank" rel="noopener">馆方影像档案 ↗</a>';
+  const button=document.createElement('button');
+  button.id='openTime';button.className='era-tool';button.title='时光漫游';button.setAttribute('aria-label','时光漫游');
+  button.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v7l5 2M2 5l3-3m14 0 3 3"/></svg><span>时光</span>';
+  rail.insertBefore(button,$('openAmbience'));
+  const box=document.createElement('dialog');box.id='timeWalk';box.setAttribute('aria-label','时光漫游');
+  document.body.append(box);
+  let anchor=0,era=0,hero,art,view,frame,lastFrame,elapsed=0,step=0,place,station;
+  const held=new Set(),width=2220;
+  const close='<button class="era-close" aria-label="返回今天" data-now>×</button>';
+  function menu(){
+    if(stairWalk||liftRide||cachinBendWalk||pendingVisitResume){notify('请先回到展厅地面，再开启时光漫游。');return}
+    keys.clear();box.className='era-menu';
+    box.innerHTML=close+'<div class="era-ticket"><small>PARIS　 /　 GARE D’ORSAY</small><h2>时光漫游</h2><p>从所在展厅步行到一处旧站遗迹，再拨动时间。</p></div>'+
+      places.map(([id,name,floor,text],i)=>'<button class="time-place" data-place="'+i+'"><small>'+floor+'</small><span><b>'+name+'</b><em>'+text+'</em></span><strong>'+(here(i)?'进入':'走去')+' →</strong></button>').join('')+
+      '<footer>1900　/　1930 年代　/　1986　/　今天<br>历史画面为局部艺术复原。'+sources+'</footer>';
+    box.showModal();
+  }
+  const here=i=>i===0?player.zone==='groundAisle':i===1?player.zone==='west28':player.zone==='main'&&player.x>=ROOM37_END;
+  function arrive(i){
+    if(!here(i))return;
+    anchor=i;keys.clear();held.clear();elapsed=step=0;
+    hero={x:width/2,y:497,facing:'up'};
+    box.className='era-walk';
+    box.innerHTML='<header><div><small>ORSAY　 /　 '+places[i][2]+'</small><h2>'+places[i][1]+'</h2></div><nav>'+periods.map(([year],k)=>'<button data-era="'+k+'">'+year+'</button>').join('')+'<button data-now>今天 ↗</button></nav></header>'+
+      '<canvas id="past" aria-label="历史空间，可用方向键或 WASD 行走" tabindex="0"></canvas>'+
+      '<div class="era-caption"><div><strong></strong><p></p></div><div class="era-pad">'+['left','up','down','right'].map((d,j)=>'<button data-dir="'+d+'" aria-label="'+['向左','向上','向下','向右'][j]+'">'+'←↑↓→'[j]+'</button>').join('')+'</div></div>'+
+      '<footer>局部复原 · 站台层高、人物与陈列为推演。选择今天回到原位。　'+sources+'</footer>';
+    art=$('past');view=art.getContext('2d');view.imageSmoothingEnabled=false;
+    if(!box.open)box.showModal();
+    for(const b of box.querySelectorAll('[data-dir]')){
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(b.dataset.dir)};
+      b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>held.delete(b.dataset.dir);
+    }
+    change(0);lastFrame=performance.now();frame=requestAnimationFrame(run);
+  }
+  function change(num){
+    era=num;place=-1;held.clear();
+    box.dataset.period=num;
+    box.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.era===era)));
+    art.focus({preventScroll:true});draw();
+  }
+  button.onclick=menu;
+  box.onclick=e=>{
+    const b=e.target.closest('button');
+    if(e.target===box||b?.hasAttribute('data-now'))return box.close();
+    if(!b)return;
+    if(b.hasAttribute('data-era'))return change(+b.dataset.era);
+    if(b.hasAttribute('data-place')){
+      const i=+b.dataset.place;
+      if(here(i))arrive(i);
+      else{box.close();window.ORSAY_GUIDE.walkTo(places[i][0],()=>arrive(i))}
+    }
+  };
+  box.onclose=()=>{if(box.open)return;cancelAnimationFrame(frame);held.clear();art=null;keys.clear();if(!window.ORSAY_GUIDE.moving)focusWalkingSurface()};
+  const dir=e=>movementKeyMap[e.key];
+  for(const type of ['keydown','keyup'])box.addEventListener(type,e=>{
+    e.stopPropagation();if(!art||!dir(e))return;
+    e.preventDefault();if(type==='keydown')held.add(dir(e));else held.delete(dir(e));
+  });
+  window.addEventListener('blur',()=>held.clear());
+  function run(now){
+    if(!box.open||!art)return;
+    const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
+    const dx=held.has('right')-held.has('left'),dy=held.has('down')-held.has('up');
+    if(dx||dy)hero.facing=dx?(dx>0?'right':'left'):(dy>0?'down':'up');
+    const speed=dt*walkSpeed*226/(Math.hypot(dx,dy)||1);
+    const x=Math.min(width-65,Math.max(65,hero.x+dx*speed)),y=Math.min(557,Math.max(461,hero.y+dy*speed*.56));
+    const travel=Math.hypot(x-hero.x,y-hero.y);
+    step=travel?(step+travel/36)%1:0;hero.x=x;hero.y=y;
+    if(!reduceAmbientMotion?.matches)elapsed+=dt;
+    if(travel||!reduceAmbientMotion?.matches||art.clientWidth!==station||era===2&&elapsed===0)draw();
+    window.ORSAY_AMBIENCE?.past?.(era,anchor,now,travel);
+    frame=requestAnimationFrame(run);
+  }
+  // The cutaway uses the same 620-unit height and actor scale as today's walk.
+  const ink='#252932',ivory='#faebbd',gold='#d9a554';
+  function rect(x,y,w,h,c){view.fillStyle=c;view.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+  function grad(y,h,...colors){
+    const g=view.createLinearGradient(0,y,0,y+h);
+    colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+  }
+  function path(points,c,line=0){
+    view.beginPath();for(let k=0;k<points.length;k+=2)view.lineTo(points[k],points[k+1]);
+    if(line){view.lineWidth=line;view.strokeStyle=c;view.stroke()}else{view.fillStyle=c;view.fill()}
+  }
+  function disk(x,y,r,c,stroke=0){
+    view.beginPath();view.arc(x,y,r,0,Math.PI*2);
+    if(stroke){view.strokeStyle=c;view.lineWidth=stroke;view.stroke()}else{view.fillStyle=c;view.fill()}
+  }
+  function halo(x,y,r,c){
+    const g=view.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'#ffc55b00');rect(x-r,y-r,r*2,r*2,g);
+  }
+  function clock(x,y,r,glass){
+    view.save();view.translate(x,y);view.scale(r/100,r/100);
+    const metal=glass?'#202a32':'#916130';
+    if(!glass){
+      disk(0,0,114,'#4e3b2c');disk(0,0,109,gold);disk(0,0,102,ivory);
+      for(let i=0;i<32;i++){view.rotate(Math.PI/16);disk(0,-106,3,'#ffe7ad')}
+    }else view.scale(-1,1);
+    for(const [size,weight] of [[100,5],[95,1],[75,2],[71,1],[11,3]])disk(0,0,size,metal,weight);
+    const nums='XII I II III IV V VI VII VIII IX X XI'.split(' ');
+    view.fillStyle=metal;view.font='bold 13px Georgia';view.textAlign='center';
+    for(let i=0;i<60;i++){
+      if(!(i%5)){view.fillText(nums[i/5],0,-80);rect(-1,-100,2,6,metal)}
+      rect(-.65,-74,1.3,3,metal);view.rotate(Math.PI/30);
+    }
+    for(const [a,len,w] of [[-.91,46,5],[1.14,69,3],[elapsed*.105,68,.9]]){
+      view.save();view.rotate(a);rect(-w/2,-len,w,len+17,metal);
+      if(w>1)path([-w,-len+8,0,-len-5,w,-len+8,0,-len+18],metal);view.restore();
+    }
+    disk(0,0,5,metal);disk(0,0,2,gold);view.restore();
+  }
+  function paris(cam){
+    const sky=[['#709ea8','#fff3bb'],['#9d707d','#ffbd75'],['#48779d','#f4e3ce']][era];
+    rect(0,0,2400,450,grad(0,360,...sky));
+    halo(410-cam*.1,154,165,'#fff8c5da');disk(410-cam*.1,154,31,'#fff6c7');
+    for(let j=0;j<24;j++){
+      const x=j*127-cam*.2-110+elapsed*1.5%120;
+      rect(x,55+(j%4)*22,57+(j%5)*12,4,'#fff5ca57');
+      rect(x+14,51+(j%4)*22,29,5,'#fff5ca42');
+    }
+    for(let i=0;i<40;i++){
+      const x=i*64-cam*.4-(anchor===2?161:0),h=53+((i*17)%61),y=322-h;
+      rect(x,y,62,h,'#9b8f82');path([x,y,x+10,y-22,x+54,y-22,x+62,y],'#4f5c6a');
+      rect(x+14,y-31,6,19,'#886753');rect(x,y+2,62,4,'#e8d0aa');
+      for(let n=0;n<4;n++)for(let k=0;k<3;k++)rect(x+6+n*14,y+11+k*16,7,11,(i+n+k)%5?'#525d60':'#f3c576');
+    }
+    if(anchor===2){
+      const u=868-cam*.4-21;
+      for(const dx of [-38,0,38]){
+        const y=dx?203:180;rect(u+dx-19,y,38,88,'#d0bfa3');
+        disk(u+dx,y,19,'#ddd2b6');rect(u+dx-2,y-32,4,15,ink);
+        for(let n=-1;n<=1;n++)rect(u+dx+n*9-2,y+6,4,16,'#716e65');
+      }
+    }
+    rect(0,310,2400,140,grad(310,130,'#94a8a2','#325969'));
+    for(let i=0;i<90;i++)rect((i*431+elapsed*8)%2350-cam*.1,318+i*17%79,13+i%43,2,'#fbe7b763');
+  }
+  function clockRoom(cam){
+    paris(cam);
+    view.save();view.translate(-cam,0);
+    for(const u of [170,638,1110,1582,2050]){
+      const r=u===1110?213:189;
+      for(let a=-3;a<=3;a++)rect(u+64*a-1,0,4,429,'#4b4842aa');
+      for(let y=37;y<420;y+=95)rect(u-236,y,472,4,'#41464a99');
+      if(u===1110)clock(u,203,r,true);
+      else{
+        rect(u-r,0,r*2,45,'#353536');
+        for(let x=u-r;x<u+r;x+=14)rect(x,0,5,47,'#514641');
+        rect(u-r,337,r*2,88,'#202932');
+        for(let x=u-r;x<u+r;x+=22)rect(x,339,2,80,'#886844');
+        rect(u-r,332,r*2,9,gold);
+      }
+      for(const x of [u-237,u+208]){
+        rect(x,0,36,434,grad(0,440,'#1c2535','#604c42','#252c36'));
+        rect(x+4,0,3,420,'#b79a68');rect(x+28,0,4,429,ink);
+        for(let i=0;i<10;i++)disk(x+18,i*42+9,2,'#aa8c59');
+      }
+    }
+    const accent=anchor===1?'#b38552':'#609189';
+    for(let x=245;x<2200;x+=423){
+      if(Math.abs(x-1110)<165)continue;
+      rect(x,0,2,96,ink);halo(x,110,85,'#ffcd6494');disk(x,106,15,ivory);rect(x-17,95,35,6,accent);
+    }
+    view.restore();
+  }
+  function train(x,paint,band){
+    for(let i=0;i<5;i++){
+      const u=x+i*443;
+      if(era===1&&!i){
+        path([u-98,379,u-95,327,u-68,285,u-26,261,u+30,261,u+30,393,u-86,393],'#1a4149');
+        path([u-86,327,u-63,291,u-27,273,u-8,273,u-8,327],'#eca56c');
+        rect(u-92,340,95,10,'#ffdfa0');rect(u-96,356,98,3,gold);
+        halo(u-83,373,55,'#ffb952be');disk(u-83,373,9,ivory);
+      }
+      rect(u,285,448,130,ink);
+      path([u,284,u+16,260,u+404,260,u+430,281,u+430,392,u,392],paint);
+      rect(u+12,263,391,6,'#929388');rect(u+3,276,421,5,'#142122');
+      rect(u,286,430,58,band);rect(u,349,430,2,gold);rect(u,383,430,3,gold);
+      for(let j=0;j<9;j++){
+        const v=u+11+j*46;
+        rect(v,291,37,47,'#1c2a30');rect(v+3,294,31,40,grad(294,40,'#a77748','#ffe39c'));
+        rect(v+3,301,31,3,'#835e3a');
+        if((i+j)%3){disk(v+19,317,6,'#493b31');rect(v+10,323,19,11,'#483d37')}
+        path([v+3,295,v+18,295,v+4,319],'#fff6c65a');
+        if(!j||j===8){rect(v-3,344,2,41,ink);rect(v+39,344,2,41,ink);rect(v+5,351,9,2,gold)}
+        else rect(v+3,360,31,15,'#11181b32');
+      }
+      for(const a of [48,87,336,375]){disk(u+a,403,15,ink);disk(u+a,403,8,'#796950')}
+      if(!i){halo(u+6,365,37,'#ffda80a6');disk(u+6,365,5,ivory)}
+    }
+  }
+  function hall(cam){
+    const opening=era===2;
+    const steel=['#385455','#384653','#454337'][era],light=['#a0d3ce','#d99975','#c4d1db'][era];
+    rect(0,0,2400,420,grad(0,430,light,'#fff0ba','#887357'));
+    view.save();view.translate(-cam*.69,0);
+    for(let x=-175;x<3100;x+=304){
+      rect(x,0,301,230,'#fff4d025');
+      for(let k=0;k<15;k++)rect(x+20*k,0,2,230,'#47534e69');
+      for(let k=0;k<6;k++)rect(x,8+k*31,304,3,'#364a4e73');
+      for(const [r,w,c] of [[154,19,steel],[149,4,'#b89b68'],[138,3,steel]]){
+        view.beginPath();view.arc(x+152,220,r,Math.PI,Math.PI*2);view.strokeStyle=c;view.lineWidth=w;view.stroke();
+      }
+      rect(x-10,213,21,142,steel);rect(x-17,204,35,13,'#92744c');
+      for(let j=0;j<10;j++){
+        const a=(j+.5)*Math.PI/10;
+        path([x+152+Math.cos(a)*139,220-Math.sin(a)*139,x+152+Math.cos(a)*151,220-Math.sin(a)*151],gold,3);
+      }
+      rect(x,222,304,18,steel);rect(x,226,304,3,'#c4a16c');
+    }
+    if(!opening){
+      rect(0,232,2800,193,grad(233,192,'#655c4e','#1a2425'));
+      const shift=reduceAmbientMotion?.matches?0:Math.max(0,elapsed%30-4)**1.6*16;
+      train((era===1?595:470)-shift,era?'#224454':'#25473d',era?'#ceaa6f':'#6f4831');
+    }
+    view.restore();
+    view.save();view.translate(-cam,0);
+    const brass=era===1?'#c38a4b':'#ab8a57';
+    for(let x=-90;x<width+100;x+=400){
+      rect(x-32,0,64,39,steel);
+      for(const d of [-1,1]){
+        path([x,106,x+d*110,0,x+d*152,0,x,137],steel);
+        path([x,116,x+d*120,0],brass,3);
+      }
+      rect(x-13,0,27,420,steel);rect(x-11,0,5,416,'#afab86');rect(x+4,0,6,416,'#172935');
+      for(const y of [95,116,263,371,395]){
+        rect(x-20,y,41,9,ink);rect(x-20,y,41,3,gold);
+      }
+      for(const d of [-1,1]){
+        const u=x+d*85;rect(u,0,2,153,ink);disk(u,153,12,ivory);
+        rect(u-7,135,15,8,brass);halo(u,154,62,'#ffcd5d88');
+      }
+    }
+    if(opening){
+      for(let x=-90;x<2240;x+=400){
+        rect(x,197,400,231,'#d1bb96');rect(x-3,191,405,12,'#f7e3bb');rect(x,203,400,8,'#7c654f');
+        for(let i=0;i<6;i++){
+          rect(x,218+i*35,399,2,'#a58d7666');
+          for(let j=0;j<4;j++)rect(x+j*99+(i%2)*47,218+i*35,1,35,'#8d755761');
+        }
+        for(let i=0;i<13;i++){rect(x+7+i*30,204,14,14,'#b99976');rect(x+7+i*30,204,11,10,'#efdebc')}
+        rect(x+128,242,143,176,'#5c5147');rect(x+141,253,118,165,grad(253,155,'#3c3737','#897865','#daaf78'));
+        for(let i=0;i<4;i++)rect(x+141,385+i*8,118,3,'#655143');
+      }
+    }else{
+      rect(0,382,width,7,'#1a2f36');rect(0,381,width,2,brass);
+      for(let x=0;x<width;x+=17)rect(x,389,4,32,steel);
+      for(let x=0;x<width;x+=41)rect(x,411,39,6,'#94774b');
+    }
+    rect(0,30,width,14,steel);rect(0,43,width,3,brass);
+    clock(1110,116,74,false);
+    for(const x of [510,910,1310,1710]){
+      rect(x-76,39,3,41,steel);rect(x+73,39,3,41,steel);
+      rect(x-101,78,202,45,ink);rect(x-98,81,196,39,brass);rect(x-96,83,192,35,steel);
+      view.font='bold 17px Georgia';view.textAlign='center';view.fillStyle=ivory;
+      view.fillText(opening?'MUSÉE D’ORSAY':era?'PARIS   •   ORSAY':'P. O.    /    PARIS',x,107);
+    }
+    view.restore();
+  }
+  function luggage(x,y,c){
+    rect(x+16,y-34,20,8,ink);rect(x+19,y-31,14,6,ivory);rect(x-2,y-27,58,29,'#342a27');
+    rect(x,y-25,54,25,c);rect(x,y-19,54,2,'#5c412b');rect(x,y-25,54,2,'#d6a96a');
+    for(const k of [8,42]){rect(x+k,y-25,4,25,'#57362b');rect(x+k-1,y-18,6,4,gold)}
+  }
+  function person(x,y,profile,facing,walking,scale=1.95,coat){
+    window.ORSAY_PEOPLE.draw({x,y,scale,appearance:profile,facing,coat,step:walking},
+      (a,b,w,h,c)=>rect(a,b,w,h,c),pigmentShade);
+  }
+  const statues=['completion-15413','pomponPolarBear','completion-16015','review-15564'];
+  function draw(){
+    station=art.clientWidth;
+    const span=Math.round(Math.min(1540,Math.max(505,station*620/Math.max(1,art.clientHeight))));
+    if(art.width!==Math.ceil(span/1.55)){art.width=Math.ceil(span/1.55);art.height=400}
+    view.setTransform(art.width/span,0,0,400/620,0,0);view.imageSmoothingEnabled=false;
+    const cam=Math.round(Math.max(0,Math.min(width-span,hero.x-span*.5)));
+    if(anchor)clockRoom(cam);else hall(cam);
+    view.save();view.translate(-cam,0);
+    rect(0,419,width,201,grad(419,201,era===2?'#dfc7a4':'#bc956e','#815c47','#483735'));
+    for(let j=0;j<7;j++){
+      const y=423+17*j+j*j*2;
+      rect(0,y,width,2,'#42323072');rect(0,y+2,width,2,'#f9d79766');
+      for(let x=j%2*63;x<width;x+=126)rect(x,y,2,19+4*j,'#46373573');
+    }
+    for(let x=0;x<width+350;x+=278)
+      path([x,421,x+88,421,x-59,620,x-173,620],'#ffe5a93b');
+    if(era<2){
+      if(era===1){
+        for(const x of [415,797,1380,1750]){
+          rect(x-21,439,152,5,'#34272688');
+          for(const d of [-5,98])rect(x+d,396,8,44,ink);
+          for(const y of [375,386,397,417]){rect(x-14,y,131,10,'#713e2b');rect(x-12,y,127,3,'#d6a165')}
+        }
+      }
+      for(const x of era===1?[588,1610]:[228,665,1215,1855]){
+        rect(x-19,440,135,7,'#18161f5a');luggage(x,438,'#91442d');luggage(x+55,438,'#596345');
+        luggage(x+21,409,'#be8042');
+      }
+    }else{
+      for(const [j,x] of [348,859,1363,1865].entries()){
+        rect(x-69,437,159,8,'#493c344f');rect(x-63,387,126,52,'#a4967e');rect(x-62,390,113,45,'#d8cdb9');
+        rect(x-68,382,136,8,'#f7eddb');rect(x-66,433,133,6,'#65584b');
+        if(!anchor)window.ORSAY_GALLERY_DISPLAY.drawStudy(view,statues[j],x,383);
+        else{rect(x-60,326,120,56,'#93b1ac64');rect(x-60,324,120,3,ink);for(const dx of [-60,57])rect(x+dx,324,3,58,ink);rect(x-33,369,66,11,'#775843');rect(x-29,366,59,6,ivory)}
+      }
+    }
+    for(let i=0;i<9;i++){
+      const x=115+i*241+Math.round(73*Math.sin(elapsed*.52+i*1.7)),dir=Math.cos(elapsed*.52+i*1.7)>0?'right':'left';
+      const y=426+i%3*11;
+      person(x,y,era===2?'guest'+i:i%2?'railLady':'railMan',dir,reduceAmbientMotion?.matches?0:'walk',1.76,[ink,'#873e32','#415b54','#684a39'][i%4]);
+      if(era<2&&i%3===0)luggage(x-23,y+28,'#996236');
+    }
+    person(hero.x,hero.y,'player',hero.facing,step?{phase:step}:0,studyScale,'#466861');
+    view.restore();
+    for(let i=0;i<7;i++){
+      const x=Math.round(104+i*427-cam*1.11);
+      rect(x-49,598,135,22,ink);rect(x-46,594,130,6,'#bd9364');
+      if(!era){luggage(x-18,594,'#68452c');luggage(x+34,594,'#925133')}
+      else{rect(x-39,566,6,32,ink);rect(x+65,566,6,32,ink);rect(x-46,564,127,9,'#3b3030');rect(x-46,564,127,3,gold)}
+    }
+    const section=hero.x<815?0:hero.x<1410?1:2;
+    if(place!==section){
+      place=section;box.querySelector('.era-caption strong').textContent='0'+(place+1)+'　/　'+periods[era][1];
+      box.querySelector('.era-caption p').textContent=anchor?clocks[era][place]:periods[era][2+place];
+    }
+  }
+  window.ORSAY_TIME={paused:()=>box.open};
+})();
+
+;
+// orsay-album.js
+// Private, browser-local album. The visit clock pauses while the page is hidden
+// or the album is open. History never changes the museum's navigation state.
+(()=>{
+  const rail=document.querySelector('.room-rail');
+  if(!rail)return;
+  const store=orsayStorageKey('orsay-album-3'),stops=new Map(window.ORSAY_STOPS.map(s=>[s.id,s]));
+  const known=id=>visitGuideIndex.has(id),lookup=id=>visitGuideIndex.get(id);
+  const blank=()=>({date:Date.now(),seconds:0,route:[],seen:[],duration:{},marks:[],trail:[]});
+  let data=blank(),saved=true;
+  try{
+    const d=JSON.parse(localStorage.getItem(store));
+    if(d&&Array.isArray(d.seen)&&Array.isArray(d.route)&&Array.isArray(d.marks)&&Array.isArray(d.trail)){
+      data={...blank(),...d,seen:d.seen.filter(known),marks:d.marks.filter(known),route:d.route.filter(x=>visitZones.has(x))};
+    }
+  }catch{saved=false}
+  const opener=document.createElement('button');opener.className='era-tool';opener.id='openAlbum';
+  opener.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 3v18m4-18v9l2.5-2 2.5 2V3"/></svg><span>我的奥赛</span>';
+  opener.title='我的奥赛';opener.setAttribute('aria-label','我的奥赛');rail.insertBefore(opener,$('openTime'));
+  const album=document.createElement('dialog');album.id='memoryBook';album.setAttribute('aria-label','我的奥赛');document.body.append(album);
+  const save=document.createElement('button');save.type='button';save.id='starPiece';save.className='folio-button';
+  $('viewerEyebrow').after(save);
+  const memory=document.createElement('div');memory.id='acrossTime';$('shortGuide').after(memory);
+  let watching=null,clock=performance.now(),timer=0,lastSample=0,portal=null,medium=null;
+  function account(){
+    const now=performance.now(),dt=Math.max(0,Math.min(5,(now-clock)/1000));clock=now;
+    if(document.hidden||album.open||pendingVisitResume)return;
+    if(window.ORSAY_TIME?.paused())return;
+    data.seconds+=dt;
+    if(watching)data.duration[watching]=(data.duration[watching]||0)+dt;
+  }
+  function persist(){
+    clearTimeout(timer);timer=0;
+    try{localStorage.setItem(store,JSON.stringify(data));saved=true}catch{saved=false}
+  }
+  function changed(){if(!timer)timer=setTimeout(persist,400)}
+  setInterval(()=>{account();if(!document.hidden&&(data.route.length||watching))persist()},4000);
+  window.addEventListener('pagehide',()=>{account();persist()});
+  document.addEventListener('visibilitychange',()=>{clock=performance.now();persist()});
+  function record(id){
+    if(!visitZones.has(id)||mapInTransit()||pendingVisitResume)return;
+    const moved=data.route.at(-1)!==id;
+    if(moved){data.route.push(id);if(data.route.length>3000)data.route.shift();changed()}
+    const t=performance.now();
+    if(!moved&&t-lastSample<240)return;
+    lastSample=t;
+    const marker=$(currentLocalMapId)?.querySelector('.map-player');
+    if(!marker)return;
+    const x=Math.round(+marker.getAttribute('cx')),y=Math.round(+marker.getAttribute('cy'));
+    const last=data.trail.at(-1);
+    if(moved||!last||last[0]!==currentLocalMapId||Math.hypot(x-last[1],y-last[2])>2){
+      data.trail.push([currentLocalMapId,x,y,id]);
+      if(data.trail.length>6000)data.trail.splice(0,500);
+    }
+  }
+  const pairs=[
+    ['milletGleaners','monet1873poppies','两块田野里，人的腰背告诉你什么？米勒让三次弯腰占满近景。莫奈把散步的人分置在坡顶与坡底，眼睛跟着他们下坡。把人物挡住，劳动与闲暇的区别还剩多少？'],
+    ['monet1873poppies','monetMagpie1869','把花田的红点换成雪地里那只黑鸟。两幅画都把很小的色块放进大片相近的颜色里，试着找出它们各自留住目光的位置。'],
+    ['monet1873poppies','monet1886','同样是草地和伞，比较两幅画的地平线。你是在看人走过风景，还是仰头看风穿过衣裙？'],
+    ['night','monet1874bridge','沿水面从下往上找。梵高把灯光一段段竖起来，莫奈笔下的桥与水纹却在横向延伸。你的目光分别在哪里停住？'],
+    ['night','bedroom','把河岸与地板并排看。一个人怎样用蓝色和倾斜的线，画出一座开阔的城市与一间狭窄的屋子？'],
+    ['self1889','fritillaries','花瓶与自画像都有活跃的背景。试着只看物体与背景相接的一圈。笔触在哪些地方顺着轮廓走，又在哪里穿过去？'],
+    ['degas1876cafe','manetBalcony','咖啡桌边和阳台栏杆都在你与人物之间划了一道界线。哪一幅让你觉得能走进去，哪一幅让你停在外面？'],
+    ['courbetWounded','milletGleaners','从低垂的脸移向闭着眼的脸。辨认不出目光时，你依靠肩、手还是身体的重量来理解他们的处境？'],
+    ['seuratCircus1891','signac1893','先贴近看色点，再退到看得见整幅的位置。同样用小笔触排列色彩，为什么一幅显得飞快，另一幅却安静？'],
+    ['pomponPolarBear','completion-15413','只看轮廓。沿着白熊的背走一遍，再沿坐像弯折的身体走一遍。圆滑的外缘如何让你感到重量和速度？']
+  ];
+  const author=w=>w.artist||(['night','self1889','bedroom','fritillaries','church','eugene','siesta'].includes(w.id)?'文森特·梵高':'');
+  const palette=w=>window.ORSAY_PALETTES[imageUrl(w,1700)]||[];
+  const title=id=>lookup(id)?.title||'';
+  const thumb=id=>imageUrl(lookup(id),640);
+  const name=id=>walkZoneLabel(id)||id;
+  const closeNote=()=>{memory.hidden=true;memory.replaceChildren()};
+  function showPair(w){
+    closeNote();
+    const earlier=data.seen.filter(id=>id!==w.id&&thumb(id)).reverse();
+    const across=earlier.filter(id=>stops.get(id)?.area!==stops.get(w.id)?.area);
+    const other=earlier.find(id=>pairs.some(([a,b])=>a===id&&b===w.id||b===id&&a===w.id))||
+      across.find(id=>author(w)&&author(lookup(id))===author(w))||across[0];
+    if(!other||!imageUrl(w,640))return;
+    const old=lookup(other);
+    const link=pairs.find(([a,b])=>a===other&&b===w.id||b===other&&a===w.id);
+    const text=link?.[2]||(author(w)&&author(w)===author(old)?
+      '同一位艺术家，两次不同的选择。把两张图缩到一样大，先比较视线的高低，再找最亮的部分。':
+      '回想《'+old.title+'》中你先看到的地方。再看眼前这件作品，试试从'+(w.focus?.label||'最亮处')+'移开目光，哪一个细节把你带了回来？');
+    memory.hidden=false;
+    memory.innerHTML='<details><summary>沿途对看　·　'+mapHtml(old.title)+'</summary><div class="pair-study"></div><p>'+mapHtml(text)+'</p></details>';
+    for(const work of [old,w]){
+      const f=document.createElement('figure'),img=new Image(),caption=document.createElement('figcaption');
+      img.src=imageUrl(work,640);img.alt=work.title;
+      caption.textContent=[work.title,work.year].filter(Boolean).join(' · ');f.append(img,caption);memory.querySelector('div').append(f);
+    }
+    if(link)memory.querySelector('details').open=true;
+  }
+  function refreshHeart(){
+    const on=data.marks.includes(watching);
+    save.textContent=on?'♥ 已收藏':'♡ 收藏';save.setAttribute('aria-pressed',String(on));
+  }
+  function toggle(id){
+    if(!id)return;
+    if(data.marks.includes(id))data.marks=data.marks.filter(x=>x!==id);
+    else data.marks.unshift(id);
+    persist();refreshHeart();
+  }
+  save.onclick=()=>toggle(watching);
+  function begin(item){
+    account();watching=null;portal=null;closeNote();
+    if(!window.ORSAY_COLLECTION_UI.isArtwork(item)&&!window.ORSAY_PALETTES[imageUrl(item,1700)]){save.hidden=true;return}
+    watching=item.id;
+    if(!known(watching)){watching=null;save.hidden=true;return}
+    const image=scenicImages.get(item.id);
+    if(image&&!image.hidden&&image.isConnected&&image.naturalWidth){
+      const r=image.getBoundingClientRect(),s=scene.getBoundingClientRect();
+      if(r.width&&r.right>s.left&&r.left<s.right&&r.top<s.bottom&&r.bottom>s.top)portal={rect:r,url:image.src};
+    }
+    save.hidden=false;refreshHeart();showPair(item);
+    data.seen=data.seen.filter(id=>id!==item.id);data.seen.push(item.id);
+    changed();
+  }
+  function flight(reverse){
+    if(!portal||reduceAmbientMotion?.matches||!$('viewerImage').naturalWidth)return;
+    const r=portal.rect,b=$('viewerImage').getBoundingClientRect();
+    if(!b.width||!b.height)return;
+    const i=new Image();i.src=portal.url;i.className='flight-image';i.alt='';
+    Object.assign(i.style,{left:b.x+'px',top:b.y+'px',width:b.width+'px',height:b.height+'px'});
+    document.body.append(i);
+    const move='translate('+(r.x-b.x+(r.width-b.width)/2)+'px,'+(r.y-b.y+(r.height-b.height)/2)+'px) scale('+Math.min(r.width/b.width,r.height/b.height)+')';
+    const anim=i.animate([{transform:move,opacity:.95},{transform:'none',opacity:1}],{duration:reverse?245:365,easing:'cubic-bezier(.2,.76,.19,1)',direction:reverse?'reverse':'normal'});
+    anim.onfinish=anim.oncancel=()=>i.remove();
+  }
+  function opened(item){
+    if(!portal)return;
+    const mark=portal;
+    $('viewerImage').decode().then(()=>requestAnimationFrame(()=>{if(portal===mark&&watching===item.id)flight(false)})).catch(()=>{});
+  }
+  function leaving(){account();flight(true);watching=null;portal=null;persist()}
+  const fmt=s=>s>=60?Math.floor(s/60)+' 分 '+Math.floor(s%60)+' 秒':Math.floor(s)+' 秒';
+  const favorites=()=>[...data.seen].sort((a,b)=>(data.duration[b]||0)-(data.duration[a]||0));
+  const colors=['#253950','#586e6b','#dca662','#e5c796','#ffefcb'];
+  const date=()=>new Date(data.date).toLocaleDateString('zh-CN');
+  function routeMap(){
+    const maps=$('albumMaps');
+    const segments=[];
+    for(const [id,x,y,area] of data.trail){
+      const svg=$(id);
+      if(!svg?.matches('svg.route-map')||!visitZones.has(area)||![x,y].every(Number.isFinite))continue;
+      const level=evidence.zones[area].level;
+      if(segments.at(-1)?.id!==id||segments.at(-1).level!==level)segments.push({id,level,points:[]});
+      segments.at(-1).points.push([x,y]);
+    }
+    const unique=[...new Set(segments.map(a=>a.id+'|'+a.level))];
+    for(const key of unique){
+      const [id,level]=key.split('|');
+      const svg=$(id).cloneNode(true);svg.removeAttribute('hidden');svg.removeAttribute('id');
+      svg.querySelectorAll('.map-player,.map-player-halo,script').forEach(el=>el.remove());
+      svg.querySelectorAll('*').forEach(el=>{for(const a of ['tabindex','id','role','data-map-target','filter'])el.removeAttribute(a)});
+      for(const seg of segments.filter(s=>s.id+'|'+s.level===key)){
+        const add=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);svg.append(el)};
+        add('polyline',{points:seg.points.join(' '),stroke:'#cb4729','stroke-linejoin':'round','stroke-width':2.1,fill:'none'});
+        for(const pt of [seg.points[0],seg.points.at(-1)])add('circle',{cx:pt[0],cy:pt[1],r:3,fill:'#cb4729',stroke:'#fff9d0'});
+      }
+      const f=document.createElement('figure'),c=document.createElement('figcaption');
+      c.textContent=level+' 层　·　'+(Object.values(museumMapAreas).find(a=>a.map===id&&String(a.level)===level)?.title||'行走区域');
+      f.append(c,svg);maps.append(f);
+    }
+  }
+  function book(){
+    account();persist();keys.clear();
+    const best=favorites(),works=[...new Set([...data.marks,...best])].slice(0,9);
+    const artists=new Map();
+    for(const id of best){const a=author(lookup(id));if(a)artists.set(a,(artists.get(a)||0)+1)}
+    const frequent=[...artists].sort((a,b)=>b[1]-a[1])[0];
+    album.innerHTML='<button class="era-close" aria-label="返回展厅">×</button><small>MON ORSAY　 /　 '+date()+'</small><h2>我的奥赛</h2>'+
+      '<p class="folio-stats">'+fmt(data.seconds)+'　 /　 '+new Set(data.route).size+' 个区域　 /　 '+best.length+' 件作品</p>'+
+      '<div class="folio-body"><aside><canvas id="souvenir" width="900" height="1200" aria-label="参观画报"></canvas><div class="album-actions"><button id="printWalk">保存画报</button><button id="shareWalk">分享</button><button id="filmWalk">15 秒短片</button></div><output id="bookStatus"></output></aside>'+
+      '<section><small>01　 /　 COUPS DE CŒUR</small><h3>沿途收藏</h3>'+
+      (best.length?'<p>停留最久　《'+mapHtml(title(best[0]))+'》 · '+fmt(data.duration[best[0]]||0)+(frequent?'<br>看得最多　'+mapHtml(frequent[0])+' · '+frequent[1]+' 件':'')+'</p>':'<p>在展厅里按 E 观赏，喜欢的作品可以点「♡ 收藏」。</p>')+
+      '<div class="memory-grid"></div><details id="moreWorks"><summary>全部记录与收藏　'+best.length+'</summary><div></div></details></section></div>'+
+      '<section class="album-route"><small>02　 /　 ITINÉRAIRE</small><h3>走过的路</h3><div class="walk-places"></div><div id="albumMaps"></div><p>按行走顺序采样，地图为分区示意。停留时长记录打开作品的时间。</p></section>'+
+      '<footer>'+(saved?'仅保存在此浏览器。':'当前浏览器无法保存，记录仅在本页有效。')+'<button id="restartAlbum">另起一页</button></footer>';
+    album.querySelector('.era-close').onclick=()=>album.close();
+    for(const id of works){
+      const f=document.createElement('figure'),im=new Image(),caption=document.createElement('figcaption');
+      im.alt=title(id);im.src=thumb(id);caption.textContent=title(id);
+      const love=document.createElement('button');love.textContent=data.marks.includes(id)?'♥':'♡';love.title='收藏或取消收藏《'+title(id)+'》';
+      love.onclick=()=>{toggle(id);book()};
+      f.append(im,caption,love);album.querySelector('.memory-grid').append(f);
+    }
+    for(const id of best){
+      const entry=document.createElement('button');
+      entry.textContent=(data.marks.includes(id)?'♥　':'♡　')+title(id)+'　·　'+fmt(data.duration[id]||0);
+      entry.onclick=()=>{toggle(id);book();$('moreWorks').open=true};
+      album.querySelector('#moreWorks div').append(entry);
+    }
+    for(const id of data.route){
+      const el=document.createElement('span');el.textContent=name(id);album.querySelector('.walk-places').append(el);
+    }
+    routeMap();
+    $('restartAlbum').onclick=()=>{
+      $('restartAlbum').textContent='确认重新计时，保留收藏，清空本页足迹';
+      $('restartAlbum').onclick=()=>{
+        data={...blank(),marks:data.marks};lastSample=0;record(currentAtlasZoneId());persist();book();
+      };
+    };
+    if(!album.open)album.showModal();
+    poster($('souvenir'),1);
+    $('printWalk').onclick=()=>picture(false);$('shareWalk').onclick=()=>picture(true);$('filmWalk').onclick=film;
+  }
+  // Canvas vector artwork and locally sampled colour swatches keep the export
+  // readable even under file://, where drawing photos can taint the canvas.
+  function poster(canvas,progress){
+    const p=canvas.getContext('2d'),blue='#143daa',paper='#fff4d7',rust='#ba4b31';
+    const best=favorites(),pages=[...new Set([...data.marks,...best])].slice(0,9);
+    const index=Math.min(pages.length-1,Math.floor(progress*pages.length));
+    const chosen=progress===1?pages[0]:pages[index],w=lookup(chosen);
+    const swatches=w&&palette(w).length?palette(w):colors;
+    const label=(text,x,y,font,c=blue,wide=820)=>{
+      p.fillStyle=c;p.font=font;p.fillText(text,x,y,wide);
+    };
+    const bar=(x,y,l,h,c)=>{p.fillStyle=c;p.fillRect(x,y,l,h)};
+    const disc=(x,y,r,c)=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill()};
+    bar(0,0,900,1200,paper);
+    label('ORSAY',34,166,'900 173px Georgia');
+    label('PARIS    /    '+date(),49,217,'bold 23px monospace');
+    label('慢 慢 逛　　Nº  '+String(new Set(data.route).size).padStart(2,'0'),617,216,'bold 22px system-ui');
+    p.save();p.beginPath();p.rect(44,250,812,574);p.clip();
+    for(let i=0;i<5;i++)bar(44,250+112*i,812,127,swatches[4-i]);
+    const x=558+42*Math.sin(progress*Math.PI*2);
+    disc(x,482,179,'#ffcb3b');
+    for(let j=0;j<14;j++){
+      const u=j*87-119-Math.floor(100*progress),y=530-j%4*15;
+      bar(u,y,87,235,'#193362');bar(u+21,y-28,45,52,'#193362');
+      for(let i=0;i<3;i++)for(let k=0;k<3;k++)bar(u+8+25*i,y+16+38*k,9,21,(j+k+i)%2?'#ffd293':'#486087');
+    }
+    for(const x of [108,450,792]){
+      p.beginPath();p.arc(x,467,181,Math.PI,Math.PI*2);p.strokeStyle=blue;p.lineWidth=25;p.stroke();
+      for(let i=-2;i<=2;i++)bar(x+i*56,467-Math.sqrt(170*170-(i*56)**2),6,310,blue);
+      bar(x-179,463,20,300,blue);bar(x+158,463,20,300,blue);
+    }
+    bar(38,454,837,13,blue);bar(35,701,826,123,rust);bar(30,708,851,6,'#e7955d');
+    p.save();p.translate(450,440);disc(0,0,128,blue);disc(0,0,114,paper);
+    for(let i=0;i<60;i++){bar(-2,-109,i%5?2:5,i%5?9:18,blue);p.rotate(Math.PI/30)}
+    p.rotate(-.8);bar(-5,-62,10,68,blue);p.rotate(1.9+progress*2*Math.PI);bar(-3,-84,6,91,blue);disc(0,0,8,rust);p.restore();
+    const u=progress===1?430:80+progress*744;
+    window.ORSAY_PEOPLE.draw({x:u,y:723,facing:'right',step:progress===1?0:'walk',scale:4},bar,pigmentShade);
+    p.restore();
+    label(w?'《'+w.title+'》':'从一座车站出发',42,906,'bold 51px "Songti SC",serif');
+    label(w?[author(w),w.year].filter(Boolean).join('　 /　 '):'GARE D’ORSAY　 ·　 1900',48,961,'26px system-ui');
+    bar(45,998,809,2,blue);
+    const trail=data.route,idx=Math.min(trail.length-1,Math.floor(progress*trail.length));
+    const rooms=trail.length?progress===1?[...new Set(trail)].slice(-5):trail.slice(Math.max(0,idx-3),idx+1):[];
+    label(rooms.map(name).join('　→　'),48,1054,'bold 24px system-ui',blue,800);
+    label(fmt(data.seconds)+'　　'+new Set(trail).size+' 个区域　　'+best.length+' 件作品',47,1140,'bold 28px system-ui');
+    for(const [i,c] of swatches.entries())bar(633+44*i,1108,42,39,c);
+  }
+  function download(blob,title){
+    const href=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=href;a.download=title;a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
+  }
+  function picture(share){
+    const status=$('bookStatus');
+    $('souvenir').toBlob(async blob=>{
+      if(!blob){status.textContent='未能生成画报，请重试。';return}
+      const name='我的奥赛.png',file=new File([blob],name,{type:blob.type});
+      if(share&&navigator.canShare?.({files:[file]})){
+        try{await navigator.share({files:[file],title:'我的奥赛'});return}
+        catch(e){if(e.name==='AbortError')return}
+      }
+      download(blob,name);status.textContent=share?'已下载画报，可以把图片分享给朋友。':'画报已生成。';
+    });
+  }
+  function film(){
+    const status=$('bookStatus'),b=$('filmWalk'),canvas=$('souvenir');
+    if(medium){medium.cancel();return}
+    if(!canvas.captureStream||!window.MediaRecorder){status.textContent='浏览器不支持短片导出，请保存画报。';return}
+    const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    if(!type){status.textContent='当前浏览器不支持视频编码。';return}
+    const stream=canvas.captureStream(24),parts=[];
+    let recorder,interrupted=false,id;
+    const done=()=>{
+      clearInterval(id);stream.getTracks().forEach(track=>track.stop());medium=null;
+      poster(canvas,1);b.textContent='15 秒短片';
+      album.querySelectorAll('button:not(.era-close)').forEach(btn=>btn.disabled=false);
+    };
+    try{
+      recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000});
+      recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+      recorder.onstop=()=>{
+        done();if(interrupted)return;
+        if(!parts.length){status.textContent='视频未能写入。';return}
+        download(new Blob(parts,{type}),'我的奥赛.'+(type.includes('mp4')?'mp4':'webm'));status.textContent='短片已生成。';
+      };
+      recorder.onerror=()=>{interrupted=true;status.textContent='录制中断，请重试。';done()};
+      recorder.start();
+    }catch{status.textContent='无法启动录制。';done();return}
+    medium={cancel(){interrupted=true;if(recorder.state!=='inactive')recorder.stop();status.textContent='已取消录制。'}};
+    album.querySelectorAll('button:not(.era-close):not(#filmWalk)').forEach(btn=>btn.disabled=true);
+    b.textContent='取消录制';const start=performance.now();
+    id=setInterval(()=>{
+      const t=(performance.now()-start)/1000;
+      if(document.hidden){medium?.cancel();return}
+      poster(canvas,Math.min(1,t/14));
+      status.textContent='正在生成画报动画　'+Math.min(15,Math.ceil(t))+' / 15 秒';
+      if(t>=15){clearInterval(id);if(recorder.state!=='inactive')recorder.stop()}
+    },1000/24);
+  }
+  opener.onclick=book;
+  album.onkeydown=e=>e.stopPropagation();
+  album.onclose=()=>{medium?.cancel();clock=performance.now();focusWalkingSurface()};
+  window.ORSAY_ALBUM={begin,opened,leaving,record,paused:()=>album.open};
+})();
+
+;
 // orsay-ambience.js
 // Synthesised locally. No autoplay, microphone, recording or network audio.
 (() => {
@@ -2793,13 +3717,13 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
   const room=document.getElementById('scene'),volume=panel.querySelector('input'),mute=panel.querySelector('#muteAmbience');
   const light=panel.querySelector('select');
   const context=window.AudioContext||window.webkitAudioContext;
-  let ac,out,filter,bed,enabled=false,x=0,y=0,zone,phase,steps=0,next=0;
+  let quiet=false,ac,out,filter,bed,enabled=false,x=0,y=0,zone,phase,steps=0,next=0;
   button.onclick=()=>{keys.clear();panel.showModal()};
   panel.addEventListener('keydown',e=>e.stopPropagation());
   panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
   light.onchange=()=>{room.dataset.light=light.value};
   function level(){
-    if(out)out.gain.setTargetAtTime(enabled&&!document.hidden?+volume.value/100:0,ac.currentTime,.04);
+    if(out)out.gain.setTargetAtTime(enabled&&!document.hidden?+volume.value/100*(quiet?.38:1):0,ac.currentTime,.04);
     mute.setAttribute('aria-pressed',String(enabled));
     mute.textContent=enabled?'静音':'开启环境音';
   }
@@ -2834,6 +3758,8 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
   document.addEventListener('visibilitychange',level);
   function tick(t){
     if(!enabled||document.hidden||panel.open)return;
+    const looking=window.ORSAY_LIFE?.quiet()||false;
+    if(looking!==quiet){quiet=looking;level()}
     const z=player.zone;
     const cafe=/Cafe|cafe|Restaurant/.test(z)||z==='main'&&player.x>=ROOM37_END;
     const stone=stairWalk||/core|tower|Aisle|Entrance|terrace/i.test(z);
@@ -2849,16 +3775,102 @@ window.ORSAY_PALETTES={"assets/completion-content/15413-2.jpg":["#4b4f53","#6565
     }
     if(t>=next){
       next=t+1900+Math.random()*1900;
-      filter.frequency.setTargetAtTime(cafe?690:stone?380:210,ac.currentTime,.6);
+      const rain=$('season')?.value==='rain';
+      filter.frequency.setTargetAtTime(rain?1100:cafe?690:stone?380:210,ac.currentTime,.6);
+      if(rain)note(1250,.12,.015,.26);
+      if(z==='groundAisle'&&!quiet){
+        for(let i=0;i<4;i++)note(120+i*13,.23,.03,.43,.29*i);
+      }
       bed.gain.setTargetAtTime(cafe?.11:stone?.073:.04,ac.currentTime,.45);
       if(cafe){note(1650,.38,.025);note(2560,.22,.014,1,.02)}
       else if(z==='west28'||z==='groundAisle')note(405,.09,.024,.45);
     }
   }
-  window.ORSAY_AMBIENCE={tick,paused:()=>panel.open};
-  // Decode the four large plates once, without delaying the first playable frame.
-  const preload=()=>['nave','restaurant','salle-des-fetes','campana'].forEach(name=>{
-    window.ORSAY_ATELIER?.plate('assets/scenes/'+name+'.png').decode?.().catch(()=>{});
-  });
-  if(window.requestIdleCallback)window.requestIdleCallback(preload,{timeout:1500});else setTimeout(preload,200);
+  // A single low-resolution light layer shared by both sides of a crossing.
+  // Anchor it to the museum floor; leave the original art viewer untouched.
+  const air=document.createElement('canvas');
+  air.setAttribute('aria-hidden','true');air.id='daylight';
+  room.insertBefore(air,document.getElementById('visitorLayer'));
+  const paint=air.getContext('2d');
+  let previous='';
+  function illuminate(time){
+    const mode=light.value||'day',night=mode==='night',dusk=mode==='dusk',cloud=mode==='cloud';
+    const chain=window.ORSAY_CONTINUOUS_ROOMS;
+    const width=sceneViewportWorldWidth();
+    if(!Number.isFinite(width)||width<=0)return;
+    const origin=Math.round(chain?.active()?chain.offset()+camera:camera);
+    const tick=reduceAmbientMotion?.matches?0:Math.floor(time/80);
+    const stamp=[tick,mode,width,origin,player.zone,!!stairWalk,!!cachinBendWalk].join('/');
+    if(stamp===previous)return;
+    previous=stamp;
+    const size=Math.ceil(width/2);
+    if(air.width!==size){air.width=size;air.height=H/2}
+    paint.setTransform(size/width,0,0,.5,0,0);
+    paint.clearRect(0,0,width,H);
+    const span=stairWalk||cachinBendWalk?SIDE_W:navigationSceneWidth();
+    const margin=chain?.active()?0:Math.max(0,(width-span)/2);
+    paint.save();paint.beginPath();paint.rect(margin,0,width-2*margin,H);paint.clip();
+    paint.translate(margin-origin,0);
+    const seconds=tick*.08;
+    const veil=paint.createLinearGradient(0,0,0,H);
+    veil.addColorStop(0,night?'#071438b8':dusk?'#8e443a38':cloud?'#244b7040':'#29467a12');
+    veil.addColorStop(.55,night?'#0d194e7d':dusk?'#f8c97812':'#f5eac300');
+    veil.addColorStop(1,night?'#111837a6':dusk?'#4a24484d':cloud?'#1d324233':'#54361c18');
+    paint.fillStyle=veil;paint.fillRect(origin,0,width,H);
+    const stone=/groundAisle|groundEntrance|terrace|Wing|rodin|wing|core|tower/.test(player.zone);
+    const spacing=chain?.active()?276:stone?300:244;
+    for(let i=Math.floor((origin-400)/spacing);i*spacing<origin+width+400;i++){
+      const x=i*spacing+spacing*.48;
+      const breeze=Math.sin(seconds*.24+i*.62);
+      if(!night&&!cloud){
+        const slide=Math.round(12*breeze),shift=dusk?320:stone?181:108;
+        const sun=paint.createLinearGradient(0,62,0,H);
+        const alpha=(.68+.26*Math.sin(seconds*.42+i*.53))*(stone?1:.65);
+        paint.globalAlpha=alpha;
+        sun.addColorStop(0,dusk?'#ffe6b673':'#fff6ce42');
+        sun.addColorStop(.58,'#fff5d00a');sun.addColorStop(.66,'#fff4cd15');
+        sun.addColorStop(.68,dusk?'#ffac5473':'#fff6c440');sun.addColorStop(1,'#fff2ca06');
+        paint.fillStyle=sun;
+        for(const dx of [-54,4]){
+          const u=x+dx;
+          paint.beginPath();paint.moveTo(u,30);paint.lineTo(u+46,30);
+          paint.lineTo(u-shift+slide+69,H);paint.lineTo(u-shift+slide,H);paint.fill();
+        }
+        paint.globalAlpha=1;
+      }
+      if(night||dusk){
+        const glow=paint.createRadialGradient(x,204,4,x,204,202);
+        glow.addColorStop(0,night?'#ffe3a358':'#ffd08132');glow.addColorStop(1,'#fff0bd00');
+        paint.fillStyle=glow;paint.fillRect(x-204,0,408,410);
+        paint.save();paint.translate(x,454);paint.scale(1,.31);
+        const pool=paint.createRadialGradient(0,0,5,0,0,125);
+        pool.addColorStop(0,'#ffc57a4a');pool.addColorStop(1,'#ffcb8000');paint.fillStyle=pool;
+        paint.fillRect(-125,-125,250,250);paint.restore();
+      }
+    }
+    if((night||dusk)&&player.zone==='groundAisle'&&!stairWalk){
+      const count=Math.round(W/1020)*3;
+      for(let j=0;j<count;j++){
+        const u=(j+.5)*W/count;
+        if(u<origin-75||u>origin+width+75)continue;
+        const glow=paint.createRadialGradient(u,125,11,u,125,75);
+        glow.addColorStop(0,'#fff1bfe0');glow.addColorStop(.27,'#ffbd5870');glow.addColorStop(1,'#ffad4900');
+        paint.fillStyle=glow;paint.fillRect(u-75,50,150,150);
+      }
+    }
+    paint.restore();
+  }
+  let wheel=0,foot=0;
+  function past(era,anchor,t,travel){
+    if(!enabled||document.hidden)return;
+    if(quiet){quiet=false;level()}
+    if((foot+=travel)>56){foot=0;note(160,.19,.08,.5)}
+    if(t<wheel)return;
+    if(anchor){note(570,.09,.035,.6);wheel=t+1000}
+    else if(era<2){
+      note(104,.24,.10,.4);note(156,.18,.06,.36,.165);
+      wheel=t+(era?520:710);
+    }else{note(488,.58,.019,.65);wheel=t+3600}
+  }
+  window.ORSAY_AMBIENCE={tick,illuminate,past,paused:()=>panel.open};
 })();

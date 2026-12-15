@@ -1,13 +1,13 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "0dacb750607a8fb2734310a45c61ef02f523ddcd18ef88ff2ac5546010cbbe03",
+  "sourceSha256": "0f4a6e11db533e0c26ac3702980a8c4b57669b05111d2b735b71b03a0dfe0985",
   "scripts": [
     "orsay-works.js?v=404ca62112f438a8",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
     "image-thumbnail-manifest.js?v=98a83205cd0db870",
-    "orsay-scenes.js?v=2a4c6798ba03a93c",
-    "orsay-visit.js?v=10574cd2e8ab3f83"
+    "orsay-scenes.js?v=5326e925b8423135",
+    "orsay-visit.js?v=f302a8f0543b9e8d"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -725,10 +725,11 @@
     "orsay-collection.css",
     "orsay-viewport.css",
     "orsay-visit.css",
-    "orsay-edition.css"
+    "orsay-edition.css",
+    "orsay-time.css"
   ],
-  "bytes": 102747555,
-  "runtimeFiles": 719,
+  "bytes": 102904577,
+  "runtimeFiles": 720,
   "release": {
     "kind": "public",
     "inputs": [
@@ -737,6 +738,7 @@
       "orsay-viewport.css",
       "orsay-visit.css",
       "orsay-edition.css",
+      "orsay-time.css",
       "orsay-works.js",
       "image-cache-manifest.js",
       "image-thumbnail-manifest.js",
@@ -756,8 +758,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "59120e06971e0ebcac84a463c7755d56b91030a177207542b5b8523c581b076a",
+    "sha256": "25d7b83c07b6d1ea062d848a307f1a71afb41b6f9eb81cb414be37b0ca8f24ca",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "59120e06971e0ebc"
+    "cacheKey": "25d7b83c07b6d1ea"
   }
 }

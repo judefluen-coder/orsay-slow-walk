@@ -2,6 +2,7 @@
 :root{--cobalt:#163bb8;--paper2:#f8f6e7;--sun:#ffcf36;--night:#142852}
 #openAmbience{display:grid;place-items:center;width:36px;height:38px;flex:none;color:inherit;background:transparent;border:0;cursor:pointer}
 #openAmbience:hover{background:var(--sun);color:var(--night);border-radius:50%}
+#scene #daylight{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;image-rendering:auto}
 .review-mode #openAmbience{display:none}
 #scene[data-light=dusk] #world,#scene[data-light=dusk] #continuousRooms{filter:sepia(.28) saturate(1.25) brightness(.92)}
 #scene[data-light=cloud] #world,#scene[data-light=cloud] #continuousRooms{filter:saturate(.68) brightness(.92)}
