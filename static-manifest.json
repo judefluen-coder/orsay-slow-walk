@@ -1,14 +1,14 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "c9b078e80930cc7ddb28092ea2c0dd7ab24906669786d81ccedc7359106a75bb",
+  "sourceSha256": "352ab7b371961d63afc7b9ac92e662d8deae2a3c34749966a2fbdd4bcdb5b373",
   "scripts": [
-    "orsay-works.js?v=404ca62112f438a8",
+    "orsay-works.js?v=2562b60a1bddccd3",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
     "image-thumbnail-manifest.js?v=98a83205cd0db870",
-    "orsay-scenes.js?v=281e91e6b3229ec3",
-    "orsay-walk.js?v=cb51d83a1a347e69",
-    "orsay-visit.js?v=f6309978dbe7e3d0"
+    "orsay-scenes.js?v=f8b12e35bc69530a",
+    "orsay-walk.js?v=67061856fec625af",
+    "orsay-visit.js?v=f334b35bc067af55"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -710,6 +710,20 @@
     "assets/image-thumbnails/ffb6bbaf704bb73fcb04813f.webp"
   ],
   "extraAssets": [
+    "readings/358e6bcb1470a80a.js",
+    "readings/e0ccbdc7e446405c.js",
+    "readings/88ab4ebe2e31a7b3.js",
+    "readings/7f2f1cb022863be7.js",
+    "readings/6d5922d3cd323566.js",
+    "readings/04eaeb84d719197d.js",
+    "readings/a30e587c30918a31.js",
+    "readings/9f665d1184bbcf56.js",
+    "readings/00a8429c7ac3e8af.js",
+    "readings/bc0ea4eff4f61635.js",
+    "readings/c32641e93259a097.js",
+    "readings/81873c2a024d78bb.js",
+    "readings/bc168aca6a4edfec.js",
+    "readings/dd2d37bbcba418b0.js",
     "assets/plates/halls.webp",
     "assets/plates/more.webp",
     "assets/plates/salons.webp",
@@ -729,8 +743,8 @@
     "orsay-edition.css",
     "orsay-time.css"
   ],
-  "bytes": 102235367,
-  "runtimeFiles": 721,
+  "bytes": 101950519,
+  "runtimeFiles": 735,
   "release": {
     "kind": "public",
     "inputs": [
@@ -746,6 +760,20 @@
       "orsay-scenes.js",
       "orsay-walk.js",
       "orsay-visit.js",
+      "readings/358e6bcb1470a80a.js",
+      "readings/e0ccbdc7e446405c.js",
+      "readings/88ab4ebe2e31a7b3.js",
+      "readings/7f2f1cb022863be7.js",
+      "readings/6d5922d3cd323566.js",
+      "readings/04eaeb84d719197d.js",
+      "readings/a30e587c30918a31.js",
+      "readings/9f665d1184bbcf56.js",
+      "readings/00a8429c7ac3e8af.js",
+      "readings/bc0ea4eff4f61635.js",
+      "readings/c32641e93259a097.js",
+      "readings/81873c2a024d78bb.js",
+      "readings/bc168aca6a4edfec.js",
+      "readings/dd2d37bbcba418b0.js",
       "assets/plates/halls.webp",
       "assets/plates/more.webp",
       "assets/plates/salons.webp",
@@ -760,8 +788,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "3baf6031e74665e4cf3371bd5ca79ecfaa75c7d553356e477322a0c1eb015394",
+    "sha256": "81498b53159008aac641e65d06441562af20f442e0b30d43dc433487b6b8c6dc",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "3baf6031e74665e4"
+    "cacheKey": "81498b53159008aa"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "orsay-slow-walk",
+  "private": true,
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "terser": "5.51.4"
+  }
+}

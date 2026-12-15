@@ -1,3 +1,4 @@
+import {optimize} from './optimize.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,6 +68,7 @@ assert(runtime,'expected one public walking script');
 new vm.Script(runtime[2],{filename:'orsay-walk.js'});
 bundles.set('orsay-walk.js',Buffer.from(runtime[2]));
 html=html.replace(runtime[0],'<script src="orsay-walk.js"></script>');
+const readings=await optimize(bundles,digest);
 const dependencies=[];
 html=html.replace(/<link rel="stylesheet" href="[^"]+">|<script src="[^"]+"><\/script>/g,tag=>{
   dependencies.push(tag);
@@ -92,7 +94,7 @@ assert(thumbnails.every(file=>/^assets\/image-thumbnails\/[a-f0-9]{24}\.webp$/.t
 assert(linked.includes('image-thumbnail-manifest.js'),'The museum must load its thumbnail manifest');
 // review-additions contains actual artwork records; it is not the review tool.
 const plates=['halls','more','salons','station','passage','seats','doors','museum'].map(id=>'assets/plates/'+id+'.webp');
-const extraAssets=unique([...plates,'orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
+const extraAssets=unique([...readings,...plates,'orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
 const inputs=unique(['orsay.html',...linked,...extraAssets]);
 const runtimeFiles=unique(['index.html',...inputs,...images,...thumbnails]);
 assert(!runtimeFiles.some(file=>reviewFiles.includes(file)),'Review tools must not enter the public package');

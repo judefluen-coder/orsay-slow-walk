@@ -44,6 +44,7 @@ GitHub Actions 在 `main` 更新后验证静态资源和版本指纹，再发布
 需要从开发项目同步新内容时，在本仓库执行：
 
 ```sh
+npm ci --ignore-scripts
 node import-formal.mjs /path/to/museum-source
 node check-static.mjs
 ```

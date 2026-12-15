@@ -64,6 +64,20 @@ for(const html of [index]){
   for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))if(!/\bsrc\s*=/.test(m[1]))new vm.Script(m[2]);
 }
 for(const script of new Set(linked.filter(file=>file.endsWith('.js'))))new vm.Script(read(script).toString('utf8'),{filename:script});
+// Verify every dynamically requested chapter against the bundled catalogue.
+const library=vm.createContext({window:{}});
+vm.runInContext(read('orsay-works.js').toString('utf8'),library,{timeout:3000});
+const packs=Array.from(vm.runInContext('readingFiles',library));
+assert(packs.length>0,'expected reading packs');
+assert.deepEqual(packs.map(f=>'readings/'+f),manifest.extraAssets.filter(f=>f.startsWith('readings/')));
+for(const [i,name] of packs.entries()){
+  const file='readings/'+name;
+  assert(/^[a-f0-9]{16}\.js$/.test(name)&&manifest.release.inputs.includes(file));
+  const content=read(file);
+  assert.equal(name,digest(content).slice(0,16)+'.js');
+  assert(content.toString().startsWith('readingPacks.install('+i+','));
+  vm.runInContext(content.toString(),library,{filename:file,timeout:1000});
+}
 const cacheScope={window:{}};
 vm.runInNewContext(read('image-cache-manifest.js').toString('utf8'),cacheScope,{timeout:1000});
 assert.deepEqual([...new Set(Object.values(cacheScope.window.ORSAY_LOCAL_IMAGES).map(localFile))].sort(),manifest.images);
