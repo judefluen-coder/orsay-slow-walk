@@ -3073,7 +3073,7 @@ window.ORSAY_TEMPERATURE={"assets/completion-content/15413-2.jpg":"d3d3d3d3d3d3d
   const box=document.createElement('dialog');box.id='timeWalk';box.setAttribute('aria-label','时光漫游');
   document.body.append(box);
   let anchor=0,era=0,hero,art,view,frame,lastFrame,elapsed=0,step=0,place,station;
-  const held=new Set(),width=2220;
+  const held=new Set(),pad=createDirectionPad(),width=2220;
   const close='<button class="era-close" aria-label="返回今天" data-now>×</button>';
   function menu(){
     if(stairWalk||liftRide||cachinBendWalk||pendingVisitResume){notify('请先回到展厅地面，再开启时光漫游。');return}
@@ -3095,14 +3095,11 @@ window.ORSAY_TEMPERATURE={"assets/completion-content/15413-2.jpg":"d3d3d3d3d3d3d
       '<footer>局部复原 · 站台层高、人物与陈列为推演。选择今天回到原位。　'+sources+'</footer>';
     art=$('past');view=art.getContext('2d');view.imageSmoothingEnabled=false;
     if(!box.open)box.showModal();
-    for(const b of box.querySelectorAll('[data-dir]')){
-      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(b.dataset.dir)};
-      b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>held.delete(b.dataset.dir);
-    }
+    for(const b of box.querySelectorAll('[data-dir]'))pad.bind(b,b.dataset.dir);
     change(0);lastFrame=performance.now();frame=requestAnimationFrame(run);
   }
   function change(num){
-    era=num;place=-1;held.clear();
+    era=num;place=-1;held.clear();pad.clear();
     box.dataset.period=num;
     box.querySelectorAll('[data-era]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.era===era)));
     art.focus({preventScroll:true});draw();
@@ -3119,7 +3116,7 @@ window.ORSAY_TEMPERATURE={"assets/completion-content/15413-2.jpg":"d3d3d3d3d3d3d
       else{box.close();window.ORSAY_GUIDE.walkTo(places[i][0],()=>arrive(i))}
     }
   };
-  box.onclose=()=>{if(box.open)return;cancelAnimationFrame(frame);held.clear();art=null;keys.clear();if(!window.ORSAY_GUIDE.moving)focusWalkingSurface()};
+  box.onclose=()=>{if(box.open)return;cancelAnimationFrame(frame);held.clear();pad.clear();art=null;keys.clear();if(!window.ORSAY_GUIDE.moving)focusWalkingSurface()};
   const dir=e=>movementKeyMap[e.key];
   for(const type of ['keydown','keyup'])box.addEventListener(type,e=>{
     e.stopPropagation();if(!art||!dir(e))return;
@@ -3129,9 +3126,9 @@ window.ORSAY_TEMPERATURE={"assets/completion-content/15413-2.jpg":"d3d3d3d3d3d3d
   function run(now){
     if(!box.open||!art)return;
     const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
-    const dx=held.has('right')-held.has('left'),dy=held.has('down')-held.has('up');
+    const {x:dx,y:dy,step:distance}=pad.motion(held,dt*walkSpeed*226);
     if(dx||dy)hero.facing=dx?(dx>0?'right':'left'):(dy>0?'down':'up');
-    const speed=dt*walkSpeed*226/(Math.hypot(dx,dy)||1);
+    const speed=distance/(Math.hypot(dx,dy)||1);
     const x=Math.min(width-65,Math.max(65,hero.x+dx*speed)),y=Math.min(557,Math.max(461,hero.y+dy*speed*.56));
     const travel=Math.hypot(x-hero.x,y-hero.y);
     step=travel?(step+travel/36)%1:0;hero.x=x;hero.y=y;

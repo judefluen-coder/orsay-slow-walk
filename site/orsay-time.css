@@ -33,7 +33,7 @@
 .era-caption{border-bottom:1px solid #d4cbb3;min-height:92px}
 .era-caption strong{color:#98502c;font:600 14px/2 'Songti SC',serif}
 #timeWalk .era-pad button{width:43px;height:41px;background:#e8dfc9;font:bold 22px Georgia;touch-action:none;user-select:none}
-#timeWalk .era-pad button:active{color:white;background:#163bb8}
+#timeWalk .era-pad button.steering{color:white;background:#163bb8}
 @media(max-width:700px){
  #timeWalk header,.era-caption{flex-wrap:wrap;padding:10px 14px;gap:7px}
  #timeWalk header h2{display:inline;margin-left:9px;font-size:17px}

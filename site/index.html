@@ -72,7 +72,7 @@
 .primary:hover{background:#416a7e}
 .keys kbd{border:2px solid var(--game-ink);background:var(--game-cream);box-shadow:2px 2px 0 var(--game-ink);color:var(--game-ink)}
 .pad button{border:2px solid #e8c994;background:#253d4a;color:#fff5da;box-shadow:2px 2px 0 #0b1822;transition:transform .1s,box-shadow .1s,background .1s}
-.pad button:active{transform:translate(2px,2px);box-shadow:none;background:#9d4b39}
+.pad button.interact:active{transform:translate(2px,2px);box-shadow:none;background:#9d4b39}
 .toast{border:2px solid #e8c994;box-shadow:4px 4px 0 #101a22}
 .under{margin:12px clamp(9px,2vw,30px) 0;padding:14px clamp(14px,2vw,28px) 22px;background:#202f36;border-top:4px solid #ba8d61;color:#f5edda}
 .under p,.under .accuracy{color:#d8e0d9}.under a{color:#f1cf96;text-underline-offset:3px}
@@ -88,7 +88,7 @@
 .nearby{background:#263a35eb;border:1px solid #b8a37d;box-shadow:0 5px 18px #1a26245c;color:#f6efe0}.nearby small{color:#d6b98b}.nearby strong{color:#fff8e9}
 .room-steps i,.level-hop i{border:1px solid #9ea99c;background:#ece8dc;color:#4e6255}.room-steps i.active,.level-hop i.active{background:#3b5a4d;color:#fff7e9;border-color:#3b5a4d}
 .route-toggle,.journal-open,.lift-stops button,.atlas-floors button,.primary,.secondary{border:1px solid #8f9a8e;background:#f1ebdd;color:#31473b;box-shadow:none;transition:background .12s,color .12s}.route-toggle:hover,.journal-open:hover,.lift-stops button:not(:disabled):hover,.atlas-floors button:hover,.secondary:hover{background:#dfd5bf;color:#27372f}.route-toggle:active,.journal-open:active,.lift-stops button:not(:disabled):active,.atlas-floors button:active,.primary:active,.secondary:active{transform:none;box-shadow:none}.atlas-floors button.active,.primary{background:#3c5c4e;color:#fff8e9;border-color:#3c5c4e}.primary:hover{background:#52735e}
-.keys kbd{border:1px solid #b4ad9e;background:#ebe5d8;box-shadow:none;color:#34493d}.pad button{border:1px solid #c7b38e;background:#2d493f;color:#fff5df;box-shadow:0 2px 4px #15272388}.pad button:active{transform:none;background:#80563f;box-shadow:none}
+.keys kbd{border:1px solid #b4ad9e;background:#ebe5d8;box-shadow:none;color:#34493d}.pad button{border:1px solid #c7b38e;background:#2d493f;color:#fff5df;box-shadow:0 2px 4px #15272388}.pad button.interact:active{transform:none;background:#80563f;box-shadow:none}
 .under{margin:12px clamp(9px,2vw,30px) 0;padding:14px clamp(14px,2vw,28px) 22px;background:transparent;border-top:1px solid #c6c0b0;color:#354139}.under p,.under .accuracy{color:#69736a}.under a{color:#49695b}.under .journal-open{background:#eee8dc;color:#34473d}
 .shade{background:#151d1bdc}.viewer{width:min(1180px,100%);grid-template-columns:minmax(0,54%) minmax(380px,46%);box-shadow:0 30px 90px #0008}.art-panel{background:#252d2b}.art-panel-top,.art-panel-bottom{color:#d5d6cc}.art-figure{box-shadow:0 15px 35px #0006}.reader{background:#f3efe3}.reader .eyebrow{color:#9b7753}.reader h2,.reading h3{color:#283a32}.question{color:#293b35}.reading p{color:#47564d}.chapter-nav button.active{background:#e8e0d0;color:#815940}.viewer-close{border:1px solid #8a8f83;background:#f5f0e7;color:#2b3933}
 @media(max-width:620px){.scene{border-width:5px;margin-top:9px}.gallery-meta{box-shadow:none}.route{right:7px}.under{margin:10px 5px 0;padding:12px 10px 18px}.intro-source-note{display:none}.viewer-close{color:#f5f0e7;background:#293633;border-color:#9d9d86}}
@@ -247,15 +247,15 @@ body:has(#mapShade.open){overflow:hidden}
 .museum-map .route-map.map-label-location .map-player{r:5.8px;fill:none;stroke:#ae4f35;stroke-width:1.1}
 </style>
 <link rel="stylesheet" href="orsay-collection.css?v=62d30082b42750e7">
-<link rel="stylesheet" href="orsay-viewport.css?v=a029bd4e49318503">
+<link rel="stylesheet" href="orsay-viewport.css?v=738ca47d2c97ca40">
 <link rel="stylesheet" href="orsay-visit.css?v=f9e8551bc8689c02">
 <link rel="stylesheet" href="orsay-edition.css?v=d6f60973da747de6">
-<link rel="stylesheet" href="orsay-time.css?v=7259a7659d70adb8">
+<link rel="stylesheet" href="orsay-time.css?v=3f86214c868326cd">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23163bb8'/%3E%3Cpath d='M7 28V16a9 9 0 0 1 18 0v12' fill='none' stroke='%23ffcf36' stroke-width='6'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=25d7b83c07b6d1ea"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=187fb0fa92cbe85a"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <button id="openAmbience" type="button" aria-label="光线和声音" title="光线和声音"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
   <details class="museum-info"><summary>参观说明</summary><p>本地美术重制版。建筑、钟窗、家具及门内远景为像素创作，部分使用生成图像，不能作为实测陈列依据。作品仍采用原有馆藏图像。</p><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在这里步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场核实，请勿把图中的候选入口当作实馆路线。<br><br>点开作品可核对来源。入口信息　2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details>
@@ -680,10 +680,60 @@ const eLiftFloors=['core0','core2','core3','core4'];
 const floorNumber=zone=>zone==='coreC0'?'0':zone==='coreC2'||zone==='coreD2'||zone==='museumRestaurant'||zone==='tower2'||zone==='rodin'?'2':zone==='coreC5'||zone==='coreD5'||zone==='wing'||zone==='tower5'?'5':zone==='core0'||zone==='core2'||zone==='core3'||zone==='core4'||zone==='core5'?zone.slice(4):zone==='pav2'?'2':zone==='pav3'?'3':zone==='pav4'?'4':zone==='groundAisle'?'0':zone==='groundCafe'?'-1':null;
 const westNoteX=()=>Math.round(westWidth()*.55);
 const player={x:180,y:390,facing:'right',zone:'groundEntrance'},keys=new Set(),visited=new Set(),readGuides=new Set(),openedChapters=new Map();
-// Inputs are owned by each physical key/pointer. Existing transitions still clear
-// the same Set, which also cancels all held sources instead of reviving stale input.
+// A tap must survive two events between frames, but never leave a held key.
+// Only the newest finger steers. Its predecessor cannot take over on release.
+function createDirectionPad(onPress){
+  let active=null,tap=null;
+  function clear(){
+    active?.button.classList.remove('steering');
+    active=null;tap=null;
+  }
+  function release(id,completed){
+    if(!active||active.id!==id)return;
+    const pending=completed?tap:null;
+    clear();tap=pending;
+  }
+  const end=e=>release(e.pointerId,e.type==='pointerup');
+  function move(e){
+    if(!active||e.pointerId!==active.id)return;
+    const r=active.button.getBoundingClientRect();
+    if(e.buttons===0||e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)clear();
+  }
+  // Capture can fail or be interrupted by the browser. Touch identifiers do
+  // not match pointer IDs, so reconcile against the remaining touch targets.
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,end,true);
+  window.addEventListener('pointermove',move,true);
+  for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{
+    if(active?.touch&&!Array.from(e.touches).some(t=>t.target===active.button))release(active.id,type==='touchend');
+  },{capture:true,passive:true});
+  for(const type of ['blur','pagehide','orientationchange'])window.addEventListener(type,clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
+  function bind(button,direction){
+    button.addEventListener('contextmenu',e=>{e.preventDefault();clear()});
+    button.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      e.preventDefault();clear();onPress?.();
+      const touch=e.pointerType==='touch';
+      active={button,direction,id:e.pointerId,touch,repeatAt:touch?performance.now()+180:0};
+      if(touch)tap=direction;
+      button.classList.add('steering');
+      try{button.setPointerCapture?.(e.pointerId)}catch{clear()}
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,end);
+  }
+  function motion(held,distance){
+    // A browser gesture may end capture without delivering either release event.
+    if(active?.touch&&active.button.hasPointerCapture?.(active.id)===false)clear();
+    const single=tap;tap=null;
+    const direction=single||(active&&(!active.touch||performance.now()>=active.repeatAt)?active.direction:null);
+    const down=d=>direction===d||held.has(d);
+    return {x:down('right')-down('left'),y:down('down')-down('up'),step:single?10:distance};
+  }
+  return {bind,clear,motion};
+}
+const walkPad=createDirectionPad(()=>window.ORSAY_GUIDE?.stop());
 const movementInputs=new Map(),clearDirections=keys.clear.bind(keys);
-keys.clear=()=>{movementInputs.clear();clearDirections()};
+keys.clear=()=>{walkPad.clear();movementInputs.clear();clearDirections()};
 function setMovementInput(source,direction,pressed){
   if(pressed){window.ORSAY_GUIDE?.stop();movementInputs.set(source,direction);keys.add(direction);return}
   const previous=movementInputs.get(source);movementInputs.delete(source);
@@ -4045,10 +4095,10 @@ function tick(t){
   if(walkOverlays.some(id=>$(id).classList.contains('open'))){
     keys.clear();requestAnimationFrame(tick);return;
   }
-  let step=235*walkSpeed*dt;
+  const motion=walkPad.motion(keys,235*walkSpeed*dt);
+  let step=motion.step;
   if(stairWalk){
-    const horizontal=(keys.has('right')?1:0)-(keys.has('left')?1:0);
-    const vertical=(keys.has('up')?1:0)-(keys.has('down')?1:0);
+    const horizontal=motion.x,vertical=-motion.y;
     const reverseBridge=stairWalk.kind==='bridge'&&stairWalk.from==='rodin';
     // The vertical input that crossed the threshold keeps advancing on this flight.
     const direction=window.ORSAY_GUIDE?.moving?1:(reverseBridge?-horizontal:horizontal)||(stairWalk.enteredDown?-vertical:vertical);
@@ -4061,7 +4111,7 @@ function tick(t){
     draw(t);setRoomUI();recordWalkedZone();requestAnimationFrame(tick);return;
   }
   if(cachinBendWalk){
-    const direction=window.ORSAY_GUIDE?.moving?window.ORSAY_GUIDE.bendDirection:(keys.has('up')?1:0)-(keys.has('down')?1:0);
+    const direction=window.ORSAY_GUIDE?.moving?window.ORSAY_GUIDE.bendDirection:-motion.y;
     if(direction){cachinBendWalk.progress=Math.max(0,Math.min(1,cachinBendWalk.progress+direction*step/470));player.facing=direction>0?'up':'down'}
     player.x=450;player.y=440-85*cachinBendWalk.progress;
     if(cachinBendWalk.progress===1&&direction>0||cachinBendWalk.progress===0&&direction<0){const reachedLong=cachinBendWalk.progress===1;cachinBendWalk=null;player.x=reachedLong?CACHIN_BEND_X+55:CACHIN_BEND_X-55;player.y=390;keys.clear();lastRoom='';lastNearby=''}
@@ -4070,7 +4120,7 @@ function tick(t){
   }
   const wasRiding=!!liftRide;
   if(liftRide)advanceLift(dt);
-  let vx=wasRiding?0:(keys.has('right')?1:0)-(keys.has('left')?1:0),vy=wasRiding?0:(keys.has('down')?1:0)-(keys.has('up')?1:0);
+  let vx=wasRiding?0:motion.x,vy=wasRiding?0:motion.y;
   if(!wasRiding&&window.ORSAY_GUIDE?.moving){
     const motion=window.ORSAY_GUIDE.advance(dt);
     if(motion){vx=motion.vx;vy=motion.vy;step=Math.min(step,motion.remaining)}
@@ -5753,8 +5803,7 @@ $('cLiftGo').addEventListener('click',()=>chooseTransport(nearCLift,rideCLift));
 document.querySelectorAll('#stairStops button').forEach(n=>n.addEventListener('click',()=>chooseTransport(nearStair,()=>enterStair(n.dataset.stair))));
 document.querySelectorAll('[data-move]').forEach(n=>{
   const direction=n.dataset.move;
-  n.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();setMovementInput(`pointer:${e.pointerId}`,direction,true);n.setPointerCapture?.(e.pointerId)});
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])n.addEventListener(name,e=>setMovementInput(`pointer:${e.pointerId}`,null,false));
+  walkPad.bind(n,direction);
   n.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)setMovementInput(`control:${direction}:${e.key}`,direction,true)}});
   n.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setMovementInput(`control:${direction}:${e.key}`,null,false)}});
 });$('mobileInteract').addEventListener('click',interact);$('toggleMiniMap').addEventListener('click',openMuseumMap);
@@ -5823,6 +5872,6 @@ $('itineraryList').addEventListener('click',e=>{
 $('toggleAvoidStairs').addEventListener('click',()=>{avoidDemoStairs=!avoidDemoStairs;renderWalkTarget();requestVisitSave()});
 $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkTarget();renderItinerary();renderMapSearch();requestVisitSave();$('mapSearch').focus()});
 </script>
-<script src="orsay-visit.js?v=f302a8f0543b9e8d"></script>
+<script src="orsay-visit.js?v=f6309978dbe7e3d0"></script>
 </body>
 </html>

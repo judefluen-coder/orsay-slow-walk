@@ -94,7 +94,8 @@ html:not(.review-mode) .app .scene-controls{background:none;border-bottom:1px so
 .app .scene-controls #nearby strong{color:var(--print);font:400 14px/1.6 "PingFang SC",sans-serif}
 .app .scene-controls .pad button{background:none;border:1px solid var(--hair);border-radius:5px;box-shadow:none;color:var(--print)}
 .app .scene-controls #mobileInteract{background:var(--print);color:var(--sheet)}
-.app .scene-controls .pad button:active{background:var(--rust);color:var(--sheet)}
+button:is([data-move],[data-dir]){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.app .scene-controls .pad button:is(.steering,.interact:active){background:var(--rust);color:var(--sheet)}
 html:not(.review-mode) .app .under{padding:10px 0 8px;background:none;color:var(--muted);align-items:center}
 .app .under .keys,.app .under .speed-control{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
 .app .keys span{margin-inline:4px 12px}
