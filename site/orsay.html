@@ -251,7 +251,7 @@ body:has(#mapShade.open){overflow:hidden}
 </head>
 <body>
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=bf2e27aa6afe564a"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=ddb8ff55aa146e83"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <details class="museum-info"><summary>参观说明</summary><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在这里步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场核实，请勿把图中的候选入口当作实馆路线。<br><br>点开作品可核对来源。入口信息　2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details>
   <section id="resumeVisit" class="resume-visit" aria-labelledby="resumeTitle" hidden><div><strong id="resumeTitle">接着上次，慢慢逛。</strong><p id="resumeWhere"></p></div><div class="resume-actions"><button id="continueVisit" type="button">继续上次漫游</button><button id="startAtEntrance" type="button">从入口继续</button></div></section>
@@ -483,7 +483,7 @@ body:has(#mapShade.open){overflow:hidden}
 <script src="orsay-impressionist-art.js?v=87cd21e815db7336"></script>
 <script src="orsay-sculpture-terrace-art.js?v=d041cdb47da35c90"></script>
 <script src="orsay-fete-hall-art.js?v=3d0ce727d96102c3"></script>
-<script src="orsay-public-areas-art.js?v=57162d2cf4dd2f02"></script>
+<script src="orsay-public-areas-art.js?v=0d5342d5f003176f"></script>
 <script src="orsay-upper-gallery-art.js?v=5ae50242aee3925b"></script>
 <script src="orsay-middle-gallery-art.js?v=81d120bdfca36275"></script>
 <script src="orsay-ground-gallery-art.js?v=481b0b54ab5c89d5"></script>
@@ -1678,6 +1678,7 @@ function sprite(t){
   const x=Math.round(player.x),y=Math.round(stairWalk||cachinBendWalk?player.y:415+(player.y-281)*205/339),step=(keys.size>0||window.ORSAY_GUIDE?.moving)&&Math.floor(t/120)%2;
   if(!window.ORSAY_CONTINUOUS_ROOMS?.capturing){
     if(!stairWalk&&!cachinBendWalk)window.ORSAY_PEOPLE?.audience?.(player.zone,t,ctx);
+    if(liftRide){if(!liftRide.inside||!window.ORSAY_PUBLIC_AREAS_ART)drawLiftVisitor();return}
     const coat='#466861';
     const drawPlayer=()=>pixelVisitor(x,y,player.facing,step,coat);
     if(player.zone!=='main'||stairWalk||cachinBendWalk||!window.ORSAY_CAMPANA?.drawForeground(t,y,drawPlayer))drawPlayer();
@@ -1687,7 +1688,7 @@ function sprite(t){
 // Circulation furniture is anchored to the same 415 px floor line as the galleries.
 // These details express use and depth, not measured door positions.
 function trafficLift(center,width=126,top=173,kind='f-core'){
-  const x=center-width/2,height=415-top,gap=liftRide?.kind===kind?Math.min(width*.32,liftRide.elapsed*width*.32):0;
+  const x=center-width/2,height=415-top,gap=liftRide?.kind===kind?width*.32*liftRide.opening:0;
   if(['f-core','e-core','c-core','d-core'].includes(kind)){
     if(window.ORSAY_PUBLIC_AREAS_ART){
       window.ORSAY_PUBLIC_AREAS_ART.drawLift(center,width,top,kind,gap,liftRide?.kind===kind);
@@ -2177,7 +2178,6 @@ function drawCore(t){
   label('五层服务据 2011 年建成资料；当日运行待核',92,347,10,'#d9d9cf','sans-serif');
   galleryDoor(SIDE_W-90);if(player.zone==='core2'){galleryDoor(90);floorPassage(250);label('↓ Pavillon Amont 中层 · 入口示意',150,483,11,'#f2e5cd','sans-serif')}
   label(player.zone==='core5'?'向右回 28 厅 →':player.zone==='core2'?'向右走楼梯连桥到罗丹平台 →':player.zone==='core0'?'向右走向中央雕塑通道 →':scene.clientWidth<620?'新艺术展区 →':'向右走向 Pavillon Amont →',scene.clientWidth<620&&['core3','core4'].includes(player.zone)?SIDE_W-330:SIDE_W-300,330,11,'#f2e5cd','sans-serif');if(player.zone==='core2')label('← 61–66 区',54,330,11,'#f2e5cd','sans-serif');
-  if(liftRide)label(`电梯下降／上行 · ${Math.min(100,Math.round(liftRide.elapsed/2*100))}%`,330,384,13,'#f6dfaa','sans-serif');
   sprite(t);
 }
 function drawCCore(t){
@@ -2209,7 +2209,6 @@ function drawCCore(t){
   if(ground){galleryDoor(180);trafficLift(300,96,208,'c-core');label(compactGround?'↑ 入口':'↑ 返回底层入口服务区',compactGround?190:74,420,11,'#f3e8ce','sans-serif')}
   else if(fifth){galleryDoor(90);label(compactFifth?'← 返回 47 厅':'← 返回 47 厅一侧 · 接口示意',75,303,11,'#f3e8ce','sans-serif')}
   else{galleryDoor(90);galleryDoor(SIDE_W-90);schematicStairEntrance(450,216,100,199,'down');wayfindingSign('C ↓ 0',451,171,79);label(compactMiddle?'0 层楼梯':'C 楼梯 · 下至 0 层',compactMiddle?440:419,300,11,'#f3e8ce','sans-serif')}
-  if(liftRide?.kind==='c-core')label(`C 电梯行进 · ${Math.min(100,Math.round(liftRide.elapsed/2*100))}%`,264,354,14,'#f3e8ce','sans-serif');
   sprite(t);
 }
 function drawDCore(t){
@@ -3785,7 +3784,7 @@ function setRoomUI(){
   const near=nearWork(),other=closestWork(),atExit=r==='37'&&player.x>ROOM37_END-145,atClock=nearClock(),atRoom28Note=nearRoom28Note(),atRoom28Bench=nearRoom28Bench(),atRoom29Note=nearRoom29Note(),atRoom30Note=nearRoom30Note(),atRoom31Note=nearRoom31Note(),atRoom31DanceNote=nearRoom31DanceNote(),atRoom31BoatNote=nearRoom31BoatNote(),atRoom32Note=nearRoom32Note(),atRoom33Note=nearRoom33Note(),atRoom34Note=nearRoom34Note(),atRoom35Note=nearRoom35Note(),atRoom38Note=nearRoom38Note(),atRoom38SecondNote=nearRoom38SecondNote(),atRoom38ThirdNote=nearRoom38ThirdNote(),atRoom39Note=nearRoom39Note(),atRoom40Note=nearRoom40Note(),atRoom41Note=nearRoom41Note(),atRoom42Note=nearRoom42Note(),atRoom43Note=nearRoom43Note(),atRoom44Note=nearRoom44Note(),atRoom45Note=nearRoom45Note(),atRoom46Note=nearRoom46Note(),atRoom47Note=nearRoom47Note(),atWingDoor=player.zone==='wing'&&wingPortals.some(p=>Math.abs(player.x-p.x)<wingPortalRadius(p)),atMiddleDoor=r==='middlePassage'&&middlePortals.some(({x})=>Math.abs(player.x-x)<65),atWestMiddleDoor=r==='middleWestPassage'&&westMiddlePortals.some(({x})=>Math.abs(player.x-x)<65),atGroundDoor=player.zone==='groundAisle'&&[...groundLillePortals,...groundPortals].some(({x})=>Math.abs(player.x-x)<65),atOppositeGroundDoor=player.zone==='groundAisle'&&[...groundSeinePortals,...groundOppositePortals].some(({x})=>Math.abs(player.x-x)<65),atSeineDoor=r==='groundEntrance'&&Math.abs(player.x-500)<65,atGroundCafeDoor=player.zone==='groundAisle'&&Math.abs(player.x-GROUND_CAFE_PORTAL_X)<65,atSeineRoomDoor=r==='seine2'&&seinePortals.some(({x})=>Math.abs(player.x-x)<65),atTempDoor=!!temporaryPortals[r]&&Math.abs(player.x-temporaryPortals[r].x)<65,key=`${near?.id||other?.id||nearRoom67Note()?.id||nearTowerNote()?.id||nearMiddleNote()?.id||nearGroundNote()?.id||nearPavilionMiddleGuide()?.id||nearPavilionNote()?.id||r}:${player.facing}:${atExit}:${atClock}:${atRoom28Note}:${nearRoom28Clock()}:${atRoom28Bench}:${atRoom29Note}:${nearRoom29SecondNote()}:${nearRoom29GardenNote()}:${atRoom30Note}:${nearRoom30RegattaNote()}:${atRoom31Note}:${atRoom31DanceNote}:${atRoom31BoatNote}:${atRoom32Note}:${nearRoom32SecondNote()}:${nearRoom32ThirdNote()}:${r==='cafe'&&Math.abs(player.x-2580)<65}:${r==='cafe'&&Math.abs(player.x-CAFE_CACHIN_PORTAL_X)<70}:${r==='terrace5'&&Math.abs(player.x-180)<65}:${atRoom33Note}:${atRoom34Note}:${!!nearRoom34RightUmbrellaNote()}:${atRoom35Note}:${!!nearRoom35MonetNote()}:${!!nearRoom37Note()}:${!!nearRoom37MorisotNote()}:${!!nearRoom37RenoirNote()}:${atRoom38Note}:${atRoom38SecondNote}:${atRoom38ThirdNote}:${atRoom39Note}:${nearRoom39SecondNote()}:${atRoom40Note}:${atRoom41Note}:${nearRoom41SecondNote()}:${atRoom42Note}:${atRoom43Note}:${atRoom44Note}:${atRoom45Note}:${atRoom46Note}:${nearRoom46SecondNote()}:${atRoom47Note}:${nearRoom47SecondNote()}:${atWingDoor}:${atMiddleDoor}:${atWestMiddleDoor}:${atGroundDoor}:${atOppositeGroundDoor}:${atSeineDoor}:${nearEntranceAxis()}:${atGroundCafeDoor}:${atSeineRoomDoor}:${atTempDoor}:${!!nearTemporaryGuide()}:${nearLift()}:${nearStair()}:${nearRodinNote()}:${nearRodinMinotaurNote()}:${!!liftRide}:${firstPortrait}:${portraitCompared}:${r==='33'?exhibitionExpired(room33Note):r==='41'?exhibitionExpired(room41Note):''}`;
   const nearbyKey=`${key}:${nearRoom28Shop()}:${nearRoom35CathedralNote()}:${nearRoom33FelixNote()}:${nearRestaurantArchitecture()}:${nearRoom46ZolaNote()}:${nearPavilionLightwell()}:${nearRoom40SecondNote()}:${nearRoom40ThirdNote()}:${r==='tempI'?cassattPlanSection():''}:${r==='tempI'&&player.x<260}:${r==='sculptureAisle'?(player.x<1100?'f':player.x<2400?'middle':'entrance'):''}:${nearRoom69SoitouxNote()}:${nearRoom57Vault()}:${nearRoom58Dome()}:${nearLilleInnerWall()}:${nearSeineInnerWall()}:${nearCachinCrossView()}:${nearCachinTurn()}:${nearWestMiddleCrossView()}:${!!nearMiddleTerraceView()}:${r==='middleSouthPassage'&&player.x<160}:${r==='51'&&Math.abs(player.x-FETE_BRIDGE_PORTAL_X)<65}:${nearCLift()}:${nearDLift()}:${r==='lille1'&&lillePortals.some(({x})=>Math.abs(player.x-x)<65)||r==='lille2'&&lille2Portals.some(({x})=>Math.abs(player.x-x)<65)}:${player.zone==='wing'&&player.x<125}:${player.zone==='wing'&&player.x>WING_W-105}:${player.zone==='wing'&&Math.abs(player.x-1050)<65}:${(r==='7'||r==='tempI')&&Math.abs(player.x-(r==='tempI'?TEMP_I_ROOM7_DOOR_X:ROOM7_TEMP_I_DOOR_X))<65}:${r==='39'&&player.x>770}:${r==='40'&&player.x<110}:${['11','12','13'].includes(r)&&Math.abs(player.x-180)<65&&player.y>420}:${['11','12','13'].includes(r)&&Math.abs(player.x-300)<65&&player.y<385}:${['14','18'].includes(r)&&Math.abs(player.x-700)<65&&player.y>420}:${!!lilleInnerBayNext[r]&&player.x>SIDE_W-120&&player.y>=380&&player.y<=450}:${!!lilleInnerBayPrev[r]&&player.x<120&&player.y>=380&&player.y<=450}:${!!groundRealismNext[r]&&player.x>SIDE_W-120&&player.y>=380&&player.y<=450}:${!!groundRealismPrev[r]&&player.x<120&&player.y>=380&&player.y<=450}:${!!groundClassicNext[r]&&player.x>SIDE_W-120&&player.y>=380&&player.y<=450}:${!!groundClassicPrev[r]&&player.x<120&&player.y>=380&&player.y<=450}:${!!middleEastNext[r]&&player.x>770}:${!!middleEastPrev[r]&&player.x<110}:${!!middleSouthInnerNext[r]&&player.x>770&&player.facing==='right'}:${!!middleSouthInnerPrev[r]&&player.x<110&&player.facing==='left'}:${nearELift()}:${nearLift()}:${nearStair()}`;
   if(nearbyKey===lastNearby)return;lastNearby=nearbyKey;
-  if(liftRide)$('nearby').innerHTML=`<small>${liftRide.kind==='c-core'?'C 交通点':liftRide.kind==='d-core'?'D 电梯':liftRide.kind==='e-core'?'E 无障碍电梯':'F 交通核'} · 电梯行进中</small><strong>留意楼层变化，抵达后再步行出电梯</strong>`;
+  if(liftRide)$('nearby').innerHTML=`<small>${liftRide.kind[0].toUpperCase()} 电梯 · ${floorNumber(liftRide.from)} 层 → ${floorNumber(liftRide.to)} 层</small><strong>${liftRide.phase||'进入电梯'}</strong>`;
   else if(near)$('nearby').innerHTML=near.locationScope==='collection'?`<small>36 厅主题馆藏档案 · 原作当前未展出</small><strong>按 E 阅读《${near.title}》</strong>`:`<small>面向数字导览点 · 按 E 观赏</small><strong>${near.title}</strong>`;
   else if(nearELift())$('nearby').innerHTML=player.facing==='up'?`<small>E 无障碍电梯 · ${floorNumber(player.zone)} 层</small><strong>选择要去的楼层</strong>`:'<small>E 无障碍电梯</small><strong>点击楼层，转身进入电梯</strong>';
   else if(nearLift())$('nearby').innerHTML=player.facing==='up'?`<small>F 电梯 · ${floorNumber(player.zone)} 层</small><strong>选择楼层，抵达后继续步行</strong>`:'<small>F 电梯</small><strong>点击楼层，转身进入电梯</strong>';
@@ -4030,7 +4029,7 @@ function tick(t){
     draw(t);setRoomUI();recordWalkedZone();requestAnimationFrame(tick);return;
   }
   const wasRiding=!!liftRide;
-  if(liftRide){liftRide.elapsed+=dt;if(liftRide.elapsed>=2){player.zone=liftRide.to;player.x=liftRide.kind==='c-core'?300:liftRide.kind==='d-core'?500:liftRide.kind==='e-core'?185:430;player.y=390;liftRide=null;lastRoom='';lastNearby=''}}
+  if(liftRide)advanceLift(dt);
   let vx=wasRiding?0:(keys.has('right')?1:0)-(keys.has('left')?1:0),vy=wasRiding?0:(keys.has('down')?1:0)-(keys.has('up')?1:0);
   if(!wasRiding&&window.ORSAY_GUIDE?.moving){
     const motion=window.ORSAY_GUIDE.advance(dt);
@@ -4179,23 +4178,58 @@ function tick(t){
   draw(t);setRoomUI();recordWalkedZone();requestAnimationFrame(tick);
 }
 function notify(message){const n=$('toast');n.textContent=message;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,3300)}
+// Walk coordinates stop at the wall. Continue in canvas space to cross the sill.
+const liftCenters={'c-core':300,'d-core':500,'e-core':185,'f-core':430};
+function startLift(kind,to){
+  const center=liftCenters[kind];
+  liftRide={kind,to,center,from:player.zone,startX:player.x,startY:415+(player.y-281)*205/339,
+    elapsed:0,opening:0,inside:false,align:Math.max(.38,Math.abs(center-player.x)/170)};
+  keys.clear();lastNearby='';$('toast').hidden=true;setRoomUI();return true;
+}
+function advanceLift(dt){
+  const ride=liftRide;
+  ride.elapsed+=dt;
+  const t=ride.elapsed-ride.align;
+  const ease=value=>{const u=Math.max(0,Math.min(1,value));return u*u*(3-2*u)};
+  const align=ease(ride.elapsed/ride.align);
+  player.x=ride.startX+(ride.center-ride.startX)*align;
+  // The two stops use the same centre and the same door cycle. Change rooms only in the dark interval.
+  ride.opening=ease(ride.elapsed/.38)-ease((t-.77)/.38)+ease((t-1.88)/.38)-ease((t-2.96)/.38);
+  ride.inside=t>=.64&&t<2.26;
+  if(t>=1.52&&player.zone!==ride.to){
+    player.zone=ride.to;player.y=390;lastRoom='';lastNearby='';
+  }
+  player.facing=t<0&&Math.abs(player.x-ride.center)>3?(ride.startX<ride.center?'right':'left'):
+    t<.64?'up':t<.76?'right':'down';
+  const phase=t<.77?'进入电梯':t<1.88?(Number(floorNumber(ride.to))>Number(floorNumber(ride.from))?'上行':'下行'):'到站 · 走出电梯';
+  if(ride.phase!==phase){ride.phase=phase;lastNearby=''}
+  if(t>=3.34){liftRide=null;lastNearby=''}
+}
+function drawLiftVisitor(){
+  const {elapsed,align,startY,center}=liftRide,t=elapsed-align;
+  const progress=Math.min(1,Math.max(0,t/.64)),exit=Math.min(1,Math.max(0,(t-2.26)/.67));
+  const y=startY+(356-startY)*progress+(415+(390-281)*205/339-356)*exit;
+  const stepping=(t>=0&&t<.64)||(t>2.26&&t<2.93);
+  const step=t<0&&Math.abs(player.x-center)>3?'walk':stepping?Math.floor((t<1?t:t-2.26)/.115)%2:0;
+  pixelVisitor(Math.round(player.x),Math.round(y)-Number(step===1),player.facing,step,'#466861',studyScale*(1-.09*(progress-exit)));
+}
 function rideLift(to){
   if(!nearLift()||player.facing!=='up'||liftRide||stairWalk||!liftFloors.includes(to)||to===player.zone)return false;
-  liftRide={to,elapsed:0,kind:'f-core'};keys.clear();lastNearby='';notify(`F 电梯：前往 ${floorNumber(to)} 层。`);setRoomUI();return true;
+  return startLift('f-core',to);
 }
 function rideELift(to){
   if(!nearELift()||player.facing!=='up'||liftRide||stairWalk||!eLiftFloors.includes(to)||to===player.zone)return false;
-  liftRide={to,elapsed:0,kind:'e-core'};keys.clear();lastNearby='';notify(`E 无障碍电梯：前往 ${floorNumber(to)} 层。`);setRoomUI();return true;
+  return startLift('e-core',to);
 }
 function rideCLift(){
   if(!nearCLift()||player.facing!=='up'||liftRide||stairWalk)return false;
   const to=player.zone==='coreC0'?'coreC2':'coreC0';
-  liftRide={to,elapsed:0,kind:'c-core'};keys.clear();lastNearby='';notify(`C 电梯：前往 ${floorNumber(to)} 层。`);setRoomUI();return true;
+  return startLift('c-core',to);
 }
 function rideDLift(){
   if(!nearDLift()||player.facing!=='up'||liftRide||stairWalk)return false;
   const to=player.zone==='coreD2'?'coreD5':'coreD2';
-  liftRide={to,elapsed:0,kind:'d-core'};keys.clear();lastNearby='';notify('D 电梯：前往 '+floorNumber(to)+' 层。');setRoomUI();return true;
+  return startLift('d-core',to);
 }
 function enterStair(to,walkIn=false){
   if(!nearStair()||player.facing!=='up'||liftRide||stairWalk||Math.abs(liftFloors.indexOf(to)-liftFloors.indexOf(player.zone))!==1)return false;
@@ -5749,7 +5783,7 @@ $('clearWalkTarget').addEventListener('click',()=>{walkTargetId=null;renderWalkT
 <script src="orsay-collection-ui.js?v=b100dac2e53e76c4"></script>
 <script src="orsay-gallery-layout.js?v=37e82711b5d4e3a7"></script>
 <script src="orsay-gallery-display.js?v=bdaef4c9421f0d43"></script>
-<script src="orsay-architecture-refinement.js?v=ec980628e5b4ac99"></script>
+<script src="orsay-architecture-refinement.js?v=91f4c5f73a22f42e"></script>
 <script src="orsay-furniture-refinement.js?v=6e845f4447001785"></script>
 <script src="orsay-continuous-rooms.js?v=327afc87d391d916"></script>
 <script src="orsay-stops.js?v=60ab27e0608ddffe"></script>

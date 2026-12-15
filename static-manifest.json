@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "4876febc95ebc50b709c0585d8fac8485e7ff7b3691e3b157d19169b6d4589d0",
+  "sourceSha256": "99fa548b97964ed92023892c29649057e71d2475aa1efa644ba597e5ebc5c64a",
   "scripts": [
     "orsay-catalog.js?v=bd1496501e637c1b",
     "orsay-room28.js?v=79dcf2b65e947de8",
@@ -52,14 +52,14 @@
     "orsay-impressionist-art.js?v=87cd21e815db7336",
     "orsay-sculpture-terrace-art.js?v=d041cdb47da35c90",
     "orsay-fete-hall-art.js?v=3d0ce727d96102c3",
-    "orsay-public-areas-art.js?v=57162d2cf4dd2f02",
+    "orsay-public-areas-art.js?v=0d5342d5f003176f",
     "orsay-upper-gallery-art.js?v=5ae50242aee3925b",
     "orsay-middle-gallery-art.js?v=81d120bdfca36275",
     "orsay-ground-gallery-art.js?v=481b0b54ab5c89d5",
     "orsay-collection-ui.js?v=b100dac2e53e76c4",
     "orsay-gallery-layout.js?v=37e82711b5d4e3a7",
     "orsay-gallery-display.js?v=bdaef4c9421f0d43",
-    "orsay-architecture-refinement.js?v=ec980628e5b4ac99",
+    "orsay-architecture-refinement.js?v=91f4c5f73a22f42e",
     "orsay-furniture-refinement.js?v=6e845f4447001785",
     "orsay-continuous-rooms.js?v=327afc87d391d916",
     "orsay-stops.js?v=60ab27e0608ddffe",
@@ -778,7 +778,7 @@
     "orsay-viewport.css",
     "orsay-visit.css"
   ],
-  "bytes": 98377931,
+  "bytes": 98380478,
   "runtimeFiles": 770,
   "release": {
     "kind": "public",
@@ -858,8 +858,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "bf2e27aa6afe564ab6eb2e0ead43c529b0650b21e41fa79192b62d1ac52a13e9",
+    "sha256": "ddb8ff55aa146e8392653746c7e8d1f2bf84637dfcf2246110a1c74c0a5110ca",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "bf2e27aa6afe564a"
+    "cacheKey": "ddb8ff55aa146e83"
   }
 }

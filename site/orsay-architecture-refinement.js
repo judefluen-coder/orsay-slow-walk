@@ -158,7 +158,7 @@
     reveal(x,width,top,'#cabb9c');
   };
   trafficLift=function(center,width=126,top=173,kind='f-core'){
-    const x=center-width/2,height=415-top,opening=liftRide?.kind===kind?Math.min(width*.32,liftRide.elapsed*width*.32):0;
+    const x=center-width/2,height=415-top,opening=liftRide?.kind===kind?width*.32*liftRide.opening:0;
     if(window.ORSAY_PUBLIC_AREAS_ART&&['f-core','e-core','c-core','d-core'].includes(kind)){
       window.ORSAY_PUBLIC_AREAS_ART.drawLift(center,width,top,kind,opening,liftRide?.kind===kind);
       return;

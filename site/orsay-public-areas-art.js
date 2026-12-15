@@ -300,6 +300,14 @@
     cab.addColorStop(0,'#34494b');cab.addColorStop(.53,'#7b9088');cab.addColorStop(1,'#aeb4a1');
     rect(x+9,top+10,width-18,h-17,cab);
     rect(x+11,top+42,width-22,2,'#dfd6ae');
+    if(gap>0){
+      rect(x+10,horizon-43,width-20,36,'#8c9286');
+      rect(x+10,horizon-44,width-20,3,edge);
+      rect(x+10,horizon-98,width-20,4,trim);
+      rect(x+14,top+16,width-28,5,'#fff0c2');
+      // The passenger is behind the metal leaves until both have retracted.
+      if(moving&&liftRide.inside)drawLiftVisitor();
+    }
     for(const left of [x+7,center+2+gap]) {
       const leaf=Math.max(1,width/2-9-gap);
       const panel=ctx.createLinearGradient(left,top,left+leaf,top);
@@ -312,6 +320,7 @@
       rect(left+2,horizon-25,Math.max(1,leaf-4),1,'#e3e9d657');
       rect(left+leaf-2,top+9,2,h-13,edge);
     }
+    if(moving)rect(center-2-gap,top+8,2,h-12,edge);
     rect(x-8,top-8,width+16,3,'#e5dec0');rect(x-8,top-5,2,h+13,trim);
     rect(x-8,horizon-1,width+16,3,'#ddd8b7');rect(x-8,horizon+2,width+16,5,'#727c75');
     rect(x-8,horizon+8,width+16,1,'#4b5551');
