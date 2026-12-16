@@ -42,7 +42,7 @@
     if(s.includes(' · ')&&!patterns.some(([re])=>re.test(s)))return s.split(' · ').map(phrase).join(' · ');
     if(s.length>42&&!patterns.some(([re])=>re.test(s)))return original;
     for(const [re,replacement] of patterns)if(re.test(s)){s=s.replace(re,replacement);break}
-    const value=s.replace(/(\d+) (秒|分钟|小时|个区域|件作品)/g,(_,n,u)=>n+' '+({'秒':'s','分钟':'min','小时':'hr','个区域':'areas','件作品':'works'})[u])
+    const value=s.replace(/(\d+) (秒|分钟|分|小时|个区域|件作品)/g,(_,n,u)=>n+' '+({'秒':'s','分钟':'min','分':'min','小时':'hr','个区域':'areas','件作品':'works'})[u])
       .replace(/([−-]?\d+) 层/g,'Level $1').replace(/(\d+[a-z]*) (?:展)?厅/g,'Gallery $1')
       .replace(fragments,m=>labels[m])
       .replace(/[\u3400-\u9fff]+/g,m=>notes[m]||m)
@@ -67,7 +67,9 @@
     if(node.nodeType===3){
       const value=node.data;
       if(han.test(value)&&!node.parentElement?.closest('script,style,textarea,[translate=no]')){
-        const next=translate(value);if(next!==value)node.data=next;
+        // The narrow map label for Paris spans two separate SVG text rows.
+        const part=node.parentElement?.matches('text.map-micro')&&({'巴':'PA','黎':'RIS'})[value];
+        const next=part||translate(value);if(next!==value)node.data=next;
       }
       return;
     }

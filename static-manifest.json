@@ -1,7 +1,7 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "46e93a2785da9f5398f51a1eafc09e0dbe40fcfca13f8ffa4890eaf7d5e4e4b3",
+  "sourceSha256": "55f0b42639af9fcf0ded5372731c24efb33d572f50b215e236047015e210e191",
   "scripts": [
     "orsay-works.js?v=2562b60a1bddccd3",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
@@ -711,7 +711,7 @@
   ],
   "extraAssets": [
     "social.jpg",
-    "en-6861d1784139675f.js",
+    "en-81c599d4c5468bd6.js",
     "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
     "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
     "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -1031,7 +1031,7 @@
     "orsay-edition.css",
     "orsay-time.css"
   ],
-  "bytes": 103396675,
+  "bytes": 103396874,
   "runtimeFiles": 1023,
   "release": {
     "kind": "public",
@@ -1049,7 +1049,7 @@
       "orsay-walk.js",
       "orsay-visit.js",
       "social.jpg",
-      "en-6861d1784139675f.js",
+      "en-81c599d4c5468bd6.js",
       "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
       "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
       "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -1364,8 +1364,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "6baf338e9ae8e43489fb5975a52fbab3ff4757ee60a3a667ded03db445ed9336",
+    "sha256": "9eca177e47955d1829f0340bd34a9b44ee23fbbb22cdc6312541e19798ff9b3e",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "6baf338e9ae8e434"
+    "cacheKey": "9eca177e47955d18"
   }
 }
