@@ -87,6 +87,12 @@ assert.deepEqual(thumbnailEntries.map(([original])=>original).sort(),manifest.im
 assert.deepEqual([...new Set(thumbnailEntries.map(([,preview])=>preview))].sort(),manifest.thumbnails,'Thumbnail asset list is complete and deduplicated');
 assert(manifest.thumbnails.every(file=>/^assets\/image-thumbnails\/[a-f0-9]{24}\.webp$/.test(file)),'Only generated preview paths belong in thumbnails');
 assert(linked.includes('image-thumbnail-manifest.js'),'The museum loads the packaged thumbnail manifest');
+const wallPreviews=Object.entries(cacheScope.window.ORSAY_WALL_PREVIEWS||{});
+for(const [file,preview] of wallPreviews){
+  assert(manifest.thumbnails.includes(file)&&preview==='assets/image-thumbnails/quick-v1/'+path.basename(file));
+  assert(manifest.extraAssets.includes(preview)&&manifest.release.inputs.includes(preview));
+  assert(read(preview).toString('ascii',8,12)==='WEBP'&&read(preview).length<read(file).length);
+}
 assert(manifest.images.length>=201,'retain the previously published image cache while expanding');
 assert(manifest.extraAssets.includes('orsay-collection.css'),'room folio stylesheet is packaged');
 assert.equal(manifest.release.kind,'public');
