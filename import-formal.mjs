@@ -1,3 +1,4 @@
+import {languagePack} from './i18n/build.mjs';
 import {optimize} from './optimize.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -68,14 +69,27 @@ assert(runtime,'expected one public walking script');
 new vm.Script(runtime[2],{filename:'orsay-walk.js'});
 bundles.set('orsay-walk.js',Buffer.from(runtime[2]));
 html=html.replace(runtime[0],'<script src="orsay-walk.js"></script>');
+const locale=languagePack(bundles,digest);
+const social=fs.readFileSync(path.join(root,'docs/press/social.jpg'));
+bundles.set('social.jpg',social);
+html=html.replace('</title>',`</title>
+<meta name="description" content="Explore the Musée d’Orsay on foot in a pixel-art browser game. 在像素奥赛走到画前。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orsay Slow Walk · 奥赛，慢慢逛">
+<meta property="og:description" content="Walk past the station clock, find Monet’s poppies and look closer.">
+<meta property="og:image" content="https://judefluen-coder.github.io/orsay-slow-walk/social.jpg?v=${digest(social).slice(0,12)}">
+<meta property="og:image:alt" content="Orsay Slow Walk, a pixel-art museum">
+<meta name="twitter:card" content="summary_large_image">`);
+html=html.replace('</head>',()=>'<style>'+locale.css+'</style></head>');
 const readings=await optimize(bundles,digest);
+bundles.set('orsay-visit.js',Buffer.concat([bundles.get('orsay-visit.js'),Buffer.from('\n;'+locale.controls)]));
 const dependencies=[];
 html=html.replace(/<link rel="stylesheet" href="[^"]+">|<script src="[^"]+"><\/script>/g,tag=>{
   dependencies.push(tag);
   return '';
 });
 assert.equal(dependencies.filter(tag=>tag.startsWith('<script')).length,6);
-const opening=fs.readFileSync(path.join(root,'opening.html'),'utf8');
+const opening=fs.readFileSync(path.join(root,'opening.html'),'utf8').replace('__EN_PACK__',locale.file);
 html=html.replace(/<link rel="preload" as="image" href="assets\/plates\/museum.webp" fetchpriority="high">/,'')
   .replace('<body>',()=>'<body>\n'+opening)
   .replace('</body>',()=>'<template id="walkFiles">\n'+dependencies.join('\n')+
@@ -98,7 +112,7 @@ const wallPreviews=Object.entries(cacheScope.window.ORSAY_WALL_PREVIEWS||{}).map
   assert(thumbnails.includes(file)&&preview==='assets/image-thumbnails/quick-v1/'+path.basename(file),'unknown wall preview: '+preview);
   return localFile(preview);
 });
-const extraAssets=unique([...wallPreviews,...readings,...plates,'orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
+const extraAssets=unique(['social.jpg',locale.file,...wallPreviews,...readings,...plates,'orsay-room28-clock.svg','assets/scenes/campana.png','assets/scenes/salle-des-fetes.png','assets/scenes/nave.png','assets/scenes/restaurant.png',...linked.filter(file=>file.endsWith('.css'))]);
 const inputs=unique(['orsay.html',...linked,...extraAssets]);
 const runtimeFiles=unique(['index.html',...inputs,...images,...thumbnails]);
 assert(!runtimeFiles.some(file=>reviewFiles.includes(file)),'Review tools must not enter the public package');
@@ -120,6 +134,7 @@ for(const [file,bytes] of contents){
   fs.mkdirSync(path.dirname(destination),{recursive:true});
   fs.writeFileSync(destination,bytes);
 }
+for(const file of fs.readdirSync(dist))if(/^en-[a-f0-9]{16}\.js$/.test(file)&&file!==locale.file)fs.rmSync(path.join(dist,file));
 for(const file of reviewFiles)fs.rmSync(path.join(dist,file),{force:true});
 const oldAlias=path.join(dist,'orsay-review');
 if(fs.existsSync(oldAlias)&&fs.readdirSync(oldAlias).length===0)fs.rmdirSync(oldAlias);

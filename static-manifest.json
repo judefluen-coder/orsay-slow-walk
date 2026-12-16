@@ -1,14 +1,14 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "1ca1a94963c094c6d665593e2c217bf1391c7e21446af86c7dafc15c69b0778c",
+  "sourceSha256": "46e93a2785da9f5398f51a1eafc09e0dbe40fcfca13f8ffa4890eaf7d5e4e4b3",
   "scripts": [
     "orsay-works.js?v=2562b60a1bddccd3",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
     "image-thumbnail-manifest.js?v=b0411e55a6415727",
-    "orsay-scenes.js?v=f8b12e35bc69530a",
-    "orsay-walk.js?v=fa9706920d05b514",
-    "orsay-visit.js?v=a41dffd59feb7ecb"
+    "orsay-scenes.js?v=f06aad67e7545c8f",
+    "orsay-walk.js?v=4f295c094d1aefeb",
+    "orsay-visit.js?v=2b1a0a3effee95a7"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -710,6 +710,8 @@
     "assets/image-thumbnails/ffb6bbaf704bb73fcb04813f.webp"
   ],
   "extraAssets": [
+    "social.jpg",
+    "en-6861d1784139675f.js",
     "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
     "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
     "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -1029,8 +1031,8 @@
     "orsay-edition.css",
     "orsay-time.css"
   ],
-  "bytes": 102984662,
-  "runtimeFiles": 1021,
+  "bytes": 103396675,
+  "runtimeFiles": 1023,
   "release": {
     "kind": "public",
     "inputs": [
@@ -1046,6 +1048,8 @@
       "orsay-scenes.js",
       "orsay-walk.js",
       "orsay-visit.js",
+      "social.jpg",
+      "en-6861d1784139675f.js",
       "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
       "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
       "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -1360,8 +1364,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "c7a2de253f6ce95a8097da6b9fb9fd7df26cbab046a36a14c93ba2f8c515509d",
+    "sha256": "6baf338e9ae8e43489fb5975a52fbab3ff4757ee60a3a667ded03db445ed9336",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "c7a2de253f6ce95a"
+    "cacheKey": "6baf338e9ae8e434"
   }
 }

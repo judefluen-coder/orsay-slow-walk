@@ -57,6 +57,12 @@ export async function optimize(bundles,digest){
  scenes=change(scenes,'if(target&&missing.every(name=>images[name]))invalid.add(target);',
    'if(target&&missing.every(name=>images[name]))invalid.add(target);else if(target)stranded.set(target,revision);');
  scenes=change(scenes,'stale:canvas=>invalid.has(canvas)','stale:canvas=>invalid.has(canvas)||stranded.get(canvas)<revision');
+ // Translate before measuring labels and indexing titles. Leave graph keys intact.
+ walk=change(walk,"let text=String(value??'');","let text=String(value??'');if(window.orsayText)text=window.orsayText(text);");
+ walk=change(walk,"new SpeechSynthesisUtterance(text);u.lang='zh-CN'", "new SpeechSynthesisUtterance(window.orsayText?[window.orsayText(current.title),...($('deepGuide').open?[d.title,d.text]:[current.question,current.short]).map(window.orsayText)].join('. '):text);u.lang=window.orsayText&&!/[一-龥]/.test(u.text)?'en-US':'zh-CN'");
+ visit=change(visit,"[w.title,artist,w.original].join(' ')", "[w.title,artist,w.original,window.orsayText?.(w.title),window.orsayText?.(artist)].join(' ')");
+ visit=change(visit,"[work.title,work.original,work.artist,work.inventoryNumber]", "[work.title,work.original,work.artist,work.inventoryNumber,window.orsayText?.(work.title),window.orsayText?.(work.artist)]");
+ visit=visit.replaceAll('p.fillText(text,x,y,','p.fillText(window.orsayText?window.orsayText(text):text,x,y,');
  // Keep top-level public names and the tick hook. Do not compress expressions
  // or change the order in which the classic scripts execute.
  for(const [key,code] of Object.entries({works,walk,visit,scenes})){

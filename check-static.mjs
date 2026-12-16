@@ -1,3 +1,4 @@
+import {languagePack} from './i18n/build.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,6 +48,17 @@ for(const file of runtimeFiles){
 }
 assert.equal(runtimeFiles.length,manifest.runtimeFiles,'runtime file count is unique and ignores URL query strings');
 assert.equal(runtimeFiles.reduce((bytes,file)=>bytes+read(file).length,0),manifest.bytes,'runtime byte count matches the package');
+const english=manifest.extraAssets.filter(x=>/^en-[a-f0-9]{16}\.js$/.test(x));
+assert.equal(english.length,1);
+assert(index.includes(english[0])&&manifest.release.inputs.includes(english[0]));
+assert.equal(english[0],'en-'+digest(read(english[0])).slice(0,16)+'.js');
+const locale=languagePack(new Map(),digest);
+assert.equal(english[0],locale.file,'English overlay is up to date');
+assert(index.includes(locale.css)&&read('orsay-visit.js').toString().includes(locale.controls),'language controls are up to date');
+assert(read('social.jpg').equals(fs.readFileSync(path.join(root,'docs/press/social.jpg'))));
+const credits=JSON.parse(fs.readFileSync(path.join(root,'docs/artwork-sources.json'),'utf8'));
+assert.deepEqual(credits.map(row=>row.file).sort(),[...manifest.images,'orsay-room28-clock.svg'].sort());
+assert(credits.every(row=>row.urls.length||row.records.length),'every image has a source');
 const linked=[];
 for(const html of [index]){
   transformReferences(html,(reference,key)=>{

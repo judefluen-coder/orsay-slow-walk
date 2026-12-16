@@ -1,78 +1,54 @@
-# 奥赛，慢慢逛 · Orsay Slow Walk
+# Orsay Slow Walk
 
-在像素风的巴黎奥赛博物馆里，用方向键走到一幅画前，按 **E** 看原图。
+**[Walk into the museum](https://judefluen-coder.github.io/orsay-slow-walk/?lang=en)** · [中文介绍](README.zh-CN.md) · [中文版漫游](https://judefluen-coder.github.io/orsay-slow-walk/) · [20-second film](https://github.com/judefluen-coder/orsay-slow-walk/releases/download/v3.1.0/orsay-20s.mp4)
 
-去找莫奈的《罂粟花》时，你会先路过《花园中的女人们》。不妨停下来看看。合上讲解，你还站在原地，往前几步就是那片花田。
+A pixel-art walk through the Musée d’Orsay in Paris. Walk past the station clock, turn towards a painting and press **E** to see the brushwork. Close it and you’re still standing in front of the same wall.
 
-**[开始漫游 ↗](https://judefluen-coder.github.io/orsay-slow-walk/)** · [第一次来](#第一次来跟着莫奈走) · [主题路线](#带着一个问题逛) · [本地运行](#本地运行)
-
-<a href="https://judefluen-coder.github.io/orsay-slow-walk/">
+<a href="https://judefluen-coder.github.io/orsay-slow-walk/?lang=en">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/clock.jpg">
-    <img src="docs/images/clock-to-monet.webp" width="100%" alt="实机漫游。小人从五层 28 厅钟窗前出发，沿展墙走进 29 厅，在莫奈的《罂粟花》前停下。">
+    <img src="docs/images/clock-to-monet.webp" width="100%" alt="A pixel-art visitor walks from the station clock in Gallery 28 to Monet’s Poppies in Gallery 29.">
   </picture>
 </a>
 
-*Explore the Musée d’Orsay in pixel art. Walk from room to room and study paintings up close with guides in Chinese.*
+## Find a field of poppies
 
-## 第一次来，跟着莫奈走
+1. Open **Find art**, type **Poppies** and choose **Walk there**. Your visitor crosses the nave and takes the lift. Press a direction or tap **Pause** to take over.
+2. Just past the clock, look for a patch of red. Face the picture and press **E** or tap **View**. Find the woman with the parasol and the child. Can you spot a second pair on the ridge?
+3. Open **Studio → Composition**. Trace the line between the pairs. Try **Squint** and watch the red marks turn into a hillside.
 
-1. 打开 **[在线漫游](https://judefluen-coder.github.io/orsay-slow-walk/)**，点「找作品」，搜索「罂粟花」，选「带我去」。
-2. 从底层入口出发，跟着小人穿过中央通道，乘电梯到五层。走过 28 厅的钟窗，留意右边墙上那片红色。沿途看到感兴趣的东西，按方向键或点「暂停」就能停下来。
-3. 到达 29 厅，面向画作按 **E**，手机上点「观赏」。先找右下角撑伞的人，再找坡顶的两个人。试着用眼睛把他们连起来。
-4. 打开「看画实验」里的「构图」，对照画中的斜线。再切到「眯眼」，看看红色的花点什么时候连成了一片。
+The English preview covers navigation, search, 14 guided walks and selected artwork notes. Some works retain their French catalogue titles. The full essays, detailed research and parts of the interface are in Chinese. Switch languages in the header and resume your visit.
 
-![莫奈《罂粟花》的观赏界面，左边是可放大的画作，右边是观察提示、细读作品和资料来源](docs/images/poppies.jpg)
+| Above the sculpture nave | Behind the clock at Café Campana |
+|:--:|:--:|
+| ![View across the gallery from the terrace](docs/images/nave.jpg) | ![Clock window overlooking Paris](docs/images/campana.jpg) |
 
-想多停一会儿，可以从「细读作品」读到画家怎样处理细节、为什么做出这些选择，以及这幅画在美术史中的位置。想再走几步，关掉画面，看看同一面墙上的雪景《喜鹊》。
+## Pick a question
 
-## 带着一个问题逛
+Choose a themed walk under **Find art**. At each stop, pick the detail you noticed first. A short reading responds to your choice. At the next stop you can bring back the previous image to compare.
 
-在「找作品」里选一条主题路线，点第一站出发。到画前打开作品，选出你先注意到的细节，看看讲解会怎样回应。到了下一站，还能展开「回看上一站」，把刚才的画放在旁边比较。
-
-一共有 **14 条主题路线**，可以从这四条里挑一条。
-
-| 路线 | 沿途会遇见 | 试着观察 |
-| --- | --- | --- |
-| 巴黎的一天 | 《罂粟花》 → 《咖啡馆里》 → 车站大钟 | 从郊外到咖啡馆，再到赶车的地方，哪里让你最想停下来？ |
-| 梵高的三种蓝 | 《罗讷河上的星夜》 → 《欧仁·博克》 → 《奥维尔教堂》 | 同样是蓝色，怎样让河面显得深远，又让一张脸显得很近？ |
-| 谁在舞台之外？ | 巴黎歌剧院纵剖模型 → 《歌剧院乐队》 → 《舞蹈课》 | 从建筑剖面走到乐池和排练室，谁逐渐走到了画面中心？ |
-| 雪有几种白？ | 《凹路：雪景》 → 《马尔利勒鲁瓦的雪》 → 《喜鹊》 | 只看雪地上的阴影，能猜到光从哪里来吗？ |
-
-### 没有目的地也可以逛
-
-| 从二层雕塑平台望向中殿 | 在五层 Café Campana 的钟窗边歇脚 |
-| :---: | :---: |
-| ![雕塑平台、栏杆和中殿的拱形玻璃顶](docs/images/nave.jpg) | ![像素游客在钟窗前停留，窗外是巴黎屋顶](docs/images/campana.jpg) |
-
-- **换个时间。** 点「时光」，选中央雕塑通道、28 厅钟窗或 Café Campana 钟窗。走到那里后，可切换到 1900 年、1930 年代或 1986 年。选「今天」回到原位。
-- **换一束光。** 点太阳图标，试试黄昏、阴天或夜场。还可以打开环境音，听听脚步声。
-- **带走一张画报。** 看画时点「♡ 收藏」。离开前打开「我的奥赛」，回看走过的路线、停留最久的作品和沿途收藏。可以保存参观画报，支持录制的浏览器还可以生成 15 秒短片。
-
-## 怎么走，怎么看
-
-| 想做什么 | 操作 |
+| Walk | Look for |
 | --- | --- |
-| 行走和转身 | 电脑用方向键或 **W A S D**。手机轻点方向键走一步，长按连续走，松手停下。 |
-| 看另一面墙 | 走近画框，按对应方向转身。画面下沿也有作品，试试朝下看。 |
-| 观赏与放大 | 面向作品按 **E** 或点「观赏」。打开后点画中标记看局部，点「全图」复位。 |
-| 查附近的作品 | 「本厅作品」列出当前区域的作品与延伸阅读。「查看地图」可确认位置和跨层路线。 |
-| 中途接手 | 自动步行时按方向键或点「暂停」。暂时无法自动步行的区域会改用地图标注路线。 |
-| 下次接着走 | 用同一浏览器打开原来的网址，选择「继续上次漫游」。进度和收藏保存在本机，清除站点数据会清除记录。 |
+| A day in Paris | The passing of time in a field, in a café and under the station clock |
+| Van Gogh’s three blues | The distance between a river, a face and a church window |
+| How white is snow? | Warm light and cool shadows across three winters |
+| Beyond the stage | The machinery, musicians and waiting dancers behind a performance |
 
-**画面刚打开时有点模糊？** 墙上的画会先显示轻量预览，再逐渐变清晰。点开作品后，等原图载入就能放大看笔触。选「带我去」时，浏览器还会在步行途中提前加载目标作品。
+Prefer wandering? Use the **arrow keys** or **WASD**. On touch screens, tap for a step or hold to walk. Turn towards the near wall to see what you might have passed. **Map** shows connections and **My route** keeps places for later.
 
-## 这座数字奥赛有多接近实馆？
+- **Time travel** takes you on foot to the former station. In the nave, switch between 1900, the 1930s, a theatre in 1979, construction in 1984 and the museum opening in 1986.
+- **Light and sound** lets a simulated day pass in twelve minutes. Pause at dusk or set your own time.
+- **My Orsay** keeps your favourites, the path you took and a palette from the works you chose. Save a print or, in supported browsers, record a 15-second film. Visit data stays in your browser. Clearing site data removes it.
 
-这是一个独立制作的非官方项目。空间关系以馆方 **2026 年夏季导览图**为基础，结合展厅照片和馆藏档案整理。实馆会换展、调动作品或临时关闭区域，线下参观请以 [奥赛博物馆官网](https://www.musee-orsay.fr/) 和现场信息为准。
+[View the six posters and film](docs/press/) · [Release notes](CHANGELOG.md)
 
-- **98 个可走区域**分布在 −1、0、2、3、4、5 层。展厅、通道、楼梯间、电梯厅和餐饮空间都计入其中。门洞、墙位、家具和实际步行距离有示意成分。时光漫游中的历史场景为局部艺术复原。
-- **322 个观赏点**按可抵达的位置统计，同一件作品可能对应多个地点，建筑与馆藏档案也计入其中。例如，搜索《罗讷河上的星夜》时会看到「馆藏档案」标记，表示这里提供数字阅读，不能据此判断原作正在展出。
-- **资料与图像**可在作品页的「馆方档案」「图像来源」和「来源与陈列说明」中追溯。看画实验使用数字图像取样，屏幕颜色与原作可能有差异。第三方图像的权利归各自权利人，仓库未另行授予使用许可。
+## How close is the walk to the real museum?
 
-## 本地运行
+This independent interpretation uses the museum’s summer 2026 visitor plan, collection records and photographs. Its **98 walkable areas** include galleries, stairs, passages and cafés on six levels. The **322 viewing stops** include repeat locations, architecture and digital collection records. Door positions, distances, historical scenes and hanging arrangements are approximations. A digital stop does not imply that the original is on display. Check the [museum](https://www.musee-orsay.fr/) before visiting Paris.
 
-已打包的漫游页面在 [`site/`](site/) 中。电脑装有 Python 3 和 Git 即可本地预览，无需安装前端依赖。
+## Run locally
+
+The static build runs with a local web server. No frontend installation, API key or account is needed.
 
 ```sh
 git clone https://github.com/judefluen-coder/orsay-slow-walk.git
@@ -80,40 +56,12 @@ cd orsay-slow-walk
 python3 -m http.server 1873 --bind 127.0.0.1 --directory site
 ```
 
-浏览器打开 [http://127.0.0.1:1873/](http://127.0.0.1:1873/)。按 **Ctrl + C** 停止服务。如果端口已被占用，把命令和网址里的 `1873` 换成同一个空闲端口。
+Open [the English walk](http://127.0.0.1:1873/?lang=en) or [the Chinese walk](http://127.0.0.1:1873/). Use Ctrl+C to stop the server.
 
-<details>
-<summary><strong>维护者指南 · 目录、校验与 GitHub Pages 发布</strong></summary>
+This repository contains the standalone distribution, English overlay and packaging tools. The full editable museum project and internal review centre are maintained separately. Run `node check-static.mjs` to verify the published files. See [Contributing](CONTRIBUTING.md) for the file layout and build boundary.
 
-本仓库保存可独立运行的静态发布包和打包工具。可编辑的完整开发工程与验收中心单独维护。
+## Code and credits
 
-| 路径 | 用途 |
-| --- | --- |
-| [`site/index.html`](site/index.html) 和 [`site/orsay.html`](site/orsay.html) | 两个内容相同的漫游入口 |
-| [`site/assets/`](site/assets/) | 展厅背景、作品原图、缩略图和墙面轻量预览 |
-| [`site/readings/`](site/readings/) | 打开作品时按需载入的讲解正文 |
-| [`static-manifest.json`](static-manifest.json) | 运行资源清单和当前构建标识 `release.cacheKey` |
-| [`import-formal.mjs`](import-formal.mjs) 与 [`optimize.mjs`](optimize.mjs) | 从开发目录导入、拆分讲解、压缩脚本并生成发布包 |
-| [`check-static.mjs`](check-static.mjs) | 校验入口、资源指纹、讲解包、缩略图映射和正式版边界 |
+Original program code is [MIT licensed](LICENSE). Art, images, essays, translations and media have [separate terms](CONTENT.md). Follow the credits in the viewer or consult the [image inventory](docs/artwork-sources.json).
 
-只检查已有发布包，在仓库根目录用 Node.js 运行以下命令即可。
-
-```sh
-node check-static.mjs
-```
-
-更新内容需要另有包含 `orsay.html`、各模块和图片资源的开发目录。将下面的路径替换为该目录。导入会重写发布包和清单，请先保存本地改动。
-
-```sh
-npm ci --ignore-scripts
-node import-formal.mjs /path/to/museum-source
-node check-static.mjs
-```
-
-提交前可从入口搜索《罂粟花》，确认自动步行、跨层、观赏、切换讲解和返回原位都能完成。静态校验不覆盖这些浏览器交互。
-
-推送到 `main` 后，[GitHub Actions](.github/workflows/pages.yml) 会先运行校验，再将 `site/` 发布到 GitHub Pages。网页使用相对路径，以便部署在仓库子目录下。验收页面、定位接口和验收模式不随正式版发布。
-
-[![GitHub Pages 部署状态](https://github.com/judefluen-coder/orsay-slow-walk/actions/workflows/pages.yml/badge.svg)](https://github.com/judefluen-coder/orsay-slow-walk/actions/workflows/pages.yml)
-
-</details>
+Found a missing doorway, a mistranslation or a better source? [Send a correction](https://github.com/judefluen-coder/orsay-slow-walk/issues/new/choose). If you enjoyed the walk, a GitHub star helps other visitors find it.

@@ -98,3 +98,38 @@
 #studioPanel .read-steps{display:flex;gap:4px;flex-wrap:wrap}
 #studioPanel .read-steps button{flex:1;font:600 16px Georgia;padding:10px}
 #studioPanel .read-steps button[aria-pressed=true]{color:white;background:#163bb8}
+
+/* A station clock belongs in the existing light controls. */
+#ambience{max-height:94dvh;overflow:auto;width:min(426px,94vw);padding:clamp(16px,4vw,26px)}
+#ambience #museumDay{margin-bottom:16px}
+#ambience #museumDay input{width:100%;margin:6px 0 0;height:24px;cursor:ew-resize}
+#openAmbience small:not([hidden]){font:600 10px/1 monospace;letter-spacing:0}
+#openAmbience:has(small:not([hidden])) svg{width:18px;height:18px}
+.day-sky{position:relative;isolation:isolate;overflow:hidden;padding:13px 18px 34px;background:linear-gradient(#6aa6bd,#f9d9a5);color:#10264c}
+#museumDay:is([data-hour=busy],[data-hour=lunch]) .day-sky{background:linear-gradient(#71badd,#fff5d2)}
+#museumDay[data-hour=evening] .day-sky{background:linear-gradient(#946080,#eb8a57,#ffcc78);color:#fffce0}
+#museumDay:is([data-hour=late],[data-hour=closing],[data-hour=closed]) .day-sky{background:linear-gradient(#101d4a,#394e88,#975579);color:#fffce0}
+.day-sky strong{display:block;font:38px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.day-sky span{font:600 14px/1.8 'Songti SC',serif}
+.day-sky i{position:absolute;width:37px;height:37px;left:var(--sun-x);top:var(--sun-y);transform:translateX(-50%);background:#fff2ad;border-radius:50%;box-shadow:0 0 0 8px #ffe28533,0 0 0 16px #ffedab22;z-index:-1}
+.day-sky:after{content:'';position:absolute;inset:auto 0 0;height:43px;background:#152d50;clip-path:polygon(0 60%,10% 60%,11% 47%,15% 47%,15% 31%,16% 31%,16% 47%,22% 47%,23% 62%,34% 62%,37% 38%,48% 38%,50% 54%,58% 54%,58% 29%,60% 29%,60% 45%,62% 45%,62% 21%,64% 7%,66% 21%,66% 45%,68% 45%,68% 29%,70% 29%,70% 54%,76% 54%,78% 35%,88% 35%,88% 21%,90% 21%,90% 35%,93% 56%,100% 56%,100% 100%,0 100%)}
+.day-actions,.day-times{display:flex;align-items:center;justify-content:space-between}
+.day-times{font:12px monospace;color:#475575}
+.day-actions{margin-top:9px;font-size:12px;text-align:right;line-height:1.5}
+#ambience .day-actions button{background:#163bb8;color:white;padding:9px 18px;font-size:14px}
+
+#tasteReport{border-bottom:1px solid #c6bda9;margin-bottom:22px;padding-bottom:22px;display:flow-root}
+#tastePrint:not([hidden]){display:block;position:static;width:54%;height:auto;float:left;margin:0 28px 0 0}
+#tasteReport p{line-height:1.8;margin:0 0 10px}
+#memoryBook #tasteReport button{padding:8px 13px;color:white;background:#163bb8}
+#memoryBook #tasteReport #saveTaste{background:none;color:#163bb8;border:1px solid}
+#tasteReport details{cursor:pointer;margin:14px 0;color:#6a422c;font-size:13px;line-height:1.7;overflow:auto;max-height:230px}
+#tasteReport details div{border-top:1px solid #c6bda9;padding:8px 0}
+#tasteReport i{display:inline-block;width:14px;height:14px;vertical-align:middle}
+@media(max-width:700px){#tastePrint:not([hidden]){float:none;width:100%;margin:0 0 14px}}
+@media(max-width:840px){
+ #timeWalk header{flex-wrap:wrap;padding:10px 12px;gap:6px}
+ #timeWalk nav{width:100%;justify-content:space-between;flex-wrap:wrap}
+ #timeWalk nav button{padding:4px clamp(3px,1vw,8px);font-size:clamp(13px,3.75vw,16px)}
+ #timeWalk nav button[data-now]{margin-left:0;font-size:13px}
+}

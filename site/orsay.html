@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>奥赛，慢慢逛 · 全馆漫游实验</title>
+<meta name="description" content="Explore the Musée d’Orsay on foot in a pixel-art browser game. 在像素奥赛走到画前。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orsay Slow Walk · 奥赛，慢慢逛">
+<meta property="og:description" content="Walk past the station clock, find Monet’s poppies and look closer.">
+<meta property="og:image" content="https://judefluen-coder.github.io/orsay-slow-walk/social.jpg?v=9c9e80797d9c">
+<meta property="og:image:alt" content="Orsay Slow Walk, a pixel-art museum">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--paper:#e9e3d7;--paper-light:#f6f2e9;--ink:#242c30;--muted:#6d7370;--rule:#c9c3b8;--blue:#193873;--deep-blue:#102452;--brass:#b7975e;--red:#a63738}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}button,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #a94837;outline-offset:3px}[hidden]{display:none!important}
@@ -255,7 +262,31 @@ body:has(#mapShade.open){overflow:hidden}
 
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23163bb8'/%3E%3Cpath d='M7 28V16a9 9 0 0 1 18 0v12' fill='none' stroke='%23ffcf36' stroke-width='6'/%3E%3C/svg%3E">
-</head>
+<style>#chooseLanguage{font:600 13px/1.1 system-ui;background:transparent;color:#173aa8;border:0;flex:none;padding:6px;min-height:38px;min-width:34px;cursor:pointer}
+#chooseLanguage:hover,.repository-link:hover{text-decoration:underline}
+.repository-link{color:#143cac;font:600 14px/1.6 system-ui;display:inline-block;padding:8px 0;text-underline-offset:4px}
+.translation-note{font:12px/1.55 system-ui;color:#5d5c56;padding:20px 0 6px}
+html:lang(en) :is(.guideRow b,.guideRow small,#nearby strong,#memoryBook,.era-caption p,.reader p){letter-spacing:normal;overflow-wrap:anywhere}
+html:lang(en) #paintingGuide .guideRow em{white-space:normal;line-height:1.25}
+html:lang(en) .era-caption>div:first-child{max-width:72ch}
+html:lang(en) .era-pad{flex-shrink:0}
+html:lang(en) #timeWalk header{flex-wrap:wrap}
+html:lang(en) .day-actions{gap:8px}
+html:lang(en) #readerPanel :is(p,button){letter-spacing:normal}
+html:lang(en) #readerPanel p{line-height:1.65}
+@media(max-width:680px){
+  .app .topline #chooseLanguage{padding:2px;min-width:30px}
+  .app .topline:has(#guideProgress:not([hidden])) #chooseLanguage{display:none}
+  html:lang(en) .app .topline-right{min-width:0;flex:1}
+  html:lang(en) .app .topline :is(#walkView,#findPainting){font-size:12px;padding:5px 8px}
+  html:lang(en) .room-rail #roomName{font-size:13px}
+  html:lang(en) .under .journal-open{font-size:11px;padding:4px}
+  html:lang(en) #paintingGuide .guideRow{grid-template-columns:52px minmax(0,1fr) 64px}
+  html:lang(en) #timeWalk nav{gap:1px;flex-wrap:wrap}
+  html:lang(en) .era-caption{flex-wrap:wrap}
+}
+@media(max-width:380px){.app .topline .topline-right{display:none!important}html:lang(en) .under .tool-icon{display:none}}
+</style></head>
 <body>
 <style>
 #arrival{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;padding:20px;background:#fcf7e8;color:#173caa;text-align:center}
@@ -294,7 +325,21 @@ body:has(#mapShade.open){overflow:hidden}
 (()=>{
   const panel=document.getElementById('arrival'),status=panel.querySelector('p');
   const meter=panel.querySelector('progress'),retry=panel.querySelector('button');
-  const message=text=>{status.textContent=text};
+  const english=new URLSearchParams(location.search).get('lang')==='en';
+  const messages={
+    '正在打开展厅…':'Opening the museum…','加载时间较长，可以继续等候或重新加载。':'Still loading. You can wait or reload.',
+    '展厅未能启动，请重新加载。':'The walk could not start. Reload to try again.',
+    '网络已断开，请联网后重试。':'Reconnect and try again.','连接不太稳定，正在重试…':'Connection interrupted. Retrying…',
+    '网络已断开，联网后继续加载。':'Offline. Loading will resume once you reconnect.',
+    '部分内容未能下载，请检查网络后重试。':'Check your connection and retry.','正在继续加载…':'Resuming…'
+  };
+  const message=text=>{status.textContent=english?(messages[text]||text.replace('正在打开展厅','Opening the museum')):text};
+  if(english){
+    document.documentElement.lang='en';
+    document.title='Orsay Slow Walk · A pixel-art museum';
+    panel.querySelector('small').textContent='Slow Walk';
+    retry.textContent='Reload';meter.setAttribute('aria-label','Loading progress');message('正在打开展厅…');
+  }
   let timer,fatal=false;
   retry.onclick=()=>location.reload();
   function watch(){
@@ -318,7 +363,7 @@ body:has(#mapShade.open){overflow:hidden}
       let attempt=0;
       function start(){
         const el=document.createElement(script?'script':'link');
-        const src=attempt?url+'&retry='+attempt:url;
+        const src=attempt?url+(url.includes('?')?'&':'?')+'retry='+attempt:url;
         if(script)el.src=src;
         else{el.rel='stylesheet';el.href=src}
         el.onload=()=>{
@@ -336,10 +381,10 @@ body:has(#mapShade.open){overflow:hidden}
           }
           clearTimeout(timer);
           message(navigator.onLine===false?'网络已断开，联网后继续加载。':'部分内容未能下载，请检查网络后重试。');
-          retry.hidden=false;retry.textContent='继续加载';
+          retry.hidden=false;retry.textContent=english?'Retry':'继续加载';
           function resume(){
             window.removeEventListener('online',resume);
-            retry.hidden=true;retry.textContent='重新加载';retry.onclick=()=>location.reload();
+            retry.hidden=true;retry.textContent=english?'Reload':'重新加载';retry.onclick=()=>location.reload();
             message('正在继续加载…');watch();start();
           }
           retry.onclick=resume;
@@ -352,6 +397,11 @@ body:has(#mapShade.open){overflow:hidden}
   }
   window.openOrsay=async files=>{
     const styles=[...files.querySelectorAll('link')],scripts=[...files.querySelectorAll('script')];
+    if(english){
+      const locale=document.createElement('script');
+      locale.src='en-6861d1784139675f.js';
+      scripts.unshift(locale);
+    }
     meter.max=styles.length+scripts.length;
     // Download in parallel, execute in dependency order. Never start the scene
     // with a missing catalogue, or register its controls twice after a retry.
@@ -375,7 +425,7 @@ body:has(#mapShade.open){overflow:hidden}
 </script>
 
 <div class="app">
-  <header class="topline"><a class="identity" href="orsay.html?build=c7a2de253f6ce95a"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
+  <header class="topline"><a class="identity" href="orsay.html?build=6baf338e9ae8e434"><span class="identity-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="1.65 7.775" transform="rotate(-2.6 24 24)"/><circle cx="24" cy="24" r="14"/><path d="M13 14L27 27M21 26L32 16" stroke-width="2.6"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span><span class="identity-name">奥赛，慢慢逛</span></a><div id="guideProgress" hidden><div aria-live="polite"><strong id="guideDestination"></strong><small id="guideRemaining"></small></div><button id="guideToggle" type="button">暂停</button><button id="guideEnd" type="button" aria-label="结束引导" title="结束引导">×</button></div><button type="button" id="findPainting" aria-haspopup="dialog">找作品</button><button type="button" id="walkView" hidden aria-pressed="false">沉浸漫游</button><div class="topline-right"><span>MUSÉE D’ORSAY　 PARIS</span></div></header>
   <p id="dailyAccessNotice" class="daily-access" hidden></p>
   <button id="openAmbience" type="button" aria-label="光线和声音" title="光线和声音"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
   <details class="museum-info"><summary>参观说明</summary><p>本地美术重制版。建筑、钟窗、家具及门内远景为像素创作，部分使用生成图像，不能作为实测陈列依据。作品仍采用原有馆藏图像。</p><p>从底层入口信息区出发，沿中央雕塑通道探索两侧展厅、里尔与塞纳画廊；中轴可经示意楼梯前往 -1 层 Café de la Gare，无楼梯入口尚未配准。入口侧 C 交通点可经楼梯或电梯前往中层，F 交通核可通往中层、三四层新艺术展区与五层两翼。馆方导览图所列区域目前都能在这里步行抵达；门洞、楼梯造型、作品墙位及部分施工期间的入口路线仍是示意。当前参观页仍使用 2026 夏季图；十月开幕后的卡萨特、霍尔泽展区入口尚未完成现场核实，请勿把图中的候选入口当作实馆路线。<br><br>点开作品可核对来源。入口信息　2 Parvis：优先、无票、团体（须预约）；定时转售票；行动不便、行李、活动请以馆方当日票务说明为准。</p></details>
@@ -580,13 +630,13 @@ body:has(#mapShade.open){overflow:hidden}
 <link rel="stylesheet" href="orsay-viewport.css?v=738ca47d2c97ca40">
 <link rel="stylesheet" href="orsay-visit.css?v=f9e8551bc8689c02">
 <link rel="stylesheet" href="orsay-edition.css?v=d6f60973da747de6">
-<link rel="stylesheet" href="orsay-time.css?v=3f86214c868326cd">
+<link rel="stylesheet" href="orsay-time.css?v=6eede292b098d517">
 <script src="orsay-works.js?v=2562b60a1bddccd3"></script>
 <script src="image-cache-manifest.js?v=2ef55a2ecbbe117d"></script>
 <script src="image-thumbnail-manifest.js?v=b0411e55a6415727"></script>
-<script src="orsay-scenes.js?v=f8b12e35bc69530a"></script>
-<script src="orsay-walk.js?v=fa9706920d05b514"></script>
-<script src="orsay-visit.js?v=a41dffd59feb7ecb"></script>
+<script src="orsay-scenes.js?v=f06aad67e7545c8f"></script>
+<script src="orsay-walk.js?v=4f295c094d1aefeb"></script>
+<script src="orsay-visit.js?v=2b1a0a3effee95a7"></script>
 </template>
 <script>const orsayStorageKey=key=>key;
 openOrsay(document.getElementById("walkFiles").content);</script>

@@ -1,0 +1,24 @@
+#chooseLanguage{font:600 13px/1.1 system-ui;background:transparent;color:#173aa8;border:0;flex:none;padding:6px;min-height:38px;min-width:34px;cursor:pointer}
+#chooseLanguage:hover,.repository-link:hover{text-decoration:underline}
+.repository-link{color:#143cac;font:600 14px/1.6 system-ui;display:inline-block;padding:8px 0;text-underline-offset:4px}
+.translation-note{font:12px/1.55 system-ui;color:#5d5c56;padding:20px 0 6px}
+html:lang(en) :is(.guideRow b,.guideRow small,#nearby strong,#memoryBook,.era-caption p,.reader p){letter-spacing:normal;overflow-wrap:anywhere}
+html:lang(en) #paintingGuide .guideRow em{white-space:normal;line-height:1.25}
+html:lang(en) .era-caption>div:first-child{max-width:72ch}
+html:lang(en) .era-pad{flex-shrink:0}
+html:lang(en) #timeWalk header{flex-wrap:wrap}
+html:lang(en) .day-actions{gap:8px}
+html:lang(en) #readerPanel :is(p,button){letter-spacing:normal}
+html:lang(en) #readerPanel p{line-height:1.65}
+@media(max-width:680px){
+  .app .topline #chooseLanguage{padding:2px;min-width:30px}
+  .app .topline:has(#guideProgress:not([hidden])) #chooseLanguage{display:none}
+  html:lang(en) .app .topline-right{min-width:0;flex:1}
+  html:lang(en) .app .topline :is(#walkView,#findPainting){font-size:12px;padding:5px 8px}
+  html:lang(en) .room-rail #roomName{font-size:13px}
+  html:lang(en) .under .journal-open{font-size:11px;padding:4px}
+  html:lang(en) #paintingGuide .guideRow{grid-template-columns:52px minmax(0,1fr) 64px}
+  html:lang(en) #timeWalk nav{gap:1px;flex-wrap:wrap}
+  html:lang(en) .era-caption{flex-wrap:wrap}
+}
+@media(max-width:380px){.app .topline .topline-right{display:none!important}html:lang(en) .under .tool-icon{display:none}}
