@@ -15,7 +15,7 @@ A pixel-art walk through the Musée d’Orsay in Paris. Walk past the station cl
 
 1. Open **Find art**, type **Poppies** and choose **Walk there**. Your visitor crosses the nave and takes the lift. Press a direction or tap **Pause** to take over.
 2. Just past the clock, look for a patch of red. Face the picture and press **E** or tap **View**. Find the woman with the parasol and the child. Can you spot a second pair on the ridge?
-3. Open **Studio → Composition**. Trace the line between the pairs. Try **Squint** and watch the red marks turn into a hillside.
+3. Scroll down the guide to see both pairs up close and trace the diagonal between them. Compare the field with Millet’s *The Gleaners* and save it to your route.
 
 The English preview covers navigation, search, 14 guided walks and selected artwork notes. Some works retain their French catalogue titles. The full essays, detailed research and parts of the interface are in Chinese. Switch languages in the header and resume your visit.
 
@@ -25,7 +25,7 @@ The English preview covers navigation, search, 14 guided walks and selected artw
 
 ## Pick a question
 
-Choose a themed walk under **Find art**. At each stop, pick the detail you noticed first. A short reading responds to your choice. At the next stop you can bring back the previous image to compare.
+Choose a themed walk under **Find art**. At each stop, pick the detail you noticed first. A short reading responds to your choice. The previous image appears at the next stop for comparison.
 
 | Walk | Look for |
 | --- | --- |

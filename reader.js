@@ -37,20 +37,5 @@ const readingPacks = (() => {
     pending.set(key,load);
     return load;
   }
-  function read(item,node,text) {
-    const key=Symbol();
-    node.readingKey=key;
-    const load=ensure(item);
-    if(!load){node.textContent=text();return}
-    node.textContent='正在载入讲解…';
-    load.then(ok=>{
-      if(node.readingKey!==key||!node.isConnected)return;
-      if(ok){node.textContent=text();return}
-      const retry=document.createElement('button');
-      retry.textContent='重新载入讲解';
-      retry.onclick=()=>read(item,node,text);
-      node.replaceChildren(retry);
-    });
-  }
-  return {register,install,ensure,read};
+  return {register,install,ensure};
 })();

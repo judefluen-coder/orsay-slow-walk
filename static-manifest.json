@@ -1,14 +1,14 @@
 {
   "entry": "index.html",
   "primarySource": "orsay.html",
-  "sourceSha256": "55f0b42639af9fcf0ded5372731c24efb33d572f50b215e236047015e210e191",
+  "sourceSha256": "a132c3ffbe3d28a307b045ae450b2e0c3d1cd46ab5c56a5175b72e16345335c7",
   "scripts": [
-    "orsay-works.js?v=2562b60a1bddccd3",
+    "orsay-works.js?v=f46f5af5dba471ad",
     "image-cache-manifest.js?v=2ef55a2ecbbe117d",
     "image-thumbnail-manifest.js?v=b0411e55a6415727",
     "orsay-scenes.js?v=f06aad67e7545c8f",
-    "orsay-walk.js?v=4f295c094d1aefeb",
-    "orsay-visit.js?v=2b1a0a3effee95a7"
+    "orsay-walk.js?v=e12651d44d3988b8",
+    "orsay-visit.js?v=12368bc218189906"
   ],
   "images": [
     "assets/completion-content/15413-2.jpg",
@@ -711,7 +711,7 @@
   ],
   "extraAssets": [
     "social.jpg",
-    "en-81c599d4c5468bd6.js",
+    "en-a3652d0b15c37438.js",
     "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
     "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
     "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -998,7 +998,7 @@
     "assets/image-thumbnails/quick-v1/ffa42e9aa1f46a58779ec88b.webp",
     "assets/image-thumbnails/quick-v1/ffb20637ef5837110ef2b0a2.webp",
     "assets/image-thumbnails/quick-v1/ffb6bbaf704bb73fcb04813f.webp",
-    "readings/358e6bcb1470a80a.js",
+    "readings/de39945fadeb51a9.js",
     "readings/e0ccbdc7e446405c.js",
     "readings/88ab4ebe2e31a7b3.js",
     "readings/7f2f1cb022863be7.js",
@@ -1031,7 +1031,7 @@
     "orsay-edition.css",
     "orsay-time.css"
   ],
-  "bytes": 103396874,
+  "bytes": 103315764,
   "runtimeFiles": 1023,
   "release": {
     "kind": "public",
@@ -1049,7 +1049,7 @@
       "orsay-walk.js",
       "orsay-visit.js",
       "social.jpg",
-      "en-81c599d4c5468bd6.js",
+      "en-a3652d0b15c37438.js",
       "assets/image-thumbnails/quick-v1/008727749e3c9c2c4d9dff26.webp",
       "assets/image-thumbnails/quick-v1/0092572d4b79decbd33858ba.webp",
       "assets/image-thumbnails/quick-v1/00c248d1741365659518fbb6.webp",
@@ -1336,7 +1336,7 @@
       "assets/image-thumbnails/quick-v1/ffa42e9aa1f46a58779ec88b.webp",
       "assets/image-thumbnails/quick-v1/ffb20637ef5837110ef2b0a2.webp",
       "assets/image-thumbnails/quick-v1/ffb6bbaf704bb73fcb04813f.webp",
-      "readings/358e6bcb1470a80a.js",
+      "readings/de39945fadeb51a9.js",
       "readings/e0ccbdc7e446405c.js",
       "readings/88ab4ebe2e31a7b3.js",
       "readings/7f2f1cb022863be7.js",
@@ -1364,8 +1364,8 @@
       "assets/scenes/nave.png",
       "assets/scenes/restaurant.png"
     ],
-    "sha256": "9eca177e47955d1829f0340bd34a9b44ee23fbbb22cdc6312541e19798ff9b3e",
+    "sha256": "c47c155cbd884bea63fe259de48bf63ff511b1c4da0d7234d314bdd517970435",
     "hashMethod": "canonical-cache-urls-v1",
-    "cacheKey": "9eca177e47955d18"
+    "cacheKey": "c47c155cbd884bea"
   }
 }

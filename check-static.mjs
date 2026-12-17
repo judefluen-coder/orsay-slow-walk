@@ -112,6 +112,13 @@ assert.equal(manifest.release.hashMethod,'canonical-cache-urls-v1');
 assert(!manifest.review,'public manifest has no review entry');
 for(const file of fs.readdirSync(dist))assert(!file.startsWith('orsay-review')||file==='orsay-review-additions.js','no review center files or aliases: '+file);
 const walk=read('orsay-walk.js').toString('utf8');
+const viewer=index.slice(index.indexOf('<div id="viewerShade"'),index.indexOf('<div id="collectionShade"'));
+for(const id of ['essay','chapterText','techniqueText','contextText','detailPlate','compositionPlate','museumSource','imageSource']){
+  assert(viewer.includes('id="'+id+'"'),'continuous artwork guide includes '+id);
+}
+assert(!/<details\b|id="(?:speak|deepGuide|studioTabs|focusPin|readingProgress|chapterNav)"/.test(viewer),'the reader does not gate text behind controls');
+assert(!/speechSynthesis|SpeechSynthesisUtterance/.test(walk),'the reader does not request narration');
+assert(walk.includes('readingPacks.ensure('),'deferred reading packs are connected to the essay');
 assert(!/ORSAY_REVIEW_MODE|ORSAY_REVIEW_BUILD|review-mode|orsay-review\.html|orsay-review-bridge/.test(index+walk),'query parameters cannot activate inspection mode');
 assert(index.includes('openOrsay(document.getElementById("walkFiles").content)'));
 assert.deepEqual(scripts.map(localFile),['orsay-works.js','image-cache-manifest.js','image-thumbnail-manifest.js','orsay-scenes.js','orsay-walk.js','orsay-visit.js']);
